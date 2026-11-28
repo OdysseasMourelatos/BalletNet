@@ -1,43 +1,39 @@
 package balletnet.models;
 
-public class Syllabus {
-    private String syllabusID;
-    private String title;
+import java.time.LocalDateTime;
+
+public class SyllabusProgress {
+    private int progressID;
     private double barreProgress;
     private double centreProgress;
     private double allegroProgress;
     private double pointeProgress;
     private double completionPercentage;
     private String dailyLog;
+    private LocalDateTime loggedAt;
 
-    private String groupID;
+    private CourseGroup courseGroup;
+    private Teacher teacher;
 
-    public Syllabus(String syllabusID, String title, double barreProgress, double centreProgress, double allegroProgress, double pointeProgress, double completionPercentage, String dailyLog, String groupID) {
-        this.syllabusID = syllabusID;
-        this.title = title;
+    public SyllabusProgress(int progressID,  double barreProgress, double centreProgress, double allegroProgress, double pointeProgress, double completionPercentage, String dailyLog, String groupID, LocalDateTime loggedAt, CourseGroup courseGroup, Teacher teacher) {
+        this.progressID = progressID;
         this.barreProgress = barreProgress;
         this.centreProgress = centreProgress;
         this.allegroProgress = allegroProgress;
         this.pointeProgress = pointeProgress;
         this.completionPercentage = completionPercentage;
         this.dailyLog = dailyLog;
-        this.groupID = groupID;
+        this.loggedAt = loggedAt;
+        this.courseGroup = courseGroup;
+        this.teacher = teacher;
     }
 
-    public String getSyllabusID() {
-        return syllabusID;
+    public int getProgressID() {
+        return progressID;
     }
 
-    public void setSyllabusID(String syllabusID) {
-        this.syllabusID = syllabusID;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
+    public void getProgressID(int progressID) {
+        this.progressID = progressID;
     }
 
     public double getBarreProgress() {
@@ -88,30 +84,34 @@ public class Syllabus {
         this.dailyLog = dailyLog;
     }
 
-    public String getGroupID() {
-        return groupID;
+    public LocalDateTime getLoggedAt() {
+        return loggedAt;
     }
 
-    public void setGroupID(String groupID) {
-        this.groupID = groupID;
+    public void setEvaluatedAt(LocalDateTime loggedAt) {
+        this.loggedAt = loggedAt;
     }
 
-    //Syllabus methods as defined in the class diagram
+    public CourseGroup getCourseGroup() {
+        return courseGroup;
+    }
+
+    public void setCourseGroup(CourseGroup courseGroup) {
+        this.courseGroup = courseGroup;
+    }
+
+    public Teacher getTeacher() {
+        return teacher;
+    }
+
+    public void setTeacher(Teacher teacher) {
+        this.teacher = teacher;
+    }
+
+    //SyllabusProgress Methods defined in Class Diagram
     public double calculateCompletion() {
         return (getBarreProgress() + getCentreProgress() + getAllegroProgress() + getPointeProgress()) / 4;
     }
 
-    public void updateClassProgress(double barreProgress, double centreProgress, double allegroProgress, double pointeProgress) {
-        this.setBarreProgress(barreProgress);
-        this.setCentreProgress(centreProgress);
-        this.setAllegroProgress(allegroProgress);
-        this.setPointeProgress(pointeProgress);
-
-        this.setCompletionPercentage(this.calculateCompletion());
-    }
-
-    public void updateDailyLog(String dailyLog) {
-        this.setDailyLog(dailyLog);
-    }
 
 }
