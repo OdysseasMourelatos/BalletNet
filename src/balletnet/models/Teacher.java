@@ -32,10 +32,10 @@ public class Teacher extends User {
     }
     
     //Teacher Methods defined in Class Diagram
-    public void updateClassProgress(CourseGroup courseGroup, double barreProgress, double centreProgress, double allegroProgress, double pointeProgress, String dailyLog) {
+    public void updateClassProgress(CourseGroup courseGroup, int barrePercentage, int centrePercentage, int allegroPercentage, int pointePercentage, String dailyLog) {
 
     }
 
-    public void updatePersonalStudentProgress(StudentProgress studentProgress, String readinessLevel, String personalComments, boolean isExamReady) {
+    public void updatePersonalStudentProgress(String readinessLevel, String personalComments, boolean isExamReady, Student student, CourseGroup courseGroup) {
     }
 }
