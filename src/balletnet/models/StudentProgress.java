@@ -1,6 +1,7 @@
 package balletnet.models;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class StudentProgress {
     private int progressID;
@@ -88,5 +89,20 @@ public class StudentProgress {
 
     public void setTeacher(Teacher teacher) {
         this.teacher = teacher;
+    }
+
+    // Methods defined in Class Diagram
+    public static StudentProgress getLatest(List<StudentProgress> history) {
+        if (history == null || history.isEmpty()) {
+            return null;
+        }
+        StudentProgress latest = history.get(0);
+        for (StudentProgress record : history) {
+            if (record.getEvaluatedAt() != null &&
+                (latest.getEvaluatedAt() == null || record.getEvaluatedAt().isAfter(latest.getEvaluatedAt()))) {
+                latest = record;
+            }
+        }
+        return latest;
     }
 }
