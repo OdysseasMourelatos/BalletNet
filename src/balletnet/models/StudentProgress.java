@@ -1,49 +1,45 @@
 package balletnet.models;
 
-import java.sql.Date;
+import java.time.LocalDateTime;
 
 public class StudentProgress {
-    private String progressID;
-    private Double attendanceRate;
+    private int progressID;
+    private LocalDateTime evaluatedAt;
     private String readinessLevel;
-    private String personalComments;
     private boolean isExamReady;
-    private Date evaluationDate;
+    private String personalComments;
 
     private Student student;
     private CourseGroup courseGroup;
     private Teacher teacher;
-    private ExamSession examSession;
 
-    public StudentProgress(String progressID, Double attendanceRate, String readinessLevel, 
-                           String personalComments, boolean isExamReady, Date evaluationDate, 
-                           Student student, CourseGroup courseGroup, Teacher teacher, ExamSession examSession) {
+    public StudentProgress(int progressID, LocalDateTime evaluatedAt, String readinessLevel,
+                           boolean isExamReady, String personalComments,
+                           Student student, CourseGroup courseGroup, Teacher teacher) {
         this.progressID = progressID;
-        this.attendanceRate = attendanceRate;
+        this.evaluatedAt = evaluatedAt;
         this.readinessLevel = readinessLevel;
-        this.personalComments = personalComments;
         this.isExamReady = isExamReady;
-        this.evaluationDate = evaluationDate;
+        this.personalComments = personalComments;
         this.student = student;
         this.courseGroup = courseGroup;
         this.teacher = teacher;
-        this.examSession = examSession;
     }
 
-    public String getProgressID() {
+    public int getProgressID() {
         return progressID;
     }
 
-    public void setProgressID(String progressID) {
+    public void setProgressID(int progressID) {
         this.progressID = progressID;
     }
 
-    public Double getAttendanceRate() {
-        return attendanceRate;
+    public LocalDateTime getEvaluatedAt() {
+        return evaluatedAt;
     }
 
-    public void setAttendanceRate(Double attendanceRate) {
-        this.attendanceRate = attendanceRate;
+    public void setEvaluatedAt(LocalDateTime evaluatedAt) {
+        this.evaluatedAt = evaluatedAt;
     }
 
     public String getReadinessLevel() {
@@ -54,14 +50,6 @@ public class StudentProgress {
         this.readinessLevel = readinessLevel;
     }
 
-    public String getPersonalComments() {
-        return personalComments;
-    }
-
-    public void setPersonalComments(String personalComments) {
-        this.personalComments = personalComments;
-    }
-
     public boolean isExamReady() {
         return isExamReady;
     }
@@ -70,12 +58,12 @@ public class StudentProgress {
         this.isExamReady = isExamReady;
     }
 
-    public Date getEvaluationDate() {
-        return evaluationDate;
+    public String getPersonalComments() {
+        return personalComments;
     }
 
-    public void setEvaluationDate(Date evaluationDate) {
-        this.evaluationDate = evaluationDate;
+    public void setPersonalComments(String personalComments) {
+        this.personalComments = personalComments;
     }
 
     public Student getStudent() {
@@ -100,23 +88,5 @@ public class StudentProgress {
 
     public void setTeacher(Teacher teacher) {
         this.teacher = teacher;
-    }
-
-    public ExamSession getExamSession() {
-        return examSession;
-    }
-
-    public void setExamSession(ExamSession examSession) {
-        this.examSession = examSession;
-    }
-
-    //Method defined in class diagram
-    public void updatePersonalEvaluation(String readinessLevel, String personalComments, boolean isExamReady, Teacher teacher) {
-        this.readinessLevel = readinessLevel;
-        this.personalComments = personalComments;
-        this.isExamReady = isExamReady;
-        this.teacher = teacher;
-
-        this.evaluationDate = new Date(System.currentTimeMillis());
     }
 }
