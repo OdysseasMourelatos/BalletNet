@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="el">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users &amp; Enrollments - Ballet Net</title>
+
+    <link rel="icon" type="image/png" href="../photos/BalletArts.png">
+
+    <!-- Bootstrap 5.3 CSS & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" type="text/css" href="../css/background_style.css">
+</head>
+
+<body>
+
+    <!-- Responsive Navbar -->
+    <nav class="navbar navbar-light bg-light mb-4 shadow-sm py-2">
+        <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap">
+            <a class="navbar-brand fs-3 fs-md-2 fw-bold d-flex align-items-center text-ballet m-0" href="../home.html">
+                <img src="../photos/BalletArts.png" alt="Ballet Arts Logo" height="48" class="me-2 me-md-3">
+                Ballet Net
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Profile Trigger -->
+                <button type="button" class="profile-trigger d-flex align-items-center" data-bs-toggle="offcanvas"
+                    data-bs-target="#profileOffcanvas" aria-controls="profileOffcanvas" title="Προβολή προφίλ">
+                    <div class="d-none d-md-block text-end me-2">
+                        <span class="d-block fw-bold text-dark lh-sm">Σοφία Αλεξίου</span>
+                        <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Secretary &amp;
+                            Operations</span>
+                    </div>
+                    <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
+                        style="width: 44px; height: 44px; font-size: 1.1rem;">
+                        ΣΑ
+                    </div>
+                </button>
+
+                <!-- Κουμπί Εξόδου -->
+                <a href="../home.html" class="btn btn-outline-danger rounded-pill px-3 py-1 fw-semibold ms-1"
+                    title="Αποσύνδεση">
+                    <i class="bi bi-box-arrow-right me-md-1"></i> <span class="d-none d-sm-inline">Έξοδος</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="profileOffcanvas" aria-labelledby="profileOffcanvasLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold text-ballet" id="profileOffcanvasLabel">Προφίλ Γραμματείας</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="text-center mb-4">
+                <div
+                    class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg">
+                    ΣΑ</div>
+                <h5 class="fw-bold mb-1">Σοφία Αλεξίου</h5>
+                <p class="text-muted small mb-0">secretariat@balletarts.gr</p>
+            </div>
+
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item px-0 d-flex align-items-center">
+                    <i class="bi bi-building-gear text-ballet fs-5 me-3"></i>
+                    <div>
+                        <span class="text-muted d-block">Ρόλος Συστήματος</span>
+                        <span class="fw-semibold">Διοικητική Οργάνωση &amp; Πρόγραμμα</span>
+                    </div>
+                </li>
+                <li class="list-group-item px-0 d-flex align-items-center">
+                    <i class="bi bi-door-open text-ballet fs-5 me-3"></i>
+                    <div>
+                        <span class="text-muted d-block">Εποπτεία Αιθουσών</span>
+                        <span class="fw-semibold">Room 1 (Studio A), Room 2 (Studio B)</span>
+                    </div>
+                </li>
+                <li class="list-group-item px-0 d-flex align-items-center">
+                    <i class="bi bi-award text-ballet fs-5 me-3"></i>
+                    <div>
+                        <span class="text-muted d-block">Εξεταστικοί Φορείς</span>
+                        <span class="fw-semibold">RAD &amp; ISTD Certified Center</span>
+                    </div>
+                </li>
+                <li class="list-group-item px-0 d-flex align-items-center">
+                    <i class="bi bi-shield-check text-ballet fs-5 me-3"></i>
+                    <div>
+                        <span class="text-muted d-block">Κωδικός Γραμματείας</span>
+                        <span class="fw-semibold">#SEC-01</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="container mb-5">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+            <!-- Profile band -->
+            <div class="profile-band p-4 p-md-4">
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-4">
+
+                    <div class="d-flex align-items-center gap-3 flex-grow-1">
+                        <div
+                            class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0 avatar-lg">
+                            ΣΑ
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;">Σοφία Αλεξίου</h4>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <span class="stat-chip"><i class="bi bi-people me-1 text-ballet"></i><strong
+                                        id="chipStudentsCount">6</strong> Μαθήτριες</span>
+                                <span class="stat-chip"><i class="bi bi-person-badge me-1 text-ballet"></i><strong
+                                        id="chipTeachersCount">3</strong> Διδάσκουσες</span>
+                                <span class="stat-chip"><i class="bi bi-collection me-1 text-ballet"></i><strong
+                                        id="chipGroupsCount">4</strong> Ενεργά Τμήματα</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Φίλτρο Ρόλου Χρήστη -->
+                    <div class="flex-shrink-0" style="min-width: 260px;">
+                        <label for="roleFilterSelect" class="form-label small fw-semibold text-muted mb-1">
+                            <i class="bi bi-funnel me-1 text-ballet"></i>Προβολή ρόλου
+                        </label>
+                        <select class="form-select rounded-pill fw-semibold border-secondary-subtle"
+                            id="roleFilterSelect" onchange="renderUsersTable()">
+                            <option value="ALL" selected>Όλοι οι χρήστες (Μαθήτριες &amp; Διδάσκουσες)</option>
+                            <option value="STUDENT">Μαθήτριες (Student)</option>
+                            <option value="TEACHER">Διδακτικό Προσωπικό (Teacher)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+
+                <!-- Navigation Pills ανάμεσα στις 3 σελίδες της Γραμματείας -->
+                <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="secretaryNav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="manage_schedule.html">
+                            <i class="bi bi-calendar3 me-2"></i>Διαχείριση ωρολογίου προγράμματος (Manage Schedule)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="manage_exam_sessions.html">
+                            <i class="bi bi-award-fill me-2"></i>Διαχείριση εξεταστικών περιόδων (Manage Exam Sessions)
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="manage_users_enrollments.html">
+                            <i class="bi bi-people-fill me-2"></i>Διαχείριση χρηστών &amp; εγγραφών (Manage Users &amp;
+                            Enrollments)
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- ΠΕΡΙΕΧΟΜΕΝΟ: MANAGE USERS & ENROLLMENTS -->
+                <div>
+                    <!-- Header & Primary Actions -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                        <div>
+                            <h4 class="fw-bold mb-1 text-ballet">Μητρώο Χρηστών, Εγγραφών &amp; Αναθέσεων</h4>
+                            <p class="text-muted small mb-0">Δημιουργήστε λογαριασμούς μαθητριών και διδασκουσών,
+                                εγγράψτε μαθήτριες σε τμήματα με έλεγχο χωρητικότητας και διαχειριστείτε τις αναθέσεις
+                                διδασκόντων.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-ballet rounded-pill px-3 fw-semibold shadow-sm"
+                                onclick="openAssignModal()">
+                                <i class="bi bi-link-45deg me-1"></i> Εγγραφή / Ανάθεση σε Τμήμα
+                            </button>
+                            <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm"
+                                data-bs-toggle="modal" data-bs-target="#createUserModal"
+                                onclick="resetCreateUserForm()">
+                                <i class="bi bi-person-plus-fill me-1"></i> + Δημιουργία Χρήστη
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Alerts (Success & Validation Errors) -->
+                    <div id="usersSuccessAlert"
+                        class="alert alert-success d-none align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm"
+                        role="alert">
+                        <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                        <span id="usersSuccessText">Η ενέργεια ολοκληρώθηκε επιτυχώς!</span>
+                    </div>
+
+                    <div id="usersErrorAlert"
+                        class="alert alert-danger d-none align-items-center justify-content-between rounded-3 py-2 px-3 mb-3 border-0 shadow-sm"
+                        role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                            <span id="usersErrorText">Προέκυψε σφάλμα επικύρωσης.</span>
+                        </div>
+                        <button type="button" class="btn-close"
+                            onclick="this.parentElement.classList.replace('d-flex', 'd-none')"></button>
+                    </div>
+
+                    <!-- Επισκόπηση Εκπαιδευτικών Τμημάτων & Χωρητικότητας (CourseGroup Capacity) -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold text-muted small text-uppercase mb-0">
+                                <i class="bi bi-collection me-1 text-ballet"></i>Ενεργά Εκπαιδευτικά Τμήματα &amp;
+                                Πληρότητα (CourseGroup)
+                            </h6>
+                            <span class="text-muted small">Αυτόματος έλεγχος χωρητικότητας
+                                (<code>capacity</code>)</span>
+                        </div>
+                        <div class="row g-3" id="courseGroupsGrid">
+                            <!-- Γεμίζει δυναμικά από JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Search & Group Filter Bar -->
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-md-7">
+                            <label for="userSearchInput" class="form-label small fw-semibold text-muted mb-1">
+                                <i class="bi bi-search me-1 text-ballet"></i>Αναζήτηση χρήστη
+                            </label>
+                            <input type="text" class="form-control rounded-3" id="userSearchInput"
+                                placeholder="Αναζήτηση με ονοματεπώνυμο, username, email ή κωδικό..."
+                                oninput="renderUsersTable()">
+                        </div>
+                        <div class="col-md-5">
+                            <label for="groupFilterSelect" class="form-label small fw-semibold text-muted mb-1">
+                                <i class="bi bi-mortarboard me-1 text-ballet"></i>Φίλτρο τμήματος (CourseGroup)
+                            </label>
+                            <select class="form-select rounded-3" id="groupFilterSelect" onchange="renderUsersTable()">
+                                <option value="ALL" selected>Όλα τα τμήματα</option>
+                                <option value="GRP-01">Intermediate Foundation (RAD)</option>
+                                <option value="GRP-02">Grade 3 Ballet (RAD)</option>
+                                <option value="GRP-03">Contemporary Level 2 (ISTD)</option>
+                                <option value="GRP-04">Grade 4 Modern Theatre (ISTD)</option>
+                                <option value="UNASSIGNED">Χωρίς εγγραφή / ανάθεση</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Users & Enrollments Registry Table -->
+                    <div class="table-responsive border rounded-3 mb-4">
+                        <table class="table table-hover align-middle mb-0" id="usersRegistryTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Κωδικός</th>
+                                    <th>Χρήστης (User)</th>
+                                    <th>Ρόλος (role)</th>
+                                    <th>Στοιχεία Προφίλ</th>
+                                    <th>Ενεργά Τμήματα (Enrollment / Assignment)</th>
+                                    <th class="text-center">Ενέργειες</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Γεμίζει δυναμικά από JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Info Box (Database Seeding & Enrollment Policy) -->
+                    <div
+                        class="d-flex flex-wrap justify-content-between align-items-center bg-light p-3 rounded-3 border">
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle text-ballet me-1"></i>
+                            Κατά την αποεγγραφή μαθήτριας (<strong>Unenroll Student</strong>) αφαιρείται η εγγραφή
+                            (<code>Enrollment</code>), ενώ το ιστορικό αξιολογήσεων (<code>StudentProgress</code>) και
+                            οι διεξαχθείσες συνεδρίες (<code>CompletedSession</code>) διατηρούνται ακέραια.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: Δημιουργία Νέου Χρήστη (Create User Account) -->
+    <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-ballet" id="createUserModalLabel">
+                        <i class="bi bi-person-plus-fill me-2"></i>Δημιουργία Νέου Χρήστη
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="createUserModalError"
+                        class="alert alert-danger d-none align-items-center rounded-3 py-2 px-3 mb-3 border-0 small">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span id="createUserModalErrorText">Το όνομα χρήστη ή το email χρησιμοποιείται ήδη.</span>
+                    </div>
+
+                    <form id="createUserForm" onsubmit="event.preventDefault(); submitCreateUser();">
+                        <div class="mb-3">
+                            <label for="newUserRole" class="form-label small fw-semibold text-muted">Ρόλος Χρήστη
+                                (role)</label>
+                            <select class="form-select rounded-3 fw-semibold" id="newUserRole"
+                                onchange="toggleRoleSpecificFields()" required>
+                                <option value="STUDENT" selected>Μαθήτρια (Student)</option>
+                                <option value="TEACHER">Διδακτικό Προσωπικό (Teacher)</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="newUserFirstName" class="form-label small fw-semibold text-muted">Όνομα
+                                    (firstName)</label>
+                                <input type="text" class="form-control rounded-3" id="newUserFirstName"
+                                    placeholder="π.χ. Ελένη" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="newUserLastName" class="form-label small fw-semibold text-muted">Επώνυμο
+                                    (lastName)</label>
+                                <input type="text" class="form-control rounded-3" id="newUserLastName"
+                                    placeholder="π.χ. Ανδρέου" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="newUserUsername" class="form-label small fw-semibold text-muted">Όνομα
+                                    Χρήστη (username)</label>
+                                <input type="text" class="form-control rounded-3" id="newUserUsername"
+                                    placeholder="π.χ. eleni.and" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="newUserPassword" class="form-label small fw-semibold text-muted">Κωδικός
+                                    (password)</label>
+                                <input type="password" class="form-control rounded-3" id="newUserPassword"
+                                    placeholder="Ελάχιστο 6 χαρακτήρες" minlength="6" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="newUserEmail" class="form-label small fw-semibold text-muted">Ηλεκτρονικό
+                                Ταχυδρομείο (email)</label>
+                            <input type="email" class="form-control rounded-3" id="newUserEmail"
+                                placeholder="π.χ. eleni.and@balletarts.gr" required>
+                        </div>
+
+                        <!-- Student Specific Field: age -->
+                        <div class="mb-3" id="studentAgeGroup">
+                            <label for="newStudentAge" class="form-label small fw-semibold text-muted">Ηλικία Μαθήτριας
+                                (age)</label>
+                            <input type="number" class="form-control rounded-3" id="newStudentAge" min="4" max="80"
+                                value="14" required>
+                        </div>
+
+                        <!-- Teacher Specific Field: specialization -->
+                        <div class="mb-3 d-none" id="teacherSpecGroup">
+                            <label for="newTeacherSpec" class="form-label small fw-semibold text-muted">Ειδικότητα /
+                                Πιστοποίηση (specialization)</label>
+                            <input type="text" class="form-control rounded-3" id="newTeacherSpec"
+                                placeholder="π.χ. RAD Classical Ballet">
+                        </div>
+
+                        <p class="small text-muted mb-4">
+                            <i class="bi bi-shield-lock text-ballet me-1"></i>
+                            Ο κωδικός αποθηκεύεται κρυπτογραφημένος (hashed) και το αναγνωριστικό ρόλου
+                            (<code>studentID</code> / <code>teacherID</code>) παράγεται αυτόματα.
+                        </p>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2">
+                                <i class="bi bi-person-check-fill me-1"></i> Δημιουργία Χρήστη
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Εγγραφή Μαθήτριας / Ανάθεση Διδάσκουσας σε Τμήμα (Assign User to Course Group) -->
+    <div class="modal fade" id="assignGroupModal" tabindex="-1" aria-labelledby="assignGroupModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-ballet" id="assignGroupModalLabel">
+                        <i class="bi bi-link-45deg me-2"></i>Εγγραφή / Ανάθεση σε Τμήμα
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="assignModalError"
+                        class="alert alert-danger d-none align-items-center rounded-3 py-2 px-3 mb-3 border-0 small">
+                        <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                        <span id="assignModalErrorText">Σφάλμα ανάθεσης.</span>
+                    </div>
+
+                    <form id="assignGroupForm" onsubmit="event.preventDefault(); submitGroupAssignment();">
+                        <div class="mb-3">
+                            <label for="assignUserSelect" class="form-label small fw-semibold text-muted">Επιλογή Χρήστη
+                                (Student / Teacher)</label>
+                            <select class="form-select rounded-3 fw-semibold" id="assignUserSelect"
+                                onchange="updateAssignModalContext()" required>
+                                <!-- Γεμίζει δυναμικά -->
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="assignGroupSelect" class="form-label small fw-semibold text-muted">Εκπαιδευτικό
+                                Τμήμα (CourseGroup)</label>
+                            <select class="form-select rounded-3" id="assignGroupSelect" required>
+                                <!-- Γεμίζει δυναμικά με τρέχουσα πληρότητα -->
+                            </select>
+                        </div>
+
+                        <div class="mb-4" id="enrollmentDatePreviewBox">
+                            <label for="assignEnrollmentDate" class="form-label small fw-semibold text-muted">Ημερομηνία
+                                Εγγραφής (enrollmentDate)</label>
+                            <input type="date" class="form-control rounded-3 bg-light" id="assignEnrollmentDate"
+                                readonly>
+                            <div class="form-text small">Ορίζεται αυτόματα από το σύστημα για τον δυναμικό υπολογισμό
+                                παρουσιών (<code>sessionDate &gt;= enrollmentDate</code>).</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2"
+                                id="assignSubmitBtn">
+                                <i class="bi bi-check2-circle me-1"></i> Ανάθεση / Εγγραφή
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Επιβεβαίωση Αποεγγραφής / Αφαίρεσης Ανάθεσης (Unenroll Student / Remove Assignment) -->
+    <div class="modal fade" id="confirmUnenrollModal" tabindex="-1" aria-labelledby="confirmUnenrollModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger" id="confirmUnenrollModalLabel">
+                        <i class="bi bi-person-dash-fill me-2"></i>Επιβεβαίωση Αφαίρεσης
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="mb-2 fw-semibold" id="unenrollConfirmMessage">
+                        Είστε βέβαιη ότι θέλετε να προχωρήσετε σε αποεγγραφή;
+                    </p>
+                    <div id="unenrollStudentNote" class="bg-light border rounded-3 p-3 small text-muted mb-4">
+                        <i class="bi bi-shield-check text-ballet me-1"></i>
+                        Το ιστορικό αξιολογήσεων (<code>StudentProgress</code>) και οι πραγματοποιηθείσες συνεδρίες
+                        (<code>CompletedSession</code>) διατηρούνται. Σε μελλοντική επανεγγραφή ορίζεται νέα ημερομηνία
+                        εγγραφής (<code>enrollmentDate</code>).
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
+                            data-bs-dismiss="modal">Ακύρωση</button>
+                        <button type="button" class="btn btn-danger rounded-pill px-4 fw-semibold"
+                            onclick="confirmUnenrollAction()">
+                            <i class="bi bi-trash me-1"></i> Επιβεβαίωση Αφαίρεσης
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        'use strict';
+
+        // 1. SEEDED COURSE GROUPS (CourseGroup)
+        const courseGroups = [
+            { id: 'GRP-01', level: 'Intermediate Foundation', body: 'RAD', capacity: 4 },
+            { id: 'GRP-02', level: 'Grade 3 Ballet', body: 'RAD', capacity: 14 },
+            { id: 'GRP-03', level: 'Contemporary Level 2', body: 'ISTD', capacity: 10 },
+            { id: 'GRP-04', level: 'Grade 4 Modern Theatre', body: 'ISTD', capacity: 8 }
+        ];
+
+        // 2. USERS REGISTRY & ENROLLMENTS / ASSIGNMENTS (Demo State)
+        let usersData = [
+            {
+                code: '#ST-104', role: 'STUDENT', firstName: 'Μαρία', lastName: 'Γεωργίου',
+                username: 'maria.geo', email: 'maria.georgiou@balletarts.gr', age: 15,
+                enrollments: [
+                    { groupId: 'GRP-01', enrollmentDate: '2026-09-10' }
+                ]
+            },
+            {
+                code: '#ST-108', role: 'STUDENT', firstName: 'Ιωάννα', lastName: 'Παπαδοπούλου',
+                username: 'ioanna.pap', email: 'ioanna.pap@balletarts.gr', age: 14,
+                enrollments: [
+                    { groupId: 'GRP-01', enrollmentDate: '2026-09-12' }
+                ]
+            },
+            {
+                code: '#ST-112', role: 'STUDENT', firstName: 'Χριστίνα', lastName: 'Οικονόμου',
+                username: 'christina.oik', email: 'christina.oik@balletarts.gr', age: 15,
+                enrollments: [
+                    { groupId: 'GRP-01', enrollmentDate: '2026-09-10' }
+                ]
+            },
+            {
+                code: '#ST-115', role: 'STUDENT', firstName: 'Εύα', lastName: 'Νικολάου',
+                username: 'eva.nik', email: 'eva.nikolaou@balletarts.gr', age: 16,
+                enrollments: [
+                    { groupId: 'GRP-03', enrollmentDate: '2026-09-15' }
+                ]
+            },
+            {
+                code: '#ST-118', role: 'STUDENT', firstName: 'Αλίκη', lastName: 'Δημητρίου',
+                username: 'aliki.dim', email: 'aliki.dim@balletarts.gr', age: 12,
+                enrollments: [
+                    { groupId: 'GRP-02', enrollmentDate: '2026-09-14' }
+                ]
+            },
+            {
+                code: '#ST-120', role: 'STUDENT', firstName: 'Χλόη', lastName: 'Αντωνίου',
+                username: 'chloe.ant', email: 'chloe.ant@balletarts.gr', age: 13,
+                enrollments: [
+                    { groupId: 'GRP-04', enrollmentDate: '2026-09-16' }
+                ]
+            },
+            {
+                code: '#TCH-01', role: 'TEACHER', firstName: 'Ελένη', lastName: 'Κυριακίδου',
+                username: 'eleni.kyr', email: 'eleni.kyr@balletarts.gr', specialization: 'RAD Classical Ballet',
+                assignedGroups: ['GRP-01', 'GRP-02']
+            },
+            {
+                code: '#TCH-02', role: 'TEACHER', firstName: 'Μαρία', lastName: 'Καλλέργη',
+                username: 'maria.kal', email: 'maria.kal@balletarts.gr', specialization: 'ISTD Contemporary & Modern',
+                assignedGroups: ['GRP-03', 'GRP-04']
+            },
+            {
+                code: '#TCH-03', role: 'TEACHER', firstName: 'Άννα', lastName: 'Δεληγιάννη',
+                username: 'anna.del', email: 'anna.del@balletarts.gr', specialization: 'RAD Classical Ballet',
+                assignedGroups: []
+            }
+        ];
+
+        let nextStudentNum = 121;
+        let nextTeacherNum = 4;
+        let pendingRemoval = null;
+
+        function getInitials(first, last) {
+            return ((first[0] || '') + (last[0] || '')).toUpperCase();
+        }
+
+        function getGroupById(groupId) {
+            return courseGroups.find(g => g.id === groupId);
+        }
+
+        function getActiveEnrollmentCount(groupId) {
+            return usersData.filter(u =>
+                u.role === 'STUDENT' && u.enrollments.some(e => e.groupId === groupId)
+            ).length;
+        }
+
+        function getAssignedTeachersForGroup(groupId) {
+            return usersData
+                .filter(u => u.role === 'TEACHER' && u.assignedGroups.includes(groupId))
+                .map(u => `${u.firstName} ${u.lastName}`);
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('chipStudentsCount').innerText = usersData.filter(u => u.role === 'STUDENT').length;
+            document.getElementById('chipTeachersCount').innerText = usersData.filter(u => u.role === 'TEACHER').length;
+            document.getElementById('chipGroupsCount').innerText = courseGroups.length;
+        }
+
+        // 3. RENDER COURSE GROUP CAPACITY CARDS
+        function renderCourseGroupCards() {
+            const grid = document.getElementById('courseGroupsGrid');
+            grid.innerHTML = courseGroups.map(g => {
+                const count = getActiveEnrollmentCount(g.id);
+                const pct = Math.min(100, Math.round((count / g.capacity) * 100));
+                const isFull = count >= g.capacity;
+                const teachers = getAssignedTeachersForGroup(g.id);
+                const bodyBadgeClass = g.body === 'RAD' ? 'bg-ballet' : 'bg-secondary';
+                const barClass = isFull ? 'bg-danger' : (pct >= 75 ? 'bg-warning' : 'bg-success');
+                const countBadgeClass = isFull
+                    ? 'bg-danger-subtle text-danger border-danger-subtle'
+                    : 'bg-success-subtle text-success border-success-subtle';
+
+                return `
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="border rounded-3 p-3 h-100 bg-white d-flex flex-column justify-content-between shadow-sm">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <span class="badge ${bodyBadgeClass}" style="font-size: 0.7rem;">${g.body}</span>
+                                    <span class="badge rounded-pill border ${countBadgeClass}" style="font-size: 0.75rem;">
+                                        ${count} / ${g.capacity} θέσεις
+                                    </span>
+                                </div>
+                                <div class="fw-bold text-dark mb-1">${g.level}</div>
+                                <div class="progress mb-2" style="height: 6px;">
+                                    <div class="progress-bar ${barClass}" style="width: ${pct}%"></div>
+                                </div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-person-badge me-1 text-ballet"></i>
+                                    ${teachers.length > 0 ? teachers.join(', ') : '<em>Χωρίς μόνιμη ανάθεση</em>'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 4. RENDER USERS & ENROLLMENTS TABLE
+        function renderUsersTable() {
+            const roleFilter = document.getElementById('roleFilterSelect').value;
+            const groupFilter = document.getElementById('groupFilterSelect').value;
+            const query = document.getElementById('userSearchInput').value.trim().toLowerCase();
+
+            const filtered = usersData.filter(u => {
+                if (roleFilter !== 'ALL' && u.role !== roleFilter) return false;
+
+                const userGroupIds = u.role === 'STUDENT'
+                    ? u.enrollments.map(e => e.groupId)
+                    : u.assignedGroups;
+
+                if (groupFilter === 'UNASSIGNED') {
+                    if (userGroupIds.length > 0) return false;
+                } else if (groupFilter !== 'ALL') {
+                    if (!userGroupIds.includes(groupFilter)) return false;
+                }
+
+                if (query) {
+                    const searchable = `${u.code} ${u.firstName} ${u.lastName} ${u.username} ${u.email}`.toLowerCase();
+                    if (!searchable.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const tbody = document.getElementById('usersTableBody');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="bi bi-people fs-4 d-block mb-1 text-ballet"></i>
+                            Δεν βρέθηκαν χρήστες με τα επιλεγμένα κριτήρια.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(u => {
+                const initials = getInitials(u.firstName, u.lastName);
+                const roleBadge = u.role === 'STUDENT'
+                    ? `<span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2"><i class="bi bi-mortarboard me-1"></i>Student</span>`
+                    : `<span class="badge rounded-pill bg-ballet px-3 py-2"><i class="bi bi-award me-1"></i>Teacher</span>`;
+
+                const profileInfo = u.role === 'STUDENT'
+                    ? `<span class="small fw-semibold">Ηλικία: ${u.age} ετών</span>`
+                    : `<span class="small fw-semibold">${u.specialization}</span>`;
+
+                let groupsHtml = '';
+                if (u.role === 'STUDENT') {
+                    if (u.enrollments.length === 0) {
+                        groupsHtml = `<span class="text-muted small fst-italic">Καμία ενεργή εγγραφή</span>`;
+                    } else {
+                        groupsHtml = u.enrollments.map(enr => {
+                            const grp = getGroupById(enr.groupId);
+                            const [yyyy, mm, dd] = enr.enrollmentDate.split('-');
+                            return `
+                                <span class="badge rounded-pill bg-light text-dark border px-2 py-2 me-1 mb-1 d-inline-flex align-items-center gap-1">
+                                    <span class="fw-semibold">${grp ? grp.level : enr.groupId}</span>
+                                    <span class="text-muted" style="font-size: 0.7rem;">(από ${dd}/${mm}/${yyyy})</span>
+                                    <button type="button" class="btn-close ms-1" style="font-size: 0.55rem;"
+                                        title="Αποεγγραφή από το τμήμα"
+                                        onclick="requestUnenroll('${u.code}', '${enr.groupId}')"></button>
+                                </span>
+                            `;
+                        }).join('');
+                    }
+                } else {
+                    if (u.assignedGroups.length === 0) {
+                        groupsHtml = `<span class="text-muted small fst-italic">Χωρίς μόνιμη ανάθεση (διαθέσιμη για αναπληρώσεις)</span>`;
+                    } else {
+                        groupsHtml = u.assignedGroups.map(gid => {
+                            const grp = getGroupById(gid);
+                            return `
+                                <span class="badge rounded-pill bg-light text-dark border px-2 py-2 me-1 mb-1 d-inline-flex align-items-center gap-1">
+                                    <span class="fw-semibold">${grp ? grp.level : gid}</span>
+                                    <button type="button" class="btn-close ms-1" style="font-size: 0.55rem;"
+                                        title="Αφαίρεση ανάθεσης τμήματος"
+                                        onclick="requestUnenroll('${u.code}', '${gid}')"></button>
+                                </span>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                return `
+                    <tr>
+                        <td class="ps-3 text-muted small fw-semibold text-nowrap">${u.code}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="student-avatar rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0">
+                                    ${initials}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">${u.firstName} ${u.lastName}</div>
+                                    <div class="text-muted small"><code>@${u.username}</code> · ${u.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${roleBadge}</td>
+                        <td>${profileInfo}</td>
+                        <td>${groupsHtml}</td>
+                        <td class="text-center text-nowrap">
+                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold"
+                                onclick="openAssignModal('${u.code}')" title="Εγγραφή / Ανάθεση σε τμήμα">
+                                <i class="bi bi-plus-lg me-1"></i>${u.role === 'STUDENT' ? 'Εγγραφή' : 'Ανάθεση'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 5. CREATE USER ACCOUNT FLOW
+        function toggleRoleSpecificFields() {
+            const role = document.getElementById('newUserRole').value;
+            const ageBox = document.getElementById('studentAgeGroup');
+            const specBox = document.getElementById('teacherSpecGroup');
+            const ageInput = document.getElementById('newStudentAge');
+            const specInput = document.getElementById('newTeacherSpec');
+
+            if (role === 'STUDENT') {
+                ageBox.classList.remove('d-none');
+                specBox.classList.add('d-none');
+                ageInput.required = true;
+                specInput.required = false;
+            } else {
+                ageBox.classList.add('d-none');
+                specBox.classList.remove('d-none');
+                ageInput.required = false;
+                specInput.required = true;
+            }
+        }
+
+        function resetCreateUserForm() {
+            document.getElementById('createUserForm').reset();
+            document.getElementById('newUserRole').value = 'STUDENT';
+            document.getElementById('newStudentAge').value = '14';
+            toggleRoleSpecificFields();
+            document.getElementById('createUserModalError').classList.replace('d-flex', 'd-none');
+        }
+
+        function submitCreateUser() {
+            const role = document.getElementById('newUserRole').value;
+            const firstName = document.getElementById('newUserFirstName').value.trim();
+            const lastName = document.getElementById('newUserLastName').value.trim();
+            const username = document.getElementById('newUserUsername').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
+
+            // Alternative Flow: Duplicate Username or Email
+            const isDuplicate = usersData.some(u =>
+                u.username.toLowerCase() === username.toLowerCase() ||
+                u.email.toLowerCase() === email.toLowerCase()
+            );
+
+            if (isDuplicate) {
+                const errBox = document.getElementById('createUserModalError');
+                document.getElementById('createUserModalErrorText').innerText =
+                    'Το όνομα χρήστη ή το email χρησιμοποιείται ήδη.';
+                errBox.classList.replace('d-none', 'd-flex');
+                return;
+            }
+
+            let newUser;
+            if (role === 'STUDENT') {
+                const age = parseInt(document.getElementById('newStudentAge').value, 10);
+                newUser = {
+                    code: `#ST-${nextStudentNum++}`,
+                    role: 'STUDENT',
+                    firstName, lastName, username, email, age,
+                    enrollments: []
+                };
+            } else {
+                const specialization = document.getElementById('newTeacherSpec').value.trim();
+                newUser = {
+                    code: `#TCH-${String(nextTeacherNum++).padStart(2, '0')}`,
+                    role: 'TEACHER',
+                    firstName, lastName, username, email, specialization,
+                    assignedGroups: []
+                };
+            }
+
+            usersData.unshift(newUser);
+            updateHeaderStats();
+            renderCourseGroupCards();
+            renderUsersTable();
+
+            bootstrap.Modal.getInstance(document.getElementById('createUserModal')).hide();
+            showBanner('usersSuccessAlert', `Ο λογαριασμός ${newUser.firstName} ${newUser.lastName} (${newUser.code}) δημιουργήθηκε επιτυχώς!`);
+        }
+
+        // 6. ASSIGN USER TO COURSE GROUP FLOW (Enrollment & Teacher Assignment)
+        function openAssignModal(preselectedCode = null) {
+            document.getElementById('assignModalError').classList.replace('d-flex', 'd-none');
+
+            const userSelect = document.getElementById('assignUserSelect');
+            userSelect.innerHTML = usersData.map(u => {
+                const roleLbl = u.role === 'STUDENT' ? 'Μαθήτρια' : 'Διδάσκουσα';
+                return `<option value="${u.code}">${u.firstName} ${u.lastName} (${u.code} · ${roleLbl})</option>`;
+            }).join('');
+
+            if (preselectedCode) {
+                userSelect.value = preselectedCode;
+            }
+
+            const groupSelect = document.getElementById('assignGroupSelect');
+            groupSelect.innerHTML = courseGroups.map(g => {
+                const count = getActiveEnrollmentCount(g.id);
+                const fullTag = count >= g.capacity ? ' — ΠΛΗΡΕΣ' : '';
+                return `<option value="${g.id}">${g.level} (${g.body}) · ${count}/${g.capacity} θέσεις${fullTag}</option>`;
+            }).join('');
+
+            document.getElementById('assignEnrollmentDate').value = new Date().toISOString().split('T')[0];
+            updateAssignModalContext();
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('assignGroupModal')).show();
+        }
+
+        function updateAssignModalContext() {
+            const code = document.getElementById('assignUserSelect').value;
+            const user = usersData.find(u => u.code === code);
+            const dateBox = document.getElementById('enrollmentDatePreviewBox');
+            const submitBtn = document.getElementById('assignSubmitBtn');
+
+            if (user && user.role === 'STUDENT') {
+                dateBox.classList.remove('d-none');
+                submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Εγγραφή Μαθήτριας σε Τμήμα';
+            } else {
+                dateBox.classList.add('d-none');
+                submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Ανάθεση Διδάσκουσας σε Τμήμα';
+            }
+        }
+
+        function submitGroupAssignment() {
+            const code = document.getElementById('assignUserSelect').value;
+            const groupId = document.getElementById('assignGroupSelect').value;
+            const user = usersData.find(u => u.code === code);
+            const group = getGroupById(groupId);
+            if (!user || !group) return;
+
+            const errBox = document.getElementById('assignModalError');
+            const errText = document.getElementById('assignModalErrorText');
+
+            if (user.role === 'STUDENT') {
+                // Alternative Flow: Duplicate Enrollment
+                if (user.enrollments.some(e => e.groupId === groupId)) {
+                    errText.innerText = `Η μαθήτρια ${user.firstName} ${user.lastName} είναι ήδη εγγεγραμμένη στο τμήμα ${group.level}.`;
+                    errBox.classList.replace('d-none', 'd-flex');
+                    return;
+                }
+
+                // Alternative Flow: Capacity Exceeded
+                const currentCount = getActiveEnrollmentCount(groupId);
+                if (currentCount >= group.capacity) {
+                    errText.innerText = `Το τμήμα ${group.level} έχει συμπληρώσει τη μέγιστη χωρητικότητα (${group.capacity}/${group.capacity} θέσεις).`;
+                    errBox.classList.replace('d-none', 'd-flex');
+                    return;
+                }
+
+                const today = document.getElementById('assignEnrollmentDate').value;
+                user.enrollments.push({ groupId, enrollmentDate: today });
+                showBanner('usersSuccessAlert', `Η μαθήτρια ${user.firstName} ${user.lastName} εγγράφηκε στο τμήμα ${group.level}!`);
+            } else {
+                // Alternative Flow: Duplicate Teacher Assignment
+                if (user.assignedGroups.includes(groupId)) {
+                    errText.innerText = `Η διδάσκουσα ${user.firstName} ${user.lastName} είναι ήδη ανατεθειμένη στο τμήμα ${group.level}.`;
+                    errBox.classList.replace('d-none', 'd-flex');
+                    return;
+                }
+
+                user.assignedGroups.push(groupId);
+                showBanner('usersSuccessAlert', `Η διδάσκουσα ${user.firstName} ${user.lastName} ανατέθηκε στο τμήμα ${group.level}!`);
+            }
+
+            errBox.classList.replace('d-flex', 'd-none');
+            renderCourseGroupCards();
+            renderUsersTable();
+            bootstrap.Modal.getInstance(document.getElementById('assignGroupModal')).hide();
+        }
+
+        // 7. UNENROLL STUDENT / REMOVE TEACHER ASSIGNMENT FLOW
+        function requestUnenroll(userCode, groupId) {
+            const user = usersData.find(u => u.code === userCode);
+            const group = getGroupById(groupId);
+            if (!user || !group) return;
+
+            pendingRemoval = { userCode, groupId };
+
+            const msgEl = document.getElementById('unenrollConfirmMessage');
+            const noteEl = document.getElementById('unenrollStudentNote');
+
+            if (user.role === 'STUDENT') {
+                msgEl.innerHTML = `Θέλετε να αποεγγράψετε τη μαθήτρια <strong>${user.firstName} ${user.lastName}</strong> από το τμήμα <strong>${group.level}</strong>;`;
+                noteEl.classList.remove('d-none');
+            } else {
+                msgEl.innerHTML = `Θέλετε να αφαιρέσετε την ανάθεση της διδάσκουσας <strong>${user.firstName} ${user.lastName}</strong> από το τμήμα <strong>${group.level}</strong>;`;
+                noteEl.classList.add('d-none');
+            }
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmUnenrollModal')).show();
+        }
+
+        function confirmUnenrollAction() {
+            if (!pendingRemoval) return;
+            const { userCode, groupId } = pendingRemoval;
+            const user = usersData.find(u => u.code === userCode);
+            const group = getGroupById(groupId);
+
+            if (user && group) {
+                if (user.role === 'STUDENT') {
+                    user.enrollments = user.enrollments.filter(e => e.groupId !== groupId);
+                    showBanner('usersSuccessAlert', `Η μαθήτρια ${user.firstName} ${user.lastName} αποεγγράφηκε από το τμήμα ${group.level} (το ιστορικό αξιολογήσεων διατηρήθηκε).`);
+                } else {
+                    user.assignedGroups = user.assignedGroups.filter(id => id !== groupId);
+                    showBanner('usersSuccessAlert', `Η ανάθεση της διδάσκουσας ${user.firstName} ${user.lastName} αφαιρέθηκε από το τμήμα ${group.level}.`);
+                }
+            }
+
+            pendingRemoval = null;
+            renderCourseGroupCards();
+            renderUsersTable();
+            bootstrap.Modal.getInstance(document.getElementById('confirmUnenrollModal')).hide();
+        }
+
+        function showBanner(id, message) {
+            const box = document.getElementById(id);
+            if (!box) return;
+            const span = box.querySelector('span');
+            if (span && message) span.innerText = message;
+            box.classList.replace('d-none', 'd-flex');
+            setTimeout(() => box.classList.replace('d-flex', 'd-none'), 4500);
+        }
+
+        // Initial Render
+        updateHeaderStats();
+        renderCourseGroupCards();
+        renderUsersTable();
+    </script>
+</body>
+
+</html>
