@@ -27,6 +27,10 @@ public class Teacher extends User {
         this.specialization = specialization; 
     }
 
+    public String getFormattedTeacherCode() {
+        return String.format("#TEA-%02d", this.teacherID);
+    }
+    
     //Teacher methods as defined in the class diagram
     public void updateClassProgress(CourseGroup courseGroup, double barreProgress, double centreProgress, double allegroProgress, double pointeProgress, String dailyLog) {
         Syllabus syllabus = courseGroup.getSyllabus();

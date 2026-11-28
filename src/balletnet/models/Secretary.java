@@ -16,4 +16,8 @@ public class Secretary extends User {
     public void setSecretaryID(int secretaryID) {
         this.secretaryID = secretaryID; 
     }
+
+    public String getFormattedSecretaryCode() {
+        return String.format("#SEC-%02d", this.secretaryID);
+    }
 }

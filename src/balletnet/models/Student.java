@@ -25,4 +25,8 @@ public class Student extends User {
     public void setAge(int age) { 
         this.age = age; 
     }
+
+    public String getFormattedStudentCode() {
+        return String.format("#STU-%02d", this.studentID);
+    }
 }
