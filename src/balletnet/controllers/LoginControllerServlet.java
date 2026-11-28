@@ -36,11 +36,11 @@ public class LoginControllerServlet extends HttpServlet {
             String contextPath = request.getContextPath();
 
             if (role == Role.SECRETARY) {
-                response.sendRedirect(contextPath + APP_BASE + "/dashboard/manage_schedule.jsp");
+                response.sendRedirect(contextPath + APP_BASE + "/dashboard_refined/manage_schedule.jsp");
             } else if (role == Role.TEACHER) {
-                response.sendRedirect(contextPath + APP_BASE + "/dashboard/update_class_progress.jsp");
+                response.sendRedirect(contextPath + APP_BASE + "/dashboard_refined/update_class_progress.jsp");
             } else if (role == Role.STUDENT) {
-                response.sendRedirect(contextPath + APP_BASE + "/dashboard/view_student_schedule.jsp");
+                response.sendRedirect(contextPath + APP_BASE + "/dashboard_refined/view_student_schedule.jsp");
             } else {
                 throw new Exception("Unknown role");
             }
