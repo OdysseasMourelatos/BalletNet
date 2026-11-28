@@ -74,7 +74,7 @@ public class StudentProgressServlet extends HttpServlet {
         request.setAttribute("totalStudentsOfCourseGroup", totalStudentsOfCourseGroup);
         request.setAttribute("student_data", true);
 
-        request.getRequestDispatcher(APP_BASE + "/dashboard/update_student_progress.jsp").forward(request, response);
+        request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
     }
 
     @Override
@@ -123,6 +123,6 @@ public class StudentProgressServlet extends HttpServlet {
             }
         }
 
-        response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/dashboard/update_student_progress.jsp?groupID=" + groupID + "&success=true");
+        response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/dashboard_refined/update_student_progress.jsp?groupID=" + groupID + "&success=true");
     }
 }
