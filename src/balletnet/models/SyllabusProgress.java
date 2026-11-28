@@ -1,13 +1,14 @@
 package balletnet.models;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class SyllabusProgress {
     private int progressID;
-    private double barreProgress;
-    private double centreProgress;
-    private double allegroProgress;
-    private double pointeProgress;
+    private int barrePercentage;
+    private int centrePercentage;
+    private int allegroPercentage;
+    private int pointePercentage;
     private double completionPercentage;
     private String dailyLog;
     private LocalDateTime loggedAt;
@@ -15,12 +16,14 @@ public class SyllabusProgress {
     private CourseGroup courseGroup;
     private Teacher teacher;
 
-    public SyllabusProgress(int progressID,  double barreProgress, double centreProgress, double allegroProgress, double pointeProgress, double completionPercentage, String dailyLog, String groupID, LocalDateTime loggedAt, CourseGroup courseGroup, Teacher teacher) {
+    public SyllabusProgress(int progressID, int barrePercentage, int centrePercentage,
+                            int allegroPercentage, int pointePercentage, double completionPercentage,
+                            String dailyLog, LocalDateTime loggedAt, CourseGroup courseGroup, Teacher teacher) {
         this.progressID = progressID;
-        this.barreProgress = barreProgress;
-        this.centreProgress = centreProgress;
-        this.allegroProgress = allegroProgress;
-        this.pointeProgress = pointeProgress;
+        this.barrePercentage = barrePercentage;
+        this.centrePercentage = centrePercentage;
+        this.allegroPercentage = allegroPercentage;
+        this.pointePercentage = pointePercentage;
         this.completionPercentage = completionPercentage;
         this.dailyLog = dailyLog;
         this.loggedAt = loggedAt;
@@ -32,40 +35,40 @@ public class SyllabusProgress {
         return progressID;
     }
 
-    public void getProgressID(int progressID) {
+    public void setProgressID(int progressID) {
         this.progressID = progressID;
     }
 
-    public double getBarreProgress() {
-        return barreProgress;
+    public int getBarrePercentage() {
+        return barrePercentage;
     }
 
-    public void setBarreProgress(double barreProgress) {
-        this.barreProgress = barreProgress;
+    public void setBarrePercentage(int barrePercentage) {
+        this.barrePercentage = barrePercentage;
     }
 
-    public double getCentreProgress() {
-        return centreProgress;
+    public int getCentrePercentage() {
+        return centrePercentage;
     }
 
-    public void setCentreProgress(double centreProgress) {
-        this.centreProgress = centreProgress;
+    public void setCentrePercentage(int centrePercentage) {
+        this.centrePercentage = centrePercentage;
     }
 
-    public double getAllegroProgress() {
-        return allegroProgress;
+    public int getAllegroPercentage() {
+        return allegroPercentage;
     }
 
-    public void setAllegroProgress(double allegroProgress) {
-        this.allegroProgress = allegroProgress;
+    public void setAllegroPercentage(int allegroPercentage) {
+        this.allegroPercentage = allegroPercentage;
     }
 
-    public double getPointeProgress() {
-        return pointeProgress;
+    public int getPointePercentage() {
+        return pointePercentage;
     }
 
-    public void setPointeProgress(double pointeProgress) {
-        this.pointeProgress = pointeProgress;
+    public void setPointePercentage(int pointePercentage) {
+        this.pointePercentage = pointePercentage;
     }
 
     public double getCompletionPercentage() {
@@ -88,7 +91,7 @@ public class SyllabusProgress {
         return loggedAt;
     }
 
-    public void setEvaluatedAt(LocalDateTime loggedAt) {
+    public void setLoggedAt(LocalDateTime loggedAt) {
         this.loggedAt = loggedAt;
     }
 
@@ -108,10 +111,22 @@ public class SyllabusProgress {
         this.teacher = teacher;
     }
 
-    //SyllabusProgress Methods defined in Class Diagram
+    // SyllabusProgress Methods defined in Class Diagram
     public double calculateCompletion() {
-        return (getBarreProgress() + getCentreProgress() + getAllegroProgress() + getPointeProgress()) / 4;
+        return (getBarrePercentage() + getCentrePercentage() + getAllegroPercentage() + getPointePercentage()) / 4.0;
     }
 
-
+    public static SyllabusProgress getLatest(List<SyllabusProgress> history) {
+        if (history == null || history.isEmpty()) {
+            return null;
+        }
+        SyllabusProgress latest = history.get(0);
+        for (SyllabusProgress record : history) {
+            if (record.getLoggedAt() != null &&
+                (latest.getLoggedAt() == null || record.getLoggedAt().isAfter(latest.getLoggedAt()))) {
+                latest = record;
+            }
+        }
+        return latest;
+    }
 }
