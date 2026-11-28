@@ -17,18 +17,19 @@ public class SyllabusProgress {
     private Teacher teacher;
 
     public SyllabusProgress(int progressID, int barrePercentage, int centrePercentage,
-                            int allegroPercentage, int pointePercentage, double completionPercentage,
+                            int allegroPercentage, int pointePercentage,
                             String dailyLog, LocalDateTime loggedAt, CourseGroup courseGroup, Teacher teacher) {
         this.progressID = progressID;
         this.barrePercentage = barrePercentage;
         this.centrePercentage = centrePercentage;
         this.allegroPercentage = allegroPercentage;
         this.pointePercentage = pointePercentage;
-        this.completionPercentage = completionPercentage;
         this.dailyLog = dailyLog;
         this.loggedAt = loggedAt;
         this.courseGroup = courseGroup;
         this.teacher = teacher;
+
+        this.completionPercentage = calculateCompletion();
     }
 
     public int getProgressID() {
