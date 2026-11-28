@@ -1,13 +1,13 @@
 package balletnet.models;
 
-public class User {
-    private String userID;
-    private String username;
-    private String password;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private Role role;
+public abstract class User {
+    protected String userID;
+    protected String username;
+    protected String password;
+    protected String firstName;
+    protected String lastName;
+    protected String email;
+    protected Role role;
 
     /**
      * Full constuctor
