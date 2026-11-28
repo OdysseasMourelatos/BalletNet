@@ -21,7 +21,7 @@ public class StudentProgressDAO {
         LocalDateTime earlierEvaluationDate = recentEvaluationDate.minusDays(7); // πριν 7 ημέρες
 
         for (CourseGroup group : courseGroups) {
-            List<Student> students = group.getEnrolledStudents();
+            List<Student> students = group.getStudents();
             List<Teacher> teachers = group.getTeachers();
             Teacher primaryTeacher = !teachers.isEmpty() ? teachers.get(0) : null;
             Teacher secondaryTeacher = teachers.size() > 1 ? teachers.get(1) : primaryTeacher;
@@ -170,46 +170,5 @@ public class StudentProgressDAO {
 
     public List<StudentProgress> getStudentsProgress() {
         return studentsProgress;
-    }
-
-    public List<StudentProgress> getStudentsProgressByCourse(CourseGroup courseGroup) {
-        List<StudentProgress> courseStudentsProgress = new ArrayList<>();
-        if (courseGroup == null) {
-            return courseStudentsProgress;
-        }
-        for (StudentProgress studentProgress : studentsProgress) {
-            if (studentProgress.getCourseGroup() != null &&
-                studentProgress.getCourseGroup().getGroupID().equals(courseGroup.getGroupID())) {
-                courseStudentsProgress.add(studentProgress);
-            }
-        }
-        return courseStudentsProgress;
-    }
-
-    public int getNumberOfStudentsReadyForExam(CourseGroup courseGroup) {
-        int totalReady = 0;
-        if (courseGroup == null) {
-            return totalReady;
-        }
-        for (StudentProgress sp : getStudentsProgressByCourse(courseGroup)) {
-            if (sp.isExamReady()) {
-                totalReady++;
-            }
-        }
-        return totalReady;
-    }
-    
-    public StudentProgress getStudentProgressByStudentAndGroup(String studentID, String groupID) {
-        if (studentID == null || groupID == null) {
-            return null;
-        }
-        for (StudentProgress sp : studentsProgress) {
-            if (sp.getStudent() != null && sp.getCourseGroup() != null &&
-                sp.getStudent().getStudentID().equals(studentID) &&
-                sp.getCourseGroup().getGroupID().equals(groupID)) {
-                return sp;
-            }
-        }
-        return null;
     }
 }
