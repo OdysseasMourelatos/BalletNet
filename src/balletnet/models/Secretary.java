@@ -2,18 +2,18 @@ package balletnet.models;
 
 public class Secretary extends User {
 
-    private String secretaryID;
+    private int secretaryID;
 
-    public Secretary(String userID, String username, String password, String firstName, String lastName, String email, String secretaryID) {
+    public Secretary(int userID, String username, String password, String firstName, String lastName, String email, int secretaryID) {
         super(userID, username, password, firstName, lastName, email, Role.SECRETARY);
         this.secretaryID = secretaryID;
     }
 
-    public String getSecretaryID() { 
+    public int getSecretaryID() { 
         return secretaryID; 
     }
 
-    public void setSecretaryID(String secretaryID) {
+    public void setSecretaryID(int secretaryID) {
         this.secretaryID = secretaryID; 
     }
 }

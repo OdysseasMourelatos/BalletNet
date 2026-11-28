@@ -18,48 +18,48 @@ public class UserDAO {
     static {
         // --- 1. Γραμματεία ---
         users.add(new Secretary(
-            "U01", "salexiou", "1111", 
+            1, "salexiou", "1111", 
             "Σοφία", "Αλεξίου", "secretariat@balletarts.gr", 
-            "SEC-01"
+            1
         ));
         users.add(new Secretary(
-            "U02", "nkostopoulou", "1112", 
+            2, "nkostopoulou", "1112", 
             "Νίκη", "Κωστοπούλου", "niki.kost@balletarts.gr", 
-            "SEC-02"
+            2
         ));
 
         // --- 2. Δασκάλες ---
         users.add(new Teacher(
-            "U03", "ekyriakidou", "2222", 
+            3, "ekyriakidou", "2222", 
             "Ελένη", "Κυριακίδου", "eleni.kyr@balletarts.gr", 
-            "TEA-01", "RAD Classical Ballet"
+            1, "RAD Classical Ballet"
         ));
         users.add(new Teacher(
-            "U04", "ddimitriou", "2223", 
+            4, "ddimitriou", "2223", 
             "Δέσποινα", "Δημητρίου", "despina.dim@balletarts.gr", 
-            "TEA-02", "Vaganova & Contemporary Ballet"
+            2, "Vaganova & Contemporary Ballet"
         ));
         users.add(new Teacher(
-            "U22", "akara", "2224", 
+            5, "akara", "2224", 
             "Άννα", "Καρά", "anna.kara@balletarts.gr", 
-            "TEA-03", "RAD Repertoire & Pointe Work"
+            3, "RAD Repertoire & Pointe Work"
         ));
 
         // --- 3. Οι 3 Επώνυμες Μαθήτριες (που εμφανίζονται στα UIs & Modals) ---
         users.add(new Student(
-            "U05", "mgeorgiou", "3333", 
+            6, "mgeorgiou", "3333", 
             "Μαρία", "Γεωργίου", "maria.georgiou@balletarts.gr", 
-            "STU-01", 17
+            1, 17
         ));
         users.add(new Student(
-            "U06", "ipapadopoulou", "3334", 
+            7, "ipapadopoulou", "3334", 
             "Ιωάννα", "Παπαδοπούλου", "ioanna.pap@balletarts.gr", 
-            "STU-02", 16
+            2, 16
         ));
         users.add(new Student(
-            "U07", "coikonomou", "3335", 
+            8, "coikonomou", "3335", 
             "Χριστίνα", "Οικονόμου", "christina.oik@balletarts.gr", 
-            "STU-03", 16
+            3, 16
         ));
 
         // --- 4. Υπόλοιπες 14 Μαθήτριες (Σύνολο 17) ---
@@ -75,12 +75,11 @@ public class UserDAO {
         };
 
         for (int i = 0; i < 14; i++) {
-            int num = i + 4; // STU-04 έως STU-17
-            String stuId = String.format("STU-%02d", num);
-            String uId = String.format("U%02d", i + 8);
-            String username = "student" + num;
-            String email = "student" + num + "@balletarts.gr";
-            users.add(new Student(uId, username, "3333", firstNames[i], lastNames[i], email, stuId, 15 + (i % 3)));
+            int stuID = i + 4; // STU-04 έως STU-17
+            int uID =i + 8;
+            String username = "student" + stuID;
+            String email = "student" + stuID + "@balletarts.gr";
+            users.add(new Student(uID, username, "3333", firstNames[i], lastNames[i], email, stuID, 15 + (i % 3)));
         }
     }
 

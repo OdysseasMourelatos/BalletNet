@@ -152,6 +152,40 @@ if (request.getAttribute("course_data") == null) {
         </div>
     </div>
 
+    <!-- MODAL: Ιστορικό Ύλης Τμήματος (View Class Progress History) -->
+    <div class="modal fade" id="syllabusHistoryModal" tabindex="-1" aria-labelledby="syllabusHistoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title fw-bold text-ballet" id="syllabusHistoryModalLabel">
+                            <i class="bi bi-clock-history me-2"></i>Ιστορικό Ύλης Τμήματος
+                        </h5>
+                        <p class="text-muted small mb-0" id="syllabusHistorySubtitle">Intermediate Foundation (RAD)</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive border rounded-3">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Ημερομηνία (loggedAt)</th>
+                                    <th>Διδάσκουσα</th>
+                                    <th>Συνολική Κάλυψη</th>
+                                    <th>Σημειώσεις Διδασκαλίας (dailyLog)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="syllabusHistoryTableBody">
+                                <!-- Γεμίζει δυναμικά από JavaScript / JSP -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

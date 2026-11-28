@@ -1,7 +1,7 @@
 package balletnet.models;
 
 public abstract class User {
-    protected String userID;
+    protected int userID;
     protected String username;
     protected String password;
     protected String firstName;
@@ -20,7 +20,7 @@ public abstract class User {
      * @param email
      * @param role
      */
-    public User(String userID, String username, String password, String firstName, String lastName, String email, Role role) {
+    public User(int userID, String username, String password, String firstName, String lastName, String email, Role role) {
         this.userID = userID;
         this.username = username;
         this.password = password;
@@ -30,11 +30,11 @@ public abstract class User {
         this.role = role;
     }
 
-    public String getUserID() {
+    public int getUserID() {
         return userID;
     }
 
-    public void setUserID(String userID) {
+    public void setUserID(int userID) {
         this.userID = userID;
     }
 

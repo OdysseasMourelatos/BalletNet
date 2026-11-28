@@ -1,20 +1,20 @@
 package balletnet.models;
 
 public class Student extends User {
-    private String studentID;
+    private int studentID;
     private int age;
 
-    public Student(String userID, String username, String password, String firstName, String lastName, String email, String studentID, int age) {
+    public Student(int userID, String username, String password, String firstName, String lastName, String email, int studentID, int age) {
         super(userID, username, password, firstName, lastName, email, Role.STUDENT);
         this.studentID = studentID;
         this.age = age;
     }
 
-    public String getStudentID() { 
+    public int getStudentID() { 
         return studentID; 
     }
 
-    public void setStudentID(String studentID) {
+    public void setStudentID(int studentID) {
         this.studentID = studentID; 
     }
 

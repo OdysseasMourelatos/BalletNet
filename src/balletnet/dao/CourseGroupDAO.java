@@ -60,7 +60,7 @@ public class CourseGroupDAO {
         for (CourseGroup courseGroup: courseGroups) {
             List<Teacher> teachers = courseGroup.getTeachers();
             for (Teacher t: teachers) {
-                if (t.getTeacherID().equals(teacher.getTeacherID())) {
+                if (t.getTeacherID() == teacher.getTeacherID()) {
                     groups.add(courseGroup);
                     break;
                 }
