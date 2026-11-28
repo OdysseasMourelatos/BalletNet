@@ -91,7 +91,7 @@ public class StudentProgress {
         this.teacher = teacher;
     }
 
-    // Methods defined in Class Diagram
+    // StudentProgress Methods defined in Class Diagram
     public static StudentProgress getLatest(List<StudentProgress> history) {
         if (history == null || history.isEmpty()) {
             return null;

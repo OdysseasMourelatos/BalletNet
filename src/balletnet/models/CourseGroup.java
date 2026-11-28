@@ -3,28 +3,26 @@ package balletnet.models;
 import java.util.List;
 
 public class CourseGroup {
-    private String groupID;
+    private int groupID;
     private String level;
     private int capacity;
     
     private List<Student> students;
     private List<Teacher> teachers;
-    private Syllabus syllabus;
 
-    public CourseGroup(String groupID, String level, int capacity, List<Student> students, List<Teacher> teachers, Syllabus syllabus) {
+    public CourseGroup(int groupID, String level, int capacity, List<Student> students, List<Teacher> teachers) {
         this.groupID = groupID;
         this.level = level;
         this.capacity = capacity;
         this.students = students;
         this.teachers = teachers;
-        this.syllabus = syllabus;
     }
 
-    public String getGroupID() {
+    public int getGroupID() {
         return groupID;
     }
 
-    public void setGroupID(String groupID) {
+    public void setGroupID(int groupID) {
         this.groupID = groupID;
     }
 
@@ -52,24 +50,4 @@ public class CourseGroup {
         return teachers;
     }
 
-    public Syllabus getSyllabus() {
-        return syllabus;
-    }
-
-    public void setSyllabus(Syllabus syllabus) {
-        this.syllabus = syllabus;
-    }
-
-    //CourseGroup methods as defined in the class diagram
-    public void addStudent(Student student) {
-        this.getStudents().add(student);
-    }
-
-    public void addTeacher(Teacher teacher) {
-        this.getTeachers().add(teacher);
-    }
-
-    public List<Student> getEnrolledStudents() {
-        return getStudents();
-    }
 }

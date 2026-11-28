@@ -1,6 +1,6 @@
 package balletnet.dao;
 
-import java.sql.Date;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,9 +17,8 @@ public class StudentProgressDAO {
         List<CourseGroup> courseGroups = courseGroupDAO.getCourseGroups();
 
         int progressCounter = 1;
-        long now = System.currentTimeMillis();
-        Date recentEvaluationDate = new Date(now);
-        Date earlierEvaluationDate = new Date(now - 7L * 24 * 60 * 60 * 1000); // πριν 7 ημέρες
+        LocalDateTime recentEvaluationDate = LocalDateTime.now();
+        LocalDateTime earlierEvaluationDate = recentEvaluationDate.minusDays(7); // πριν 7 ημέρες
 
         for (CourseGroup group : courseGroups) {
             List<Student> students = group.getEnrolledStudents();
@@ -29,45 +28,50 @@ public class StudentProgressDAO {
 
             int indexInGroup = 0;
             for (Student student : students) {
-                String progressID = String.format("PRG-%03d", progressCounter++);
-                Double attendanceRate = 75.0;
                 String readinessLevel = "Υπό εξέλιξη";
                 String personalComments = "";
                 boolean isExamReady = false;
-                Date evaluationDate = recentEvaluationDate;
+                LocalDateTime evaluationDate = recentEvaluationDate;
                 Teacher evaluator = primaryTeacher;
+                boolean isEvaluated = true;
 
-                if ("GRP-01".equals(group.getGroupID())) {
+                if (group.getGroupID() == 1) {
                     // Intermediate Foundation (RAD) - 10 μαθήτριες (5/10 Exam Ready, 1 χωρίς αξιολόγηση)
                     switch (indexInGroup) {
-                        case 0: // Μαρία Γεωργίου (#ST-104)
-                            attendanceRate = 92.0;
+                        case 0: // Μαρία Γεωργίου (#STU-01) - Παλαιότερη εγγραφή ιστορικού
+                            studentsProgress.add(new StudentProgress(
+                                progressCounter++,
+                                earlierEvaluationDate,
+                                "Υπό εξέλιξη",
+                                false,
+                                "Πολύ καλή πρόοδος στη μπάρα, να δουλευτεί η σταθερότητα στο κέντρο.",
+                                student,
+                                group,
+                                primaryTeacher
+                            ));
+                            // Τρέχουσα (πιο πρόσφατη) αξιολόγηση
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Εξαιρετική τοποθέτηση κορμού, έτοιμη για την εξέταση.";
                             isExamReady = true;
                             break;
-                        case 1: // Ιωάννα Παπαδοπούλου (#ST-108) - Αξιολόγηση από 2η καθηγήτρια
-                            attendanceRate = 72.0;
+                        case 1: // Ιωάννα Παπαδοπούλου - Αξιολόγηση από 2η καθηγήτρια
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Χρειάζεται σταθερότητα στις στροφές και επιπλέον εξάσκηση στο allegro.";
                             isExamReady = false;
                             evaluator = secondaryTeacher;
                             evaluationDate = earlierEvaluationDate;
                             break;
-                        case 2: // Χριστίνα Οικονόμου (#ST-112)
-                            attendanceRate = 96.0;
+                        case 2: // Χριστίνα Οικονόμου
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Άψογη τεχνική σε pirouettes και pointe work, έτοιμη για συμμετοχή στις εξετάσεις.";
                             isExamReady = true;
                             break;
                         case 3:
-                            attendanceRate = 88.0;
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Πολύ καλή μουσικότητα και ακρίβεια στις ασκήσεις μπάρας.";
                             isExamReady = true;
                             break;
                         case 4: // Αξιολόγηση από 2η καθηγήτρια
-                            attendanceRate = 68.0;
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Χρειάζεται ενδυνάμωση στους αστραγάλους για ασφαλή στήριξη στις pointe.";
                             isExamReady = false;
@@ -75,19 +79,16 @@ public class StudentProgressDAO {
                             evaluationDate = earlierEvaluationDate;
                             break;
                         case 5:
-                            attendanceRate = 92.0;
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Σταθερές ισορροπίες στο fondu και εξαιρετική έκφραση στο adagio.";
                             isExamReady = true;
                             break;
                         case 6:
-                            attendanceRate = 44.0;
                             readinessLevel = "Αρχάρια";
                             personalComments = "Πολλές απουσίες (κάτω από το όριο), απαιτείται αναπλήρωση βασικής ύλης.";
                             isExamReady = false;
                             break;
                         case 7: // Αξιολόγηση από 2η καθηγήτρια
-                            attendanceRate = 84.0;
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Συνεχής πρόοδος, να δοθεί έμφαση στην ταχύτητα του petit allegro.";
                             isExamReady = false;
@@ -95,71 +96,53 @@ public class StudentProgressDAO {
                             evaluationDate = earlierEvaluationDate;
                             break;
                         case 8:
-                            attendanceRate = 90.0;
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Πλήρης ετοιμότητα και συνέπεια στην παρακολούθηση της ύλης.";
                             isExamReady = true;
                             break;
                         case 9: // Νέα μαθήτρια - Δεν έχει αξιολογηθεί ακόμα
-                            attendanceRate = null;
-                            readinessLevel = null;
-                            personalComments = null;
-                            isExamReady = false;
-                            evaluationDate = null;
-                            evaluator = null;
+                            isEvaluated = false;
                             break;
                     }
-                } else if ("GRP-02".equals(group.getGroupID())) {
+                } else if (group.getGroupID() == 2) {
                     // Grade 3 Ballet (RAD) - 7 μαθήτριες (3/7 Exam Ready, 1 χωρίς αξιολόγηση)
                     switch (indexInGroup) {
                         case 0:
-                            attendanceRate = 90.0;
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Σωστή στάση σώματος και καθαρό battement tendu.";
                             isExamReady = true;
                             break;
                         case 1:
-                            attendanceRate = 85.0;
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Πολύ καλός ρυθμός και ευλυγισία, έτοιμη για την εξέταση.";
                             isExamReady = true;
                             break;
                         case 2:
-                            attendanceRate = 70.0;
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Χρειάζεται επανάληψη στις βασικές ασκήσεις κέντρου.";
                             isExamReady = false;
                             evaluationDate = earlierEvaluationDate;
                             break;
                         case 3:
-                            attendanceRate = 88.0;
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Εξαιρετική παρουσία και πειθαρχία στην τάξη.";
                             isExamReady = true;
                             break;
                         case 4:
-                            attendanceRate = 65.0;
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Αρκετές απουσίες, να εντατικοποιηθεί η εξάσκηση στα άλματα.";
                             isExamReady = false;
                             evaluationDate = earlierEvaluationDate;
                             break;
                         case 5:
-                            attendanceRate = 75.0;
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Βελτιώνεται σταθερά, χρειάζεται λίγο χρόνο ακόμα για τεχνική ωριμότητα.";
                             isExamReady = false;
                             break;
                         case 6: // Νέα μαθήτρια - Δεν έχει αξιολογηθεί ακόμα
-                            attendanceRate = null;
-                            readinessLevel = null;
-                            personalComments = null;
-                            isExamReady = false;
-                            evaluationDate = null;
-                            evaluator = null;
+                            isEvaluated = false;
                             break;
-                        case 7: // Μαρία Γεωργίου (κοινή μαθήτρια από GRP-01)
-                            attendanceRate = 82.0;
+                        case 7: // Μαρία Γεωργίου (κοινή μαθήτρια από group 1)
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Εξαιρετική στο Intermediate, στο Grade 3 χρειάζεται εξοικείωση με τη χορογραφία.";
                             isExamReady = false;
@@ -167,18 +150,18 @@ public class StudentProgressDAO {
                     }
                 }
 
-                studentsProgress.add(new StudentProgress(
-                    progressID,
-                    attendanceRate,
-                    readinessLevel,
-                    personalComments,
-                    isExamReady,
-                    evaluationDate,
-                    student,
-                    group,
-                    evaluator,
-                    null
-                ));
+                if (isEvaluated) {
+                    studentsProgress.add(new StudentProgress(
+                        progressCounter++,
+                        evaluationDate,
+                        readinessLevel,
+                        isExamReady,
+                        personalComments,
+                        student,
+                        group,
+                        evaluator
+                    ));
+                }
 
                 indexInGroup++;
             }

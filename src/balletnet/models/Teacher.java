@@ -31,15 +31,11 @@ public class Teacher extends User {
         return String.format("#TEA-%02d", this.teacherID);
     }
     
-    //Teacher methods as defined in the class diagram
+    //Teacher Methods defined in Class Diagram
     public void updateClassProgress(CourseGroup courseGroup, double barreProgress, double centreProgress, double allegroProgress, double pointeProgress, String dailyLog) {
-        Syllabus syllabus = courseGroup.getSyllabus();
-        
-        syllabus.updateClassProgress(barreProgress, centreProgress, allegroProgress, pointeProgress);
-        syllabus.updateDailyLog(dailyLog);
+
     }
 
     public void updatePersonalStudentProgress(StudentProgress studentProgress, String readinessLevel, String personalComments, boolean isExamReady) {
-        studentProgress.updatePersonalEvaluation(readinessLevel, personalComments, isExamReady, this);
     }
 }
