@@ -39,7 +39,8 @@
                     data-bs-target="#profileOffcanvas" aria-controls="profileOffcanvas" title="Προβολή προφίλ">
                     <div class="d-none d-md-block text-end me-2">
                         <span class="d-block fw-bold text-dark lh-sm">Σοφία Αλεξίου</span>
-                        <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Secretary & Operations</span>
+                        <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Secretary &
+                            Operations</span>
                     </div>
                     <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
                         style="width: 44px; height: 44px; font-size: 1.1rem;">
@@ -121,8 +122,11 @@
                             <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;">Σοφία Αλεξίου</h4>
                             <div class="d-flex flex-wrap gap-2 mt-2">
                                 <span class="stat-chip"><i
-                                        class="bi bi-door-open me-1 text-ballet"></i><strong>2</strong> Αίθουσες (Studio A & B)</span>
-                                <span class="stat-chip"><i class="bi bi-calendar-week me-1 text-ballet"></i><strong>6</strong> Ενεργές ώρες</span>
+                                        class="bi bi-door-open me-1 text-ballet"></i><strong>2</strong> Αίθουσες (Studio
+                                    A & B)</span>
+                                <span class="stat-chip"><i
+                                        class="bi bi-calendar-week me-1 text-ballet"></i><strong>6</strong> Ενεργές
+                                    ώρες</span>
                                 <span class="stat-chip"><i class="bi bi-patch-check me-1 text-ballet"></i><strong
                                         id="chipExamsCount">3</strong> Εξεταστικές συνεδρίες</span>
                             </div>
@@ -158,6 +162,12 @@
                             <i class="bi bi-award-fill me-2"></i>Διαχείριση εξεταστικών περιόδων (Manage Exam Sessions)
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="manage_users_enrollments.html">
+                            <i class="bi bi-people-fill me-2"></i>Διαχείριση χρηστών &amp; εγγραφών (Manage Users &amp;
+                            Enrollments)
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- ΠΕΡΙΕΧΟΜΕΝΟ: MANAGE EXAM SESSIONS -->
@@ -171,7 +181,9 @@
                                     <h5 class="fw-bold mb-0 text-dark"
                                         style="font-family: 'Montserrat', sans-serif; letter-spacing: -0.01em;"
                                         id="countdownTitle">
-                                        Exam period — Χειμερινή Εξεταστική RAD / ISTD <span class="badge bg-secondary ms-2" style="font-size: 0.7rem; vertical-align: middle;">Demo</span>
+                                        Exam period — Χειμερινή Εξεταστική RAD / ISTD <span
+                                            class="badge bg-secondary ms-2"
+                                            style="font-size: 0.7rem; vertical-align: middle;">Demo</span>
                                     </h5>
                                 </div>
                                 <div class="countdown-date-range" id="countdownDateRange">
@@ -221,8 +233,10 @@
                     <!-- Header & Action Button -->
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
                         <div>
-                            <h4 class="fw-bold mb-1 text-ballet">Προγραμματισμένες Εξεταστικές Συνεδρίες (ExamSession)</h4>
-                            <p class="text-muted small mb-0">Οργανώστε τις επίσημες εξετάσεις πιστοποίησης RAD & ISTD ανά τμήμα και αίθουσα.</p>
+                            <h4 class="fw-bold mb-1 text-ballet">Προγραμματισμένες Εξεταστικές Συνεδρίες (ExamSession)
+                            </h4>
+                            <p class="text-muted small mb-0">Οργανώστε τις επίσημες εξετάσεις πιστοποίησης RAD & ISTD
+                                ανά τμήμα και αίθουσα.</p>
                         </div>
                         <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm"
                             data-bs-toggle="modal" data-bs-target="#addExamModal">
@@ -234,7 +248,8 @@
                         class="alert alert-success d-none align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm"
                         role="alert">
                         <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-                        <span id="examSuccessText">Η εξεταστική συνεδρία αποθηκεύτηκε και είναι πλέον ορατή στις μαθήτριες με ένδειξη Exam Ready!</span>
+                        <span id="examSuccessText">Η εξεταστική συνεδρία αποθηκεύτηκε και είναι πλέον ορατή στις
+                            μαθήτριες με ένδειξη Exam Ready!</span>
                     </div>
 
                     <div id="examConflictAlert"
@@ -242,7 +257,8 @@
                         role="alert">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
-                            <span><strong>Σύγκρουση Αίθουσας Εξετάσεων:</strong> Υπάρχει ήδη προγραμματισμένη εξέταση στην ίδια αίθουσα την ίδια ημερομηνία και ώρα!</span>
+                            <span><strong>Σύγκρουση Αίθουσας Εξετάσεων:</strong> Υπάρχει ήδη προγραμματισμένη εξέταση
+                                στην ίδια αίθουσα την ίδια ημερομηνία και ώρα!</span>
                         </div>
                         <button type="button" class="btn-close"
                             onclick="this.parentElement.classList.replace('d-flex', 'd-none')"></button>
@@ -270,24 +286,30 @@
                                     <td class="fw-bold">Intermediate Foundation</td>
                                     <td>
                                         <div class="fw-semibold">14/12/2026</div>
-                                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>10:00 - 12:00</span>
+                                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>10:00 -
+                                            12:00</span>
                                     </td>
-                                    <td><span class="badge rounded-pill room-badge-1 px-3 py-2">Room 1 (Studio A)</span></td>
+                                    <td><span class="badge rounded-pill room-badge-1 px-3 py-2">Room 1 (Studio A)</span>
+                                    </td>
                                     <td>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
                                             <i class="bi bi-people-fill me-1"></i>2 / 3 Έτοιμες
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                                        <span
+                                            class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
                                             Προγραμματισμένη
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <button class="btn btn-outline-ballet btn-sm rounded-circle me-1" onclick="toggleExamStatus(this)" title="Αλλαγή Κατάστασης">
+                                        <button class="btn btn-outline-ballet btn-sm rounded-circle me-1"
+                                            onclick="toggleExamStatus(this)" title="Αλλαγή Κατάστασης">
                                             <i class="bi bi-check2-square"></i>
                                         </button>
-                                        <button class="btn btn-outline-danger btn-sm rounded-circle" onclick="deleteExamRow(this)" title="Ακύρωση Εξέτασης">
+                                        <button class="btn btn-outline-danger btn-sm rounded-circle"
+                                            onclick="deleteExamRow(this)" title="Ακύρωση Εξέτασης">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
@@ -299,24 +321,30 @@
                                     <td class="fw-bold">Grade 3 Ballet</td>
                                     <td>
                                         <div class="fw-semibold">16/12/2026</div>
-                                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>11:00 - 13:00</span>
+                                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>11:00 -
+                                            13:00</span>
                                     </td>
-                                    <td><span class="badge rounded-pill room-badge-1 px-3 py-2">Room 1 (Studio A)</span></td>
+                                    <td><span class="badge rounded-pill room-badge-1 px-3 py-2">Room 1 (Studio A)</span>
+                                    </td>
                                     <td>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
                                             <i class="bi bi-people-fill me-1"></i>12 / 14 Έτοιμες
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                                        <span
+                                            class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
                                             Προγραμματισμένη
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <button class="btn btn-outline-ballet btn-sm rounded-circle me-1" onclick="toggleExamStatus(this)" title="Αλλαγή Κατάστασης">
+                                        <button class="btn btn-outline-ballet btn-sm rounded-circle me-1"
+                                            onclick="toggleExamStatus(this)" title="Αλλαγή Κατάστασης">
                                             <i class="bi bi-check2-square"></i>
                                         </button>
-                                        <button class="btn btn-outline-danger btn-sm rounded-circle" onclick="deleteExamRow(this)" title="Ακύρωση Εξέτασης">
+                                        <button class="btn btn-outline-danger btn-sm rounded-circle"
+                                            onclick="deleteExamRow(this)" title="Ακύρωση Εξέτασης">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
@@ -328,24 +356,30 @@
                                     <td class="fw-bold">Contemporary Level 2</td>
                                     <td>
                                         <div class="fw-semibold">19/12/2026</div>
-                                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>14:00 - 16:00</span>
+                                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>14:00 -
+                                            16:00</span>
                                     </td>
-                                    <td><span class="badge rounded-pill room-badge-2 px-3 py-2">Room 2 (Studio B)</span></td>
+                                    <td><span class="badge rounded-pill room-badge-2 px-3 py-2">Room 2 (Studio B)</span>
+                                    </td>
                                     <td>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
                                             <i class="bi bi-people-fill me-1"></i>9 / 10 Έτοιμες
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
+                                        <span
+                                            class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
                                             Αναμονή Εξεταστή
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <button class="btn btn-outline-ballet btn-sm rounded-circle me-1" onclick="toggleExamStatus(this)" title="Αλλαγή Κατάστασης">
+                                        <button class="btn btn-outline-ballet btn-sm rounded-circle me-1"
+                                            onclick="toggleExamStatus(this)" title="Αλλαγή Κατάστασης">
                                             <i class="bi bi-check2-square"></i>
                                         </button>
-                                        <button class="btn btn-outline-danger btn-sm rounded-circle" onclick="deleteExamRow(this)" title="Ακύρωση Εξέτασης">
+                                        <button class="btn btn-outline-danger btn-sm rounded-circle"
+                                            onclick="deleteExamRow(this)" title="Ακύρωση Εξέτασης">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
@@ -371,21 +405,24 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold text-ballet" id="addExamModalLabel">Προγραμματισμός Εξέτασης (ExamSession)</h5>
+                    <h5 class="modal-title fw-bold text-ballet" id="addExamModalLabel">Προγραμματισμός Εξέτασης
+                        (ExamSession)</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="addExamForm" onsubmit="event.preventDefault(); addNewExamSession();">
                         <div class="row g-3 mb-3">
                             <div class="col-sm-5">
-                                <label for="examBodyInput" class="form-label small fw-semibold text-muted">Φορέας (examBody)</label>
+                                <label for="examBodyInput" class="form-label small fw-semibold text-muted">Φορέας
+                                    (examBody)</label>
                                 <select class="form-select rounded-3" id="examBodyInput" required>
                                     <option value="RAD">RAD (Royal Academy)</option>
                                     <option value="ISTD">ISTD (Imperial Society)</option>
                                 </select>
                             </div>
                             <div class="col-sm-7">
-                                <label for="examGroupInput" class="form-label small fw-semibold text-muted">Τμήμα (CourseGroup)</label>
+                                <label for="examGroupInput" class="form-label small fw-semibold text-muted">Τμήμα
+                                    (CourseGroup)</label>
                                 <select class="form-select rounded-3" id="examGroupInput" required>
                                     <option value="Intermediate Foundation">Intermediate Foundation</option>
                                     <option value="Grade 3 Ballet">Grade 3 Ballet</option>
@@ -397,11 +434,14 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="examDateInput" class="form-label small fw-semibold text-muted">Ημερομηνία (examDate)</label>
-                                <input type="date" class="form-control rounded-3" id="examDateInput" value="2026-12-21" required>
+                                <label for="examDateInput" class="form-label small fw-semibold text-muted">Ημερομηνία
+                                    (examDate)</label>
+                                <input type="date" class="form-control rounded-3" id="examDateInput" value="2026-12-21"
+                                    required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="examTimeInput" class="form-label small fw-semibold text-muted">Ώρα (time)</label>
+                                <label for="examTimeInput" class="form-label small fw-semibold text-muted">Ώρα
+                                    (time)</label>
                                 <select class="form-select rounded-3" id="examTimeInput" required>
                                     <option value="09:00 - 11:00">09:00 - 11:00</option>
                                     <option value="10:00 - 12:00">10:00 - 12:00</option>
@@ -412,7 +452,8 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="examRoomInput" class="form-label small fw-semibold text-muted">Αίθουσα Διεξαγωγής (room)</label>
+                            <label for="examRoomInput" class="form-label small fw-semibold text-muted">Αίθουσα
+                                Διεξαγωγής (room)</label>
                             <select class="form-select rounded-3" id="examRoomInput" required>
                                 <option value="Room 1">Room 1 (Studio A)</option>
                                 <option value="Room 2">Room 2 (Studio B)</option>
@@ -431,7 +472,8 @@
     </div>
 
     <!-- MODAL 2: Ρύθμιση Countdown Εξεταστικής Περιόδου -->
-    <div class="modal fade" id="configCountdownModal" tabindex="-1" aria-labelledby="configCountdownModalLabel" aria-hidden="true">
+    <div class="modal fade" id="configCountdownModal" tabindex="-1" aria-labelledby="configCountdownModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header border-0 pb-0">
@@ -440,12 +482,16 @@
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label for="cdDaysInput" class="form-label small fw-semibold text-muted">Ημέρες μέχρι την εξέταση</label>
-                        <input type="number" class="form-control rounded-3" id="cdDaysInput" min="1" max="120" value="9">
+                        <label for="cdDaysInput" class="form-label small fw-semibold text-muted">Ημέρες μέχρι την
+                            εξέταση</label>
+                        <input type="number" class="form-control rounded-3" id="cdDaysInput" min="1" max="120"
+                            value="9">
                     </div>
                     <div class="mb-3">
-                        <label for="cdPctInput" class="form-label small fw-semibold text-muted">Ποσοστό περιόδου (%)</label>
-                        <input type="number" class="form-control rounded-3" id="cdPctInput" min="5" max="100" value="21">
+                        <label for="cdPctInput" class="form-label small fw-semibold text-muted">Ποσοστό περιόδου
+                            (%)</label>
+                        <input type="number" class="form-control rounded-3" id="cdPctInput" min="5" max="100"
+                            value="21">
                     </div>
                     <div class="d-grid">
                         <button type="button" class="btn btn-ballet rounded-pill fw-semibold" data-bs-dismiss="modal"
