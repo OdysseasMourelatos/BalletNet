@@ -52,13 +52,9 @@ public class ClassProgressServlet extends HttpServlet {
                 groupID = (Integer) session.getAttribute("selectedGroupId");
             }
 
-            for (CourseGroup g : groups) {
-                if (g.getGroupID() == groupID) {
-                    currentGroup = g;
-                    break;
-                }
-            }
-            if (currentGroup == null) {
+            if (courseGroupDAO.checkTeacherGroup(teacher, groupID)) {
+                currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
+            } else {
                 currentGroup = groups.get(0);
                 groupID = currentGroup.getGroupID();
             }
@@ -91,7 +87,7 @@ public class ClassProgressServlet extends HttpServlet {
 
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        /* 
+
         request.setCharacterEncoding("UTF-8");
 
         HttpSession session = request.getSession();
@@ -100,28 +96,36 @@ public class ClassProgressServlet extends HttpServlet {
             return;
         }
 
-        String groupID = request.getParameter("groupID");
-        String barreProgress = request.getParameter("barreProgress");
-        String centreProgress = request.getParameter("centreProgress");
-        String allegroProgress = request.getParameter("allegroProgress");
-        String pointeProgress = request.getParameter("pointeProgress");
+        String grID = request.getParameter("groupID");
+        String barrePct = request.getParameter("barrePct");
+        String centrePct = request.getParameter("centrePct");
+        String allegroPct = request.getParameter("allegroPct");
+        String pointePct = request.getParameter("pointePct");
         String dailyLog = request.getParameter("dailyLog");
         
-        double bP = Double.parseDouble(barreProgress);
-        double cP = Double.parseDouble(centreProgress);
-        double aP = Double.parseDouble(allegroProgress);
-        double pP = Double.parseDouble(pointeProgress);
+        int groupID, bP, cP, aP, pP;
+
+        try {
+            groupID = Integer.parseInt(grID);
+            bP = Integer.parseInt(barrePct);
+            cP = Integer.parseInt(centrePct);
+            aP = Integer.parseInt(allegroPct);
+            pP = Integer.parseInt(pointePct);
+        } catch (NumberFormatException e) {
+            response.sendRedirect(request.getContextPath() + "/class-progress");
+            return;
+        }
 
         Teacher teacher = (Teacher) session.getAttribute("user");
 
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
         CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
 
-        if (courseGroup != null && courseGroup.getStudents() != null && !courseGroup.getStudents().isEmpty()) {
+        if (courseGroup != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
             teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
+            response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=1");
+        } else {
+            response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID);
         }
-
-       response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/dashboard_refined/update_class_progress.jsp?groupID=" + groupID + "&success=true");
-       */
     }
 }

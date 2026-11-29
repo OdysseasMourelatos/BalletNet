@@ -72,4 +72,28 @@ public class CourseGroupDAO {
         }
         return uniqueStudentIds;
     }
+
+    public CourseGroup getCourseGroupByGroupID(int groupID) {
+        for (CourseGroup group: getCourseGroups()) {
+            if (group.getGroupID() == groupID) {
+                return group;
+            }
+        }
+        return null;
+    }
+
+    public boolean checkTeacherGroup(Teacher teacher, int groupID) {
+        if (teacher == null) {
+            return false;
+        }
+        List<CourseGroup> teacherGroups = getCourseGroupsByTeacher(teacher);
+        if (teacherGroups != null) {
+            for (CourseGroup g : teacherGroups) {
+                if (g.getGroupID() == groupID) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
