@@ -2,6 +2,7 @@ package balletnet.dao;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import balletnet.models.CourseGroup;
@@ -172,7 +173,7 @@ public class StudentProgressDAO {
         return studentsProgress;
     }
 
-    public List<StudentProgress> getStudentHistoryProgress(Student student, CourseGroup courseGroup) {
+    public List<StudentProgress> findHistoryForStudent(Student student, CourseGroup courseGroup) {
         List<StudentProgress> stProgress = new ArrayList<>();
         
         if (student == null || courseGroup == null) {
@@ -184,6 +185,10 @@ public class StudentProgressDAO {
                 stProgress.add(studentProgress);
             }
         }
+
+        stProgress.sort(
+            Comparator.comparing(StudentProgress::getEvaluatedAt, Comparator.nullsLast(Comparator.reverseOrder()))
+        );
 
         return stProgress;
     }
@@ -209,14 +214,23 @@ public class StudentProgressDAO {
         }
 
         List<Student> students = courseGroup.getStudents();
-
-        if (!students.isEmpty() && students != null) {
+        if (students != null && !students.isEmpty()) {
             for (Student student : students) {
-                courseStudentsProgress.add(StudentProgress.getLatest(getStudentHistoryProgress(student, courseGroup)));
+                StudentProgress latest = StudentProgress.getLatest(findHistoryForStudent(student, courseGroup));
+                if (latest != null) {
+                    courseStudentsProgress.add(latest);
+                }
             }
         }
-
         return courseStudentsProgress;
+    }
+
+    public StudentProgress findLatestForStudent(Student student, CourseGroup courseGroup) {
+        List<StudentProgress> history = findHistoryForStudent(student, courseGroup);
+        if (history == null || history.isEmpty()) {
+            return null;
+        }
+        return history.get(0);
     }
 
     public int getNumberOfStudentsReadyForExam(CourseGroup courseGroup) {
@@ -230,16 +244,5 @@ public class StudentProgressDAO {
             }
         }
         return totalReady;
-    }
-    
-    public StudentProgress getStudentProgressByStudentAndGroup(int studentID, int groupID) {
-        for (StudentProgress sp : studentsProgress) {
-            if (sp.getStudent() != null && sp.getCourseGroup() != null &&
-                sp.getStudent().getStudentID() == studentID &&
-                sp.getCourseGroup().getGroupID() == groupID) {
-                return sp;
-            }
-        }
-        return null;
     }
 }
