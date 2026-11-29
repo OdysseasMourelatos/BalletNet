@@ -1,23 +1,20 @@
 package balletnet.controllers;
 
 import java.io.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.servlet.*;
-import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
 import balletnet.dao.CourseGroupDAO;
+import balletnet.dao.ScheduledSessionDAO;
 import balletnet.dao.StudentProgressDAO;
 import balletnet.models.CourseGroup;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
 
-@WebServlet("/studentProgress")
 public class StudentProgressServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String APP_BASE = "/BalletNet/WebContent";
@@ -65,25 +62,28 @@ public class StudentProgressServlet extends HttpServlet {
             request.setAttribute("currentGroup", currentGroup);
         }
 
-        List<StudentProgress> studentsHistoryProgress = new ArrayList<>();
-        List<StudentProgress> studentsLatestProgress = new ArrayList<>();
-
         StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-        studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
-        studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
+
+        Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
+        Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
         int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
         int totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(currentGroup);
+
+        ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
+        Set<String> rooms = scheduledSessionDAO.getRoomsByTeacher(teacher);
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
         request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
+        request.setAttribute("studentsLatestProgress", studentsLatestProgress);
         request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("totalStudentsOfCourseGroup", totalStudentsOfCourseGroup);
+        request.setAttribute("rooms", rooms);
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
 
-        }
+    }
 
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
