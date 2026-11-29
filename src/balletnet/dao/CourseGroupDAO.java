@@ -96,4 +96,8 @@ public class CourseGroupDAO {
         }
         return false;
     }
+
+    public int getTotalStudentsOfCourse(CourseGroup courseGroup) {
+        return courseGroup.getActiveEnrollmentsCount();
+    }
 }

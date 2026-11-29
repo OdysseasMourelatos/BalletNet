@@ -65,19 +65,17 @@ public class StudentProgressServlet extends HttpServlet {
             request.setAttribute("currentGroup", currentGroup);
         }
 
-        List<StudentProgress> studentsProgress = new ArrayList<>();
-        int totalStudentsReady = 0;
-        int totalStudentsOfCourseGroup = 0;
+        List<StudentProgress> studentsHistoryProgress = new ArrayList<>();
+        List<StudentProgress> studentsLatestProgress = new ArrayList<>();
 
         StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-        studentsProgress = studentProgressDAO.getStudentsProgressByCourseGroup(currentGroup);
-        totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
-        totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(currentGroup);
+        studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
+        studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
+        int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
+        int totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(currentGroup);
 
         request.setAttribute("teacherGroups", groups);
-        request.setAttribute("teacherGroupsSize", (groups != null) ? groups.size() : 0);
-        request.setAttribute("totalStudents", totalStudents);
-        request.setAttribute("currentGroup", courseGroup);
+        request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
         request.setAttribute("studentsProgress", studentsProgress);
         request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("totalStudentsOfCourseGroup", totalStudentsOfCourseGroup);

@@ -172,7 +172,23 @@ public class StudentProgressDAO {
         return studentsProgress;
     }
 
-     public List<StudentProgress> getStudentsProgressByCourseGroup(CourseGroup courseGroup) {
+    public List<StudentProgress> getStudentHistoryProgress(Student student, CourseGroup courseGroup) {
+        List<StudentProgress> stProgress = new ArrayList<>();
+        
+        if (student == null || courseGroup == null) {
+            return stProgress;
+        }
+
+        for (StudentProgress studentProgress : studentsProgress) {
+            if (studentProgress.getStudent().getStudentID() == student.getStudentID() && studentProgress.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
+                stProgress.add(studentProgress);
+            }
+        }
+
+        return stProgress;
+    }
+
+     public List<StudentProgress> getStudentsHistoryProgressByCourseGroup(CourseGroup courseGroup) {
         List<StudentProgress> courseStudentsProgress = new ArrayList<>();
         if (courseGroup == null) {
             return courseStudentsProgress;
@@ -186,12 +202,29 @@ public class StudentProgressDAO {
         return courseStudentsProgress;
     }
 
+    public List<StudentProgress> getStudentsLatestProgressByCourseGroup(CourseGroup courseGroup) {
+        List<StudentProgress> courseStudentsProgress = new ArrayList<>();
+        if (courseGroup == null) {
+            return courseStudentsProgress;
+        }
+
+        List<Student> students = courseGroup.getStudents();
+
+        if (!students.isEmpty() && students != null) {
+            for (Student student : students) {
+                courseStudentsProgress.add(StudentProgress.getLatest(getStudentHistoryProgress(student, courseGroup)));
+            }
+        }
+
+        return courseStudentsProgress;
+    }
+
     public int getNumberOfStudentsReadyForExam(CourseGroup courseGroup) {
         int totalReady = 0;
         if (courseGroup == null) {
             return totalReady;
         }
-        for (StudentProgress sp : getStudentsProgressByCourse(courseGroup)) {
+        for (StudentProgress sp : getStudentsLatestProgressByCourseGroup(courseGroup)) {
             if (sp.isExamReady()) {
                 totalReady++;
             }
