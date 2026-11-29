@@ -97,9 +97,15 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                             <h4 class="fw-bold mb-1 text-ballet">Διδακτέα ύλη: <%= displayLevel %></h4>
                             <p class="text-muted small mb-0">Ενημερώστε το ποσοστό κάλυψης ανά ενότητα της επίσημης ύλης RAD.</p>
                         </div>
-                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
-                            Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= (int) latestSyllabusProgress.calculateCompletion()%></strong>
-                        </span>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
+                                Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= (int) latestSyllabusProgress.calculateCompletion()%></strong>
+                            </span>
+                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold shadow-sm"
+                                data-bs-toggle="modal" data-bs-target="#syllabusHistoryModal">
+                                <i class="bi bi-clock-history me-1"></i> Ιστορικό Ύλης Τμήματος
+                            </button>
+                        </div>
                     </div>
 
                     <%
@@ -197,7 +203,25 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                 </tr>
                             </thead>
                             <tbody id="syllabusHistoryTableBody">
-
+                                <% 
+                                if (syllabusHistory == null) {
+                                %>
+                                    //Message
+                                <%
+                                } else {
+                                    java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+                                    for (SyllabusProgress sp : syllabusHistory) {
+                                %>
+                                    <tr>
+                                        <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
+                                        <td><%= sp.getTeacher().getFirstName() + " " + sp.getTeacher().getLastName() %></td>
+                                        <td><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
+                                        <td class="text-muted"><%= sp.getDailyLog() %></td>
+                                    </tr>
+                                <%
+                                    }
+                                }
+                                %>
                             </tbody>
                         </table>
                     </div>
@@ -205,7 +229,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
             </div>
         </div>
     </div>
-    
+
     <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
