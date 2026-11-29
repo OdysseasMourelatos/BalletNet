@@ -171,4 +171,42 @@ public class StudentProgressDAO {
     public List<StudentProgress> getStudentsProgress() {
         return studentsProgress;
     }
+
+     public List<StudentProgress> getStudentsProgressByCourseGroup(CourseGroup courseGroup) {
+        List<StudentProgress> courseStudentsProgress = new ArrayList<>();
+        if (courseGroup == null) {
+            return courseStudentsProgress;
+        }
+        for (StudentProgress studentProgress : studentsProgress) {
+            if (studentProgress.getCourseGroup() != null &&
+                studentProgress.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
+                courseStudentsProgress.add(studentProgress);
+            }
+        }
+        return courseStudentsProgress;
+    }
+
+    public int getNumberOfStudentsReadyForExam(CourseGroup courseGroup) {
+        int totalReady = 0;
+        if (courseGroup == null) {
+            return totalReady;
+        }
+        for (StudentProgress sp : getStudentsProgressByCourse(courseGroup)) {
+            if (sp.isExamReady()) {
+                totalReady++;
+            }
+        }
+        return totalReady;
+    }
+    
+    public StudentProgress getStudentProgressByStudentAndGroup(int studentID, int groupID) {
+        for (StudentProgress sp : studentsProgress) {
+            if (sp.getStudent() != null && sp.getCourseGroup() != null &&
+                sp.getStudent().getStudentID() == studentID &&
+                sp.getCourseGroup().getGroupID() == groupID) {
+                return sp;
+            }
+        }
+        return null;
+    }
 }

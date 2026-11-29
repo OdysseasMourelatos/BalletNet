@@ -1,5 +1,4 @@
 package balletnet.models;
-import java.time.LocalDateTime;
 
 import balletnet.dao.SyllabusProgressDAO;
 

@@ -24,11 +24,11 @@ public class StudentProgressServlet extends HttpServlet {
 
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        /* 
-        HttpSession session = request.getSession();
+        HttpSession session = request.getSession(false);
 
         if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Teacher)) {
-            response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/login_form.jsp?message=login_required");
+            request.setAttribute("message", "login_required");
+            request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
             return;
         }
 
@@ -41,6 +41,7 @@ public class StudentProgressServlet extends HttpServlet {
 
         int groupID = -1;
         String groupParam = request.getParameter("groupID");
+        CourseGroup currentGroup = null;
 
         if (groups != null && !groups.isEmpty()) {
             if (groupParam != null && !groupParam.trim().isEmpty()) {
@@ -53,14 +54,9 @@ public class StudentProgressServlet extends HttpServlet {
                 groupID = (Integer) session.getAttribute("selectedGroupId");
             }
 
-            CourseGroup currentGroup = null;
-            for (CourseGroup g : groups) {
-                if (g.getGroupID() == groupID) {
-                    currentGroup = g;
-                    break;
-                }
-            }
-            if (currentGroup == null) {
+            if (courseGroupDAO.checkTeacherGroup(teacher, groupID)) {
+                currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
+            } else {
                 currentGroup = groups.get(0);
                 groupID = currentGroup.getGroupID();
             }
@@ -74,9 +70,9 @@ public class StudentProgressServlet extends HttpServlet {
         int totalStudentsOfCourseGroup = 0;
 
         StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-        studentsProgress = studentProgressDAO.getStudentsProgressByCourse(courseGroup);
-        totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(courseGroup);
-        totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(courseGroup);
+        studentsProgress = studentProgressDAO.getStudentsProgressByCourseGroup(currentGroup);
+        totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
+        totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(currentGroup);
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("teacherGroupsSize", (groups != null) ? groups.size() : 0);
@@ -88,7 +84,7 @@ public class StudentProgressServlet extends HttpServlet {
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
-        */
+
         }
 
     @Override
