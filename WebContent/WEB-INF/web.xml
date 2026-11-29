@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://java.sun.com/xml/ns/javaee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
+    version="2.5">
+
+    <display-name>Ballet Net</display-name>
+    <description>Ballet School Management System</description>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <!-- ==================== SERVLET DEFINITIONS ==================== -->
+    <servlet>
+        <servlet-name>LoginController</servlet-name>
+        <servlet-class>balletnet.controllers.LoginControllerServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>ClassProgress</servlet-name>
+        <servlet-class>balletnet.controllers.ClassProgressServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>StudentProgress</servlet-name>
+        <servlet-class>balletnet.controllers.StudentProgressServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>Schedule</servlet-name>
+        <servlet-class>balletnet.controllers.ScheduleServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>ExamSession</servlet-name>
+        <servlet-class>balletnet.controllers.ExamSessionServlet</servlet-class>
+    </servlet>
+
+    <!-- ==================== SERVLET MAPPINGS ==================== -->
+    <servlet-mapping>
+        <servlet-name>LoginController</servlet-name>
+        <url-pattern>/login</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ClassProgress</servlet-name>
+        <url-pattern>/class-progress</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>StudentProgress</servlet-name>
+        <url-pattern>/student-progress</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>Schedule</servlet-name>
+        <url-pattern>/schedule</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ExamSession</servlet-name>
+        <url-pattern>/exam-sessions</url-pattern>
+    </servlet-mapping>
+
+    <!-- ==================== WELCOME FILES & ERRORS ==================== -->
+    <welcome-file-list>
+        <welcome-file>BalletNet/WebContent/home.jsp</welcome-file>
+        <welcome-file>home.jsp</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/BalletNet/WebContent/error.jsp</location>
+    </error-page>
+
+</web-app>

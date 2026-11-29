@@ -2,13 +2,11 @@ package balletnet.controllers;
 
 import java.io.*;
 import javax.servlet.*;
-import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
 import balletnet.dao.UserDAO;
 import balletnet.models.*;
 
-@WebServlet("/loginController")
 public class LoginControllerServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String APP_BASE = "/BalletNet/WebContent";
