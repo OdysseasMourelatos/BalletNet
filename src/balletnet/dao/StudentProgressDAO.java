@@ -3,7 +3,9 @@ package balletnet.dao;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import balletnet.models.CourseGroup;
 import balletnet.models.Student;
@@ -173,64 +175,43 @@ public class StudentProgressDAO {
         return studentsProgress;
     }
 
-    public List<StudentProgress> findHistoryForStudent(Student student, CourseGroup courseGroup) {
-        List<StudentProgress> stProgress = new ArrayList<>();
-        
-        if (student == null || courseGroup == null) {
-            return stProgress;
-        }
-
-        for (StudentProgress studentProgress : studentsProgress) {
-            if (studentProgress.getStudent().getStudentID() == student.getStudentID() && studentProgress.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
-                stProgress.add(studentProgress);
-            }
-        }
-
-        stProgress.sort(
-            Comparator.comparing(StudentProgress::getEvaluatedAt, Comparator.nullsLast(Comparator.reverseOrder()))
-        );
-
-        return stProgress;
-    }
-
-     public List<StudentProgress> getStudentsHistoryProgressByCourseGroup(CourseGroup courseGroup) {
-        List<StudentProgress> courseStudentsProgress = new ArrayList<>();
+    public Map<Integer, List<StudentProgress>> getStudentsHistoryProgressByCourseGroup(CourseGroup courseGroup) {
+        Map<Integer, List<StudentProgress>> historyStudentsProgress = new HashMap<>();
         if (courseGroup == null) {
-            return courseStudentsProgress;
+            return historyStudentsProgress;
         }
+
         for (StudentProgress studentProgress : studentsProgress) {
             if (studentProgress.getCourseGroup() != null &&
+                studentProgress.getStudent() != null &&
                 studentProgress.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
-                courseStudentsProgress.add(studentProgress);
+
+                int studentId = studentProgress.getStudent().getStudentID();
+                historyStudentsProgress
+                    .computeIfAbsent(studentId, k -> new ArrayList<>())
+                    .add(studentProgress);
             }
         }
-        return courseStudentsProgress;
+
+        for (List<StudentProgress> list : historyStudentsProgress.values()) {
+            list.sort(Comparator.comparing(StudentProgress::getEvaluatedAt, Comparator.nullsLast(Comparator.reverseOrder())));
+        }
+
+        return historyStudentsProgress;
     }
 
-    public List<StudentProgress> getStudentsLatestProgressByCourseGroup(CourseGroup courseGroup) {
-        List<StudentProgress> courseStudentsProgress = new ArrayList<>();
+    public Map<Integer, StudentProgress> getStudentsLatestProgressByCourseGroup(CourseGroup courseGroup) {
+        Map<Integer, StudentProgress> latestStudentsProgress = new HashMap<>();
         if (courseGroup == null) {
-            return courseStudentsProgress;
+            return latestStudentsProgress;
         }
 
-        List<Student> students = courseGroup.getStudents();
-        if (students != null && !students.isEmpty()) {
-            for (Student student : students) {
-                StudentProgress latest = StudentProgress.getLatest(findHistoryForStudent(student, courseGroup));
-                if (latest != null) {
-                    courseStudentsProgress.add(latest);
-                }
-            }
+        Map<Integer, List<StudentProgress>> history = getStudentsHistoryProgressByCourseGroup(courseGroup);
+        for (Map.Entry<Integer, List<StudentProgress>> entry : history.entrySet()) {
+            latestStudentsProgress.put(entry.getKey(), entry.getValue().get(0));
         }
-        return courseStudentsProgress;
-    }
-
-    public StudentProgress findLatestForStudent(Student student, CourseGroup courseGroup) {
-        List<StudentProgress> history = findHistoryForStudent(student, courseGroup);
-        if (history == null || history.isEmpty()) {
-            return null;
-        }
-        return history.get(0);
+    
+        return latestStudentsProgress;
     }
 
     public int getNumberOfStudentsReadyForExam(CourseGroup courseGroup) {
@@ -238,8 +219,8 @@ public class StudentProgressDAO {
         if (courseGroup == null) {
             return totalReady;
         }
-        for (StudentProgress sp : getStudentsLatestProgressByCourseGroup(courseGroup)) {
-            if (sp.isExamReady()) {
+        for (StudentProgress sp : getStudentsLatestProgressByCourseGroup(courseGroup).values()) {
+            if (sp != null && sp.isExamReady()) {
                 totalReady++;
             }
         }
