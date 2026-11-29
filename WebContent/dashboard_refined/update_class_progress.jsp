@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%-- Unhandled JSP exceptions are forwarded internally to this common error page. --%>
-<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.Syllabus" %>
+<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.SyllabusProgress, balletnet.models.CourseGroup, java.util.List" %>
 <%@ page errorPage="../error.jsp" %>
 
 <%
@@ -19,12 +19,22 @@ if (!(user instanceof Teacher)) {
 	<jsp:forward page="../login_form.jsp"/>
 <%
 }
+
 Teacher teacher = (Teacher) user;
 
 if (request.getAttribute("course_data") == null) {
 	response.sendRedirect(request.getContextPath() + "/class-progress");
 	return;
 }
+
+CourseGroup currentGroup = (CourseGroup) request.getAttribute("currentGroup");
+List<CourseGroup> groups = (List<CourseGroup>) request.getAttribute("teacherGroups");
+List<SyllabusProgress> syllabusHistory = (List<SyllabusProgress>) request.getAttribute("syllabusHistory");
+SyllabusProgress latestSyllabusProgress = (SyllabusProgress) request.getAttribute("latestSyllabusProgress");
+Integer totalStudents = (Integer) request.getAttribute("totalStudents");
+Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount");
+
+Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
 %>
 
 <!DOCTYPE html>
@@ -40,7 +50,7 @@ if (request.getAttribute("course_data") == null) {
 
     <%@ include file="../includes/teacher_details.jsp" %>
             <%
-            if ((Integer) request.getAttribute("teacherGroupsSize") == 0) {
+            if (teacherGroupsSize == 0) {
             %>
                 <%@ include file="../includes/teacher_no_classes.jsp" %>
 
@@ -49,7 +59,7 @@ if (request.getAttribute("course_data") == null) {
                 <!-- Tabs ανάμεσα στις δύο σελίδες της Δασκάλας -->
                 <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="teacherNav">
                     <li class="nav-item">
-                        <a class="nav-link active" href="<%=request.getContextPath()%>/BalletNet/WebContent/dashboard_refined/update_class_progress.jsp">
+                        <a class="nav-link active" href="<%=request.getContextPath()%>/class-progress">
                             <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος (Update Class Progress)
                         </a>
                     </li>

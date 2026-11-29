@@ -75,7 +75,6 @@ public class ClassProgressServlet extends HttpServlet {
         int groupStudentsCount = (currentGroup != null) ? currentGroup.getActiveEnrollmentsCount() : 0;
 
         request.setAttribute("teacherGroups", groups);
-        request.setAttribute("teacherGroupsSize", (groups != null) ? groups.size() : 0);
         request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
         request.setAttribute("syllabusHistory", syllabusHistory);
         request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
