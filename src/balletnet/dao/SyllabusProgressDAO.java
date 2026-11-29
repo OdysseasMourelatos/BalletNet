@@ -2,6 +2,7 @@ package balletnet.dao;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import balletnet.models.CourseGroup;
@@ -54,12 +55,19 @@ public class SyllabusProgressDAO {
 
     public List<SyllabusProgress> getSyllabusHistoryByCourseGroup(CourseGroup courseGroup) {
         List<SyllabusProgress> courseSyllabusHistory = new ArrayList<>();
+        if (courseGroup == null) {
+            return courseSyllabusHistory;
+        }
         
         for (SyllabusProgress record : syllabusHistory) {
             if (record.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
                 courseSyllabusHistory.add(record);
             }
         }
+
+        courseSyllabusHistory.sort(
+            Comparator.comparing(SyllabusProgress::getLoggedAt, Comparator.nullsLast(Comparator.reverseOrder()))
+        );
 
         return courseSyllabusHistory;
     }
