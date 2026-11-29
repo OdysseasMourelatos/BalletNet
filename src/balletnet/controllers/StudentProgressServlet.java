@@ -75,9 +75,9 @@ public class StudentProgressServlet extends HttpServlet {
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
-        request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("groupStudentsCount", groupStudentsCount);
         request.setAttribute("rooms", rooms);
+        request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
         request.setAttribute("studentsLatestProgress", studentsLatestProgress);
         request.setAttribute("student_data", true);
