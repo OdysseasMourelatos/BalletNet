@@ -46,4 +46,20 @@ public class SyllabusProgressDAO {
             now, group3, group3.getTeachers().get(0)
         ));
     }
+
+    public List<SyllabusProgress> getSyllabusHistory() {
+        return syllabusHistory;
+    }
+
+    public List<SyllabusProgress> getSyllabusHistoryByCourseGroup(CourseGroup courseGroup) {
+        List<SyllabusProgress> courseSyllabusHistory = new ArrayList<>();
+        
+        for (SyllabusProgress record : syllabusHistory) {
+            if (record.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
+                courseSyllabusHistory.add(record);
+            }
+        }
+
+        return courseSyllabusHistory;
+    }
 }

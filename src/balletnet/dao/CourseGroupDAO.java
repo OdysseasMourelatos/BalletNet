@@ -2,6 +2,7 @@ package balletnet.dao;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import balletnet.models.CourseGroup;
 import balletnet.models.Student;
@@ -41,5 +42,34 @@ public class CourseGroupDAO {
 
     public List<CourseGroup> getCourseGroups() {
         return courseGroups;
+    }
+
+    public List<CourseGroup> getCourseGroupsByTeacher(Teacher teacher) {
+        List<CourseGroup> groups = new ArrayList<>();
+        for (CourseGroup courseGroup: courseGroups) {
+            List<Teacher> teachers = courseGroup.getTeachers();
+            for (Teacher t: teachers) {
+                if (t.getTeacherID() == teacher.getTeacherID()) {
+                    groups.add(courseGroup);
+                    break;
+                }
+            }
+        }
+        return groups;
+    }
+
+    public Set<Integer> getStudentsByTeacher(Teacher teacher) {
+        List<CourseGroup> groups = getCourseGroupsByTeacher(teacher);
+        Set<Integer> uniqueStudentIds = new java.util.HashSet<>();
+        if (groups != null && !groups.isEmpty()) {
+            for (CourseGroup g : groups) {
+                if (g.getStudents() != null) {
+                    for (Student s : g.getStudents()) {
+                        uniqueStudentIds.add(s.getStudentID());
+                    }
+                }
+            }
+        }
+        return uniqueStudentIds;
     }
 }

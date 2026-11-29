@@ -35,35 +35,48 @@ public class StudentProgressServlet extends HttpServlet {
         Teacher teacher = (Teacher) session.getAttribute("user");
 
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
+
         List<CourseGroup> groups = courseGroupDAO.getCourseGroupsByTeacher(teacher);
+        Set<Integer> teacherStudents = courseGroupDAO.getStudentsByTeacher(teacher);
 
-        int totalStudents = courseGroupDAO.getTotalStudentsByTeacher(teacher);
+        int groupID = -1;
+        String groupParam = request.getParameter("groupID");
 
-        String groupID = request.getParameter("groupID");
         if (groups != null && !groups.isEmpty()) {
-            if (groupID == null || groupID.trim().isEmpty()) {
-                groupID = (String) session.getAttribute("selectedGroupId");
-                if (groupID == null || groupID.trim().isEmpty()) {
-                    groupID = groups.get(0).getGroupID();
+            if (groupParam != null && !groupParam.trim().isEmpty()) {
+                try {
+                    groupID = Integer.parseInt(groupParam.trim());
+                } catch (NumberFormatException e) {
+                    groupID = -1;
+                }
+            } else if (session.getAttribute("selectedGroupId") != null) {
+                groupID = (Integer) session.getAttribute("selectedGroupId");
+            }
+
+            CourseGroup currentGroup = null;
+            for (CourseGroup g : groups) {
+                if (g.getGroupID() == groupID) {
+                    currentGroup = g;
+                    break;
                 }
             }
+            if (currentGroup == null) {
+                currentGroup = groups.get(0);
+                groupID = currentGroup.getGroupID();
+            }
+
+            session.setAttribute("selectedGroupId", groupID);
+            request.setAttribute("currentGroup", currentGroup);
         }
 
-        CourseGroup courseGroup = null;
         List<StudentProgress> studentsProgress = new ArrayList<>();
         int totalStudentsReady = 0;
         int totalStudentsOfCourseGroup = 0;
 
-        if (groupID != null) {
-            courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
-            if (courseGroup != null) {
-                StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-                studentsProgress = studentProgressDAO.getStudentsProgressByCourse(courseGroup);
-                totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(courseGroup);
-                totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(courseGroup);
-            }
-            session.setAttribute("selectedGroupId", groupID);
-        }
+        StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
+        studentsProgress = studentProgressDAO.getStudentsProgressByCourse(courseGroup);
+        totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(courseGroup);
+        totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(courseGroup);
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("teacherGroupsSize", (groups != null) ? groups.size() : 0);

@@ -1,18 +1,20 @@
 package balletnet.controllers;
 
 import java.io.*;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
 import balletnet.dao.CourseGroupDAO;
+import balletnet.dao.SyllabusProgressDAO;
 import balletnet.models.CourseGroup;
-import balletnet.models.Syllabus;
+import balletnet.models.SyllabusProgress;
 import balletnet.models.Teacher;
 
-@WebServlet("/classProgress")
 public class ClassProgressServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String APP_BASE = "/BalletNet/WebContent";
@@ -20,48 +22,64 @@ public class ClassProgressServlet extends HttpServlet {
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         
-        HttpSession session = request.getSession();
+        HttpSession session = request.getSession(false);
 
         if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Teacher)) {
-            response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/login_form.jsp?message=login_required");
+            request.setAttribute("message", "login_required");
+            request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
             return;
         }
 
         Teacher teacher = (Teacher) session.getAttribute("user");
 
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
+
         List<CourseGroup> groups = courseGroupDAO.getCourseGroupsByTeacher(teacher);
+        Set<Integer> teacherStudents = courseGroupDAO.getStudentsByTeacher(teacher);
 
-        int totalStudents = courseGroupDAO.getTotalStudentsByTeacher(teacher);
+        int groupID = -1;
+        String groupParam = request.getParameter("groupID");
+        CourseGroup currentGroup = null;
 
-        String groupID = request.getParameter("groupID");
         if (groups != null && !groups.isEmpty()) {
-            if (groupID == null || groupID.trim().isEmpty()) {
-                groupID = (String) session.getAttribute("selectedGroupId");
-                if (groupID == null || groupID.trim().isEmpty()) {
-                    groupID = groups.get(0).getGroupID();
+            if (groupParam != null && !groupParam.trim().isEmpty()) {
+                try {
+                    groupID = Integer.parseInt(groupParam.trim());
+                } catch (NumberFormatException e) {
+                    groupID = -1;
+                }
+            } else if (session.getAttribute("selectedGroupId") != null) {
+                groupID = (Integer) session.getAttribute("selectedGroupId");
+            }
+
+            for (CourseGroup g : groups) {
+                if (g.getGroupID() == groupID) {
+                    currentGroup = g;
+                    break;
                 }
             }
-        }
-
-        CourseGroup courseGroup = null;
-        Syllabus syllabus = null;
-
-        if (groupID != null) {
-            courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
-            if (courseGroup != null) {
-                syllabus = courseGroup.getSyllabus();
+            if (currentGroup == null) {
+                currentGroup = groups.get(0);
+                groupID = currentGroup.getGroupID();
             }
+
             session.setAttribute("selectedGroupId", groupID);
+            request.setAttribute("currentGroup", currentGroup);
         }
 
-        int groupStudentsCount = (courseGroup != null && courseGroup.getStudents() != null) ? courseGroup.getStudents().size() : 0;
+        SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
+        List<SyllabusProgress> syllabusHistory = (currentGroup != null)
+                                                ? syllabusProgressDAO.getSyllabusHistoryByCourseGroup(currentGroup)
+                                                : Collections.emptyList();
+        SyllabusProgress latestSyllabusProgress = SyllabusProgress.getLatest(syllabusHistory);
+
+        int groupStudentsCount = (currentGroup != null) ? currentGroup.getActiveEnrollmentsCount() : 0;
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("teacherGroupsSize", (groups != null) ? groups.size() : 0);
-        request.setAttribute("totalStudents", totalStudents);
-        request.setAttribute("currentGroup", courseGroup);
-        request.setAttribute("syllabus", syllabus);
+        request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
+        request.setAttribute("syllabusHistory", syllabusHistory);
+        request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
         request.setAttribute("groupStudentsCount", groupStudentsCount);
         request.setAttribute("course_data", true);
 
