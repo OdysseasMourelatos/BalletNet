@@ -71,4 +71,22 @@ public class SyllabusProgressDAO {
 
         return courseSyllabusHistory;
     }
+
+    private static int nextId = 5;
+
+    public void addSyllabusProgress(int barrePercentage, int centrePercentage, int allegroPercentage,
+                                    int pointePercentage, String dailyLog, CourseGroup courseGroup, Teacher teacher) {
+        SyllabusProgress progress = new SyllabusProgress(
+            nextId++,
+            barrePercentage,
+            centrePercentage,
+            allegroPercentage,
+            pointePercentage,
+            dailyLog,
+            LocalDateTime.now(),
+            courseGroup,
+            teacher
+        );
+        syllabusHistory.add(progress);
+    }
 }
