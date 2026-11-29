@@ -5,28 +5,26 @@
 
 <%
 if (session.getAttribute("user") == null) {
-    request.setAttribute("message", "login_required");
+	request.setAttribute("message", "login_required");
 %>
-    <jsp:forward page="../login_form.jsp"/>
+	<jsp:forward page="../login_form.jsp"/>
 <%
-    return;
+	return;
 }
 
 User user = (User) session.getAttribute("user");
 if (!(user instanceof Teacher)) {
     request.setAttribute("message", "forbidden_role");
 %>
-    <jsp:forward page="../login_form.jsp"/>
+	<jsp:forward page="../login_form.jsp"/>
 <%
-    return;
 }
+
 Teacher teacher = (Teacher) user;
 
-if (request.getAttribute("student_data") == null) {
-%>
-    <jsp:forward page="/servlet/balletnet.controllers.StudentProgressServlet"/>
-<%
-    return;
+if (request.getAttribute("course_data") == null) {
+	response.sendRedirect(request.getContextPath() + "/student-progress");
+	return;
 }
 %>
 
@@ -54,12 +52,12 @@ if (request.getAttribute("student_data") == null) {
                 <!-- Tabs ανάμεσα στις δύο σελίδες της Δασκάλας -->
                 <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="teacherNav">
                     <li class="nav-item">
-                        <a class="nav-link" href="<%=request.getContextPath()%>/BalletNet/WebContent/dashboard_refined/update_class_progress.jsp">
+                        <a class="nav-link" href="<%=request.getContextPath()%>/class-progress">
                             <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος (Update Class Progress)
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="<%=request.getContextPath()%>/BalletNet/WebContent/dashboard_refined/update_student_progress.jsp">
+                        <a class="nav-link active" href=href="<%=request.getContextPath()%>/student-progress">
                             <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών (Update Personal Student Progress)
                         </a>
                     </li>

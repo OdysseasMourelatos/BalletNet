@@ -87,7 +87,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="<%=request.getContextPath()%>/BalletNet/WebContent/dashboard_refined/update_student_progress.jsp">
+                        <a class="nav-link" href="<%=request.getContextPath()%>/student-progress">
                             <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών (Update Personal Student Progress)
                         </a>
                     </li>
