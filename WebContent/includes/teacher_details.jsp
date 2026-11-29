@@ -54,7 +54,7 @@
                 <i class="bi bi-door-open text-ballet fs-5 me-3"></i>
                 <div>
                     <span class="text-muted d-block">Ανάθεση αιθουσών</span>
-                    <span class="fw-semibold"><%= rooms %></span>
+                    <span class="fw-semibold"><%= roomsFormatted %></span>
                 </div>
             </li>
             <li class="list-group-item px-0 d-flex align-items-center">
@@ -87,7 +87,7 @@
                     <div>
                         <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= teacher.getFirstName() + " " + teacher.getLastName()%></h4>
                         <div class="d-flex flex-wrap gap-2 mt-2">
-                            <span class="stat-chip"><i class="bi bi-door-open me-1 text-ballet"></i><strong>Room 1</strong> (Studio A)</span>
+                            <span class="stat-chip"><i class="bi bi-door-open me-1 text-ballet"></i><%= roomsFormatted %> </span>
                             <span class="stat-chip"><i class="bi bi-collection me-1 text-ballet"></i><strong><%= teacherGroupsSize %></strong> <%=classes%></span>
                             <span class="stat-chip"><i class="bi bi-people me-1 text-ballet"></i><strong><%= totalStudents %></strong> <%=students%> (Σύνολο)</span>
                         </div>
@@ -101,7 +101,7 @@
                 %>
                 <!-- Επιλογή τμήματος -->
                 <div class="flex-shrink-0" style="min-width: 260px;">
-                    <form action="<%=request.getContextPath()%>/servlet/balletnet.controllers.<%=targetEndpoint%>" method="GET" class="m-0">
+                    <form action="<%=request.getContextPath()%>/class-progress" method="GET" class="m-0">
                         <label for="classSelect" class="form-label small fw-semibold text-muted mb-1">
                             <i class="bi bi-collection-play me-1 text-ballet"></i>Ενεργό τμήμα
                         </label>

@@ -34,9 +34,22 @@ SyllabusProgress latestSyllabusProgress = (SyllabusProgress) request.getAttribut
 Integer totalStudents = (Integer) request.getAttribute("totalStudents");
 Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount");
 Set<String> roomsSet = (Set<String>) request.getAttribute("rooms");
-String rooms = String.join(", ", roomsSet);
 
 Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
+
+String roomsFormatted = "Χωρίς ανάθεση αίθουσας";
+if (roomsSet != null && !roomsSet.isEmpty()) {
+    List<String> formattedList = new java.util.ArrayList<String>();
+    for (String r : roomsSet) {
+        int parenIdx = r.indexOf(" (");
+        if (parenIdx != -1) {
+            formattedList.add("<strong>" + r.substring(0, parenIdx) + "</strong>" + r.substring(parenIdx));
+        } else {
+            formattedList.add("<strong>" + r + "</strong>");
+        }
+    }
+    roomsFormatted = String.join(", ", formattedList);
+}
 %>
 
 <!DOCTYPE html>

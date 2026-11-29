@@ -78,7 +78,7 @@ public class ScheduledSessionDAO {
     }
 
     public Set<String> getRoomsByTeacher(Teacher teacher) {
-        Set<String> rooms = new LinkedHashSet<>();
+        Set<String> rooms = new java.util.TreeSet<>();
         for (ScheduledSession s : getSessionsByTeacher(teacher)) {
             if (s.getRoomName() != null && !s.getRoomName().trim().isEmpty()) {
                 rooms.add(s.getRoomName());
