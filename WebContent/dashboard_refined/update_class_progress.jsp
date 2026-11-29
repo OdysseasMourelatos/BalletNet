@@ -22,9 +22,7 @@ if (!(user instanceof Teacher)) {
 Teacher teacher = (Teacher) user;
 
 if (request.getAttribute("course_data") == null) {
-%>
-	<jsp:forward page="/servlet/balletnet.controllers.ClassProgressServlet"/>
-<%
+	response.sendRedirect(request.getContextPath() + "/class-progress");
 	return;
 }
 %>

@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 
 import javax.servlet.*;
-import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
 import balletnet.dao.CourseGroupDAO;
@@ -88,6 +87,7 @@ public class ClassProgressServlet extends HttpServlet {
 
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        /* 
         request.setCharacterEncoding("UTF-8");
 
         HttpSession session = request.getSession();
@@ -118,5 +118,6 @@ public class ClassProgressServlet extends HttpServlet {
         }
 
        response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/dashboard_refined/update_class_progress.jsp?groupID=" + groupID + "&success=true");
+       */
     }
 }
