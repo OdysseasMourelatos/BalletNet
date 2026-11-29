@@ -29,13 +29,13 @@ if (request.getAttribute("course_data") == null) {
 
 CourseGroup currentGroup = (CourseGroup) request.getAttribute("currentGroup");
 List<CourseGroup> groups = (List<CourseGroup>) request.getAttribute("teacherGroups");
-List<SyllabusProgress> syllabusHistory = (List<SyllabusProgress>) request.getAttribute("syllabusHistory");
-SyllabusProgress latestSyllabusProgress = (SyllabusProgress) request.getAttribute("latestSyllabusProgress");
 Integer totalStudents = (Integer) request.getAttribute("totalStudents");
 Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount");
 Set<String> roomsSet = (Set<String>) request.getAttribute("rooms");
-
 Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
+
+List<SyllabusProgress> syllabusHistory = (List<SyllabusProgress>) request.getAttribute("syllabusHistory");
+SyllabusProgress latestSyllabusProgress = (SyllabusProgress) request.getAttribute("latestSyllabusProgress");
 
 String roomsFormatted = "Χωρίς ανάθεση αίθουσας";
 if (roomsSet != null && !roomsSet.isEmpty()) {

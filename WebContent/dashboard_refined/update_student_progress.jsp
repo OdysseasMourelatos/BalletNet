@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%-- Unhandled JSP exceptions are forwarded internally to this common error page. --%>
-<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.Student, balletnet.models.StudentProgress, balletnet.models.CourseGroup, java.util.List, java.text.SimpleDateFormat" %>
+<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.Student, balletnet.models.StudentProgress, balletnet.models.CourseGroup, java.util.List, java.util.Set, java.text.SimpleDateFormat, java.util.Map" %>
 <%@ page errorPage="../error.jsp" %>
 
 <%
@@ -26,6 +26,30 @@ if (request.getAttribute("course_data") == null) {
 	response.sendRedirect(request.getContextPath() + "/student-progress");
 	return;
 }
+
+CourseGroup currentGroup = (CourseGroup) request.getAttribute("currentGroup");
+List<CourseGroup> groups = (List<CourseGroup>) request.getAttribute("teacherGroups");
+Integer totalStudents = (Integer) request.getAttribute("totalStudents");
+Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount");
+Set<String> roomsSet = (Set<String>) request.getAttribute("rooms");
+Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
+
+Map<Integer, List<StudentProgress>> studentsHistoryProgress = (Map<Integer, List<StudentProgress>>) request.getAttribute("studentsHistoryProgress");
+Map<Integer, StudentProgress> studentsLatestProgress = (Map<Integer, StudentProgress>) request.getAttribute("studentsLatestProgress");
+
+String roomsFormatted = "Χωρίς ανάθεση αίθουσας";
+if (roomsSet != null && !roomsSet.isEmpty()) {
+    List<String> formattedList = new java.util.ArrayList<String>();
+    for (String r : roomsSet) {
+        int parenIdx = r.indexOf(" (");
+        if (parenIdx != -1) {
+            formattedList.add("<strong>" + r.substring(0, parenIdx) + "</strong>" + r.substring(parenIdx));
+        } else {
+            formattedList.add("<strong>" + r + "</strong>");
+        }
+    }
+    roomsFormatted = String.join(", ", formattedList);
+}
 %>
 
 <!DOCTYPE html>
@@ -40,9 +64,8 @@ if (request.getAttribute("course_data") == null) {
 <body>
 
     <%@ include file="../includes/teacher_details.jsp" %>
-            <% CourseGroup currentGroup = (CourseGroup) request.getAttribute("currentGroup"); %>
             <%
-            if ((Integer) request.getAttribute("teacherGroupsSize") == 0) {
+            if (teacherGroupsSize == 0) {
             %>
                 <%@ include file="../includes/teacher_no_classes.jsp" %>
 
@@ -57,28 +80,28 @@ if (request.getAttribute("course_data") == null) {
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href=href="<%=request.getContextPath()%>/student-progress">
+                        <a class="nav-link active" href="<%=request.getContextPath()%>/student-progress">
                             <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών (Update Personal Student Progress)
                         </a>
                     </li>
                 </ul>
 
                 <!-- ΠΕΡΙΕΧΟΜΕΝΟ: UPDATE PERSONAL STUDENT PROGRESS -->
-                <div>
+
+                <!-- ΕΠΙΠΕΔΟ 1: ΛΙΣΤΑ ΜΑΘΗΤΡΙΩΝ ΤΜΗΜΑΤΟΣ (studentId == null)    -->
+                <div id="studentsListView">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
                         <div>
                             <h4 class="fw-bold mb-1 text-ballet">Αξιολόγηση μαθητριών & ετοιμότητα εξετάσεων</h4>
-                            <p class="text-muted small mb-0">Ορίστε ποιες μαθήτριες πληρούν τα κριτήρια για τις εξετάσεις RAD.</p>
+                            <p class="text-muted small mb-0">Επιλέξτε μαθήτρια για αναλυτική αξιολόγηση και προβολή ιστορικού προόδου.</p>
                         </div>
                         <span class="badge bg-light text-dark border px-3 py-2 rounded-pill shadow-sm">
                             <i class="bi bi-patch-check text-success me-1"></i>
-                            <strong id="readyCount"><%=request.getAttribute("totalStudentsReady")%></strong> / <%= request.getAttribute("totalStudentsOfCourseGroup")%> έτοιμες
+                            <strong id="readyCount"><2></strong> / 3 έτοιμες
                         </span>
                     </div>
 
-                    <% List<StudentProgress> studentsProgress = (List<StudentProgress>) request.getAttribute("studentsProgress"); %>
-
-                    <form action="<%=request.getContextPath()%>/servlet/balletnet.controllers.StudentProgressServlet" method="POST" class="m-0">
+                    <form action="<%=request.getContextPath()%>/student-progress" method="POST" class="m-0">
                         <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
                         <div class="table-responsive border rounded-3">
                             <table class="table table-hover align-middle mb-0">
@@ -184,15 +207,8 @@ if (request.getAttribute("course_data") == null) {
                                             </div>
                                         </td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-circle"
-                                                    id="editBtn_<%= studentId %>"
-                                                    data-student-id="<%= studentId %>"
-                                                    data-student-name="<%= fullName %>"
-                                                    data-attendance="<%= attendanceDisplay %>"
-                                                    data-eval-meta="<%= evalMeta %>"
-                                                    onclick="openStudentModal(this)"
-                                                    title="Προβολή καρτέλας">
-                                                <i class="bi bi-pencil-square"></i>
+                                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
                                             </button>
                                         </td>
                                     </tr>
@@ -201,23 +217,11 @@ if (request.getAttribute("course_data") == null) {
                                 }
                                 %>
                                 </tbody>
-                                                            </table>
+                            </table>
                         </div>
-
-                        <% if (studentsProgress != null && !studentsProgress.isEmpty()) { %>
-                        <div id="stagingAlert" class="alert alert-info d-none align-items-center rounded-3 py-2 px-3 mt-3 mb-0 border-0 shadow-sm" role="alert">
-                            <i class="bi bi-info-circle-fill me-2 fs-5"></i>
-                            <span id="stagingAlertText"></span>
-                        </div>
-                        <div class="mt-4">
-                            <button type="submit" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
-                                <i class="bi bi-check2-circle me-1"></i> Οριστικοποίηση αξιολόγησης
-                            </button>
-                        </div>
-                        <% } %>
                     </form>
 
-                    <% if (studentsProgress == null || studentsProgress.isEmpty()) { %>
+                    <% if (studentsHistoryProgress == null || studentsHistoryProgress.isEmpty()) { %>
                         <div class="alert alert-light border d-flex align-items-center rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
                             <i class="bi bi-info-circle-fill text-ballet me-3 fs-5"></i>
                             <span class="text-muted fw-medium">Δεν υπάρχουν εγγεγραμμένοι μαθητές στο συγκεκριμένο τμήμα.</span>

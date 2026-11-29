@@ -66,19 +66,20 @@ public class StudentProgressServlet extends HttpServlet {
 
         Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
         Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
+        
         int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
-        int totalStudentsOfCourseGroup = courseGroupDAO.getTotalStudentsOfCourse(currentGroup);
+        int groupStudentsCount = (currentGroup != null) ? currentGroup.getActiveEnrollmentsCount() : 0;
 
         ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
         Set<String> rooms = scheduledSessionDAO.getRoomsByTeacher(teacher);
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
+        request.setAttribute("totalStudentsReady", totalStudentsReady);
+        request.setAttribute("groupStudentsCount", groupStudentsCount);
+        request.setAttribute("rooms", rooms);
         request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
         request.setAttribute("studentsLatestProgress", studentsLatestProgress);
-        request.setAttribute("totalStudentsReady", totalStudentsReady);
-        request.setAttribute("totalStudentsOfCourseGroup", totalStudentsOfCourseGroup);
-        request.setAttribute("rooms", rooms);
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);

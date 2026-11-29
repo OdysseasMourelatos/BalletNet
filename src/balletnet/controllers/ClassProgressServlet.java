@@ -76,10 +76,10 @@ public class ClassProgressServlet extends HttpServlet {
 
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
-        request.setAttribute("syllabusHistory", syllabusHistory);
-        request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
         request.setAttribute("groupStudentsCount", groupStudentsCount);
         request.setAttribute("rooms", rooms);
+        request.setAttribute("syllabusHistory", syllabusHistory);
+        request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
         request.setAttribute("course_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_class_progress.jsp").forward(request, response);
