@@ -169,12 +169,24 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                             <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name="dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= latestDailyLog %></textarea>
                         </div>
 
-                        <% if (request.getParameter("success") != null) { %>
+                        <%
+                        String successParam = request.getParameter("success");
+                        if ("1".equals(successParam)) {
+                        %>
                             <div id="alertTab1" class="alert alert-success d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
                                 <i class="bi bi-check-circle-fill me-2 fs-5"></i>
                                 <span>Η πρόοδος της διδακτέας ύλης αποθηκεύτηκε επιτυχώς!</span>
                             </div>
-                        <% } %>
+                        <%
+                        } else if ("0".equals(successParam)) {
+                        %>
+                            <div id="alertTab1" class="alert alert-info d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
+                                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                <span>Δεν εντοπίστηκαν αλλαγές στην πρόοδο της ύλης.</span>
+                            </div>
+                        <%
+                        }
+                        %>
 
                         <button type="submit" <%= disabledAttr %> class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
                             <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση προόδου ύλης

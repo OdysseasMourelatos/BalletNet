@@ -122,8 +122,13 @@ public class ClassProgressServlet extends HttpServlet {
         CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
 
         if (courseGroup != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
-            teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
-            response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=1");
+            boolean update = teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
+            if (update) {
+                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=1");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=0");
+            }
+            
         } else {
             response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID);
         }

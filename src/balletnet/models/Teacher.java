@@ -34,9 +34,9 @@ public class Teacher extends User {
     }
     
     //Teacher Methods defined in Class Diagram
-    public void updateClassProgress(CourseGroup courseGroup, int barrePercentage, int centrePercentage, int allegroPercentage, int pointePercentage, String dailyLog) {
+    public boolean updateClassProgress(CourseGroup courseGroup, int barrePercentage, int centrePercentage, int allegroPercentage, int pointePercentage, String dailyLog) {
         SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
-        syllabusProgressDAO.addSyllabusProgress(barrePercentage, centrePercentage, allegroPercentage, pointePercentage, dailyLog, courseGroup, this);
+        return syllabusProgressDAO.addSyllabusProgress(barrePercentage, centrePercentage, allegroPercentage, pointePercentage, dailyLog, courseGroup, this);
     }
 
     public void updatePersonalStudentProgress(String readinessLevel, String personalComments, boolean isExamReady, Student student, CourseGroup courseGroup) {

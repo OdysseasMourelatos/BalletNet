@@ -74,19 +74,38 @@ public class SyllabusProgressDAO {
 
     private static int nextId = 5;
 
-    public void addSyllabusProgress(int barrePercentage, int centrePercentage, int allegroPercentage,
-                                    int pointePercentage, String dailyLog, CourseGroup courseGroup, Teacher teacher) {
+    public boolean addSyllabusProgress(int barrePercentage, int centrePercentage, int allegroPercentage,
+                                   int pointePercentage, String dailyLog, CourseGroup courseGroup, Teacher teacher) {
+    
+        String cleanLog = (dailyLog != null) ? dailyLog.trim() : "";
+        SyllabusProgress latest = SyllabusProgress.getLatest(getSyllabusHistoryByCourseGroup(courseGroup));
+
+        if (latest != null) {
+            String latestLog = (latest.getDailyLog() != null) ? latest.getDailyLog().trim() : "";
+            
+            boolean isUnchanged = latest.getBarrePercentage() == barrePercentage
+                            && latest.getCentrePercentage() == centrePercentage
+                            && latest.getAllegroPercentage() == allegroPercentage
+                            && latest.getPointePercentage() == pointePercentage
+                            && latestLog.equals(cleanLog);
+
+            if (isUnchanged) {
+                return false;
+            }
+        }
+
         SyllabusProgress progress = new SyllabusProgress(
             nextId++,
             barrePercentage,
             centrePercentage,
             allegroPercentage,
             pointePercentage,
-            dailyLog,
+            cleanLog,
             LocalDateTime.now(),
             courseGroup,
             teacher
         );
         syllabusHistory.add(progress);
+        return true;
     }
 }

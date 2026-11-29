@@ -102,6 +102,14 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                         </span>
                     </div>
 
+                    <% if (studentsHistoryProgress == null || studentsHistoryProgress.isEmpty()) { %>
+                        <div class="alert alert-light border d-flex align-items-center rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
+                            <i class="bi bi-info-circle-fill text-ballet me-3 fs-5"></i>
+                            <span class="text-muted fw-medium">Δεν υπάρχουν εγγεγραμμένοι μαθητές στο συγκεκριμένο τμήμα.</span>
+                        </div>
+                    <% 
+                    } else {
+                    %>
                     <form action="<%=request.getContextPath()%>/student-progress" method="POST" class="m-0">
                         <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
                         <div class="table-responsive border rounded-3">
@@ -148,14 +156,9 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                             </table>
                         </div>
                     </form>
-
-                    <% if (studentsHistoryProgress == null || studentsHistoryProgress.isEmpty()) { %>
-                        <div class="alert alert-light border d-flex align-items-center rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
-                            <i class="bi bi-info-circle-fill text-ballet me-3 fs-5"></i>
-                            <span class="text-muted fw-medium">Δεν υπάρχουν εγγεγραμμένοι μαθητές στο συγκεκριμένο τμήμα.</span>
-                        </div>
-                    <% } %>
-
+                    <% 
+                    }
+                    %>
                     <% String success = request.getParameter("success");
                     if (success != null) { %>
                         <div id="alertTab2" class="alert alert-success d-flex align-items-center rounded-3 py-2 px-3 mt-4 mb-0 border-0 shadow-sm" role="alert">
