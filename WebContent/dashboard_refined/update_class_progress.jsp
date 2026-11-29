@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%-- Unhandled JSP exceptions are forwarded internally to this common error page. --%>
-<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.SyllabusProgress, balletnet.models.CourseGroup, java.util.List" %>
+<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.SyllabusProgress, balletnet.models.CourseGroup, java.util.List, java.util.Set" %>
 <%@ page errorPage="../error.jsp" %>
 
 <%
@@ -33,6 +33,8 @@ List<SyllabusProgress> syllabusHistory = (List<SyllabusProgress>) request.getAtt
 SyllabusProgress latestSyllabusProgress = (SyllabusProgress) request.getAttribute("latestSyllabusProgress");
 Integer totalStudents = (Integer) request.getAttribute("totalStudents");
 Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount");
+Set<String> roomsSet = (Set<String>) request.getAttribute("rooms");
+String rooms = String.join(", ", roomsSet);
 
 Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
 %>
@@ -71,12 +73,10 @@ Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
                 </ul>
 
                 <!-- ΠΕΡΙΕΧΟΜΕΝΟ: UPDATE CLASS PROGRESS -->
-                <% Syllabus syllabus = (Syllabus) request.getAttribute("syllabus"); %>
                 <div>
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
                         <div>
                             <%
-                            CourseGroup currentGroup = (CourseGroup) request.getAttribute("currentGroup");
                             String rawLevel = (currentGroup != null) ? currentGroup.getLevel() : "Intermediate Foundation";
                             String displayLevel = rawLevel.replaceAll("\\s*\\(.*\\)", "").trim();
                             %>
@@ -85,12 +85,11 @@ Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
                             <p class="text-muted small mb-0">Ενημερώστε το ποσοστό κάλυψης ανά ενότητα της επίσημης ύλης RAD.</p>
                         </div>
                         <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
-                            Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= (int) syllabus.calculateCompletion()%></strong>
+                            Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= (int) latestSyllabusProgress.calculateCompletion()%></strong>
                         </span>
                     </div>
 
                     <%
-                        Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount");
                         boolean hasStudents = (groupStudentsCount != null && groupStudentsCount > 0);
                         String disabledAttr = hasStudents ? "" : "disabled";
                     %>
@@ -102,45 +101,45 @@ Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
                         </div>
                     <% } %>
 
-                    <form action="<%=request.getContextPath()%>/servlet/balletnet.controllers.ClassProgressServlet" method="POST" class="m-0">
+                    <form action="<%=request.getContextPath()%>/class-progress" method="POST" class="m-0">
                         <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
                         <div class="row g-4 mb-4">
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="barreRange" class="form-label fw-semibold mb-0">1. Barre Work <span class="text-muted fw-normal small d-block">Pliés, Battements</span></label>
-                                    <span class="fw-bold text-ballet" id="valBarre" ><%= syllabus.getBarreProgress()%></span>
+                                    <span class="fw-bold text-ballet" id="valBarre" ><%= latestSyllabusProgress.getBarrePercentage()%></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name="barreProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) syllabus.getBarreProgress()%>" id="barreRange">
+                                <input type="range" <%= disabledAttr %> name="barreProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getBarrePercentage()%>" id="barreRange">
                             </div>
 
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="centreRange" class="form-label fw-semibold mb-0">2. Port de Bras & Centre <span class="text-muted fw-normal small d-block">Κέντρο & ισορροπίες</span></label>
-                                    <span class="fw-bold text-ballet" id="valCentre"><%= syllabus.getCentreProgress()%></span>
+                                    <span class="fw-bold text-ballet" id="valCentre"><%= latestSyllabusProgress.getCentrePercentage()%></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name="centreProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) syllabus.getCentreProgress()%>" id="centreRange">
+                                <input type="range" <%= disabledAttr %> name="centreProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getCentrePercentage()%>" id="centreRange">
                             </div>
 
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="allegroRange" class="form-label fw-semibold mb-0">3. Allegro & Pirouettes <span class="text-muted fw-normal small d-block">Άλματα, στροφές & enchaînements</span></label>
-                                    <span class="fw-bold text-ballet" id="valAllegro"><%= syllabus.getAllegroProgress()%></span>
+                                    <span class="fw-bold text-ballet" id="valAllegro"><%= latestSyllabusProgress.getAllegroPercentage()%></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name="allegroProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) syllabus.getAllegroProgress()%>" id="allegroRange">
+                                <input type="range" <%= disabledAttr %> name="allegroProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getAllegroPercentage()%>" id="allegroRange">
                             </div>
 
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="pointeRange" class="form-label fw-semibold mb-0">4. Pointe Work <span class="text-muted fw-normal small d-block">Εισαγωγή στις πουέντ</span></label>
-                                    <span class="fw-bold text-ballet" id="valPointe"><%= syllabus.getPointeProgress()%></span>
+                                    <span class="fw-bold text-ballet" id="valPointe"><%= latestSyllabusProgress.getPointePercentage()%></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name = "pointeProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) syllabus.getPointeProgress()%>" id="pointeRange">
+                                <input type="range" <%= disabledAttr %> name = "pointeProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getPointePercentage()%>" id="pointeRange">
                             </div>
                         </div>
 
                         <div class="mb-4">
                             <label for="classNotes" class="form-label fw-semibold">Ημερολόγιο διδασκαλίας / παρατηρήσεις τμήματος</label>
-                            <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name = "dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= (syllabus != null && syllabus.getDailyLog() != null) ? syllabus.getDailyLog() : "" %></textarea>
+                            <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name = "dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= (latestSyllabusProgress != null && latestSyllabusProgress.getDailyLog() != null) ? latestSyllabusProgress.getDailyLog() : "" %></textarea>
                         </div>
 
                         <% if (request.getParameter("success") != null) { %>
@@ -185,7 +184,7 @@ Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
                                 </tr>
                             </thead>
                             <tbody id="syllabusHistoryTableBody">
-                                <!-- Γεμίζει δυναμικά από JavaScript / JSP -->
+
                             </tbody>
                         </table>
                     </div>

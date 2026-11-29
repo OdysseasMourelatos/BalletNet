@@ -9,6 +9,7 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 
 import balletnet.dao.CourseGroupDAO;
+import balletnet.dao.ScheduledSessionDAO;
 import balletnet.dao.SyllabusProgressDAO;
 import balletnet.models.CourseGroup;
 import balletnet.models.SyllabusProgress;
@@ -74,11 +75,15 @@ public class ClassProgressServlet extends HttpServlet {
 
         int groupStudentsCount = (currentGroup != null) ? currentGroup.getActiveEnrollmentsCount() : 0;
 
+        ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
+        Set<String> rooms = scheduledSessionDAO.getRoomsByTeacher(teacher);
+
         request.setAttribute("teacherGroups", groups);
         request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
         request.setAttribute("syllabusHistory", syllabusHistory);
         request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
         request.setAttribute("groupStudentsCount", groupStudentsCount);
+        request.setAttribute("rooms", rooms);
         request.setAttribute("course_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_class_progress.jsp").forward(request, response);

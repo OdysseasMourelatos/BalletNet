@@ -24,7 +24,7 @@ public class StudentProgressServlet extends HttpServlet {
 
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        
+        /* 
         HttpSession session = request.getSession();
 
         if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Teacher)) {
@@ -88,10 +88,12 @@ public class StudentProgressServlet extends HttpServlet {
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
-    }
+        */
+        }
 
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        /* 
         request.setCharacterEncoding("UTF-8");
 
         HttpSession session = request.getSession();
@@ -137,5 +139,6 @@ public class StudentProgressServlet extends HttpServlet {
         }
 
         response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/dashboard_refined/update_student_progress.jsp?groupID=" + groupID + "&success=true");
+    */
     }
 }

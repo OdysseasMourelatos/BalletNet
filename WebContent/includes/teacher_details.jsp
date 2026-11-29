@@ -54,7 +54,7 @@
                 <i class="bi bi-door-open text-ballet fs-5 me-3"></i>
                 <div>
                     <span class="text-muted d-block">Ανάθεση αιθουσών</span>
-                    <span class="fw-semibold">Room 1 (Studio A)</span>
+                    <span class="fw-semibold"><%= rooms %></span>
                 </div>
             </li>
             <li class="list-group-item px-0 d-flex align-items-center">
@@ -62,13 +62,10 @@
                 <div>
                     <span class="text-muted d-block">Ενεργά τμήματα</span>
                     <% 
-                    Integer size = (Integer) request.getAttribute("teacherGroupsSize");
-                    String classes = (size != null && size == 1) ? "τμήμα" : "τμήματα";
-                    
-                    Integer stSize = (Integer) request.getAttribute("totalStudents");
-                    String students = (stSize != null && stSize == 1) ? "μαθήτρια" : "μαθήτριες";
+                    String classes = (teacherGroupsSize != null && teacherGroupsSize == 1) ? "τμήμα" : "τμήματα";
+                    String students = (totalStudents != null && totalStudents == 1) ? "μαθήτρια" : "μαθήτριες";
                     %> 
-                    <span class="fw-semibold"><%= request.getAttribute("teacherGroupsSize")%> <%=classes%> (<%= request.getAttribute("totalStudents")%> <%=students%>)</span>
+                    <span class="fw-semibold"><%= teacherGroupsSize %> <%= classes %> (<%= totalStudents %> <%= students %>)</span>
                 </div>
             </li>
         </ul>
@@ -91,14 +88,14 @@
                         <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= teacher.getFirstName() + " " + teacher.getLastName()%></h4>
                         <div class="d-flex flex-wrap gap-2 mt-2">
                             <span class="stat-chip"><i class="bi bi-door-open me-1 text-ballet"></i><strong>Room 1</strong> (Studio A)</span>
-                            <span class="stat-chip"><i class="bi bi-collection me-1 text-ballet"></i><strong><%= request.getAttribute("teacherGroupsSize")%></strong> <%=classes%></span>
-                            <span class="stat-chip"><i class="bi bi-people me-1 text-ballet"></i><strong><%= request.getAttribute("totalStudents")%></strong> <%=students%> (Σύνολο)</span>
+                            <span class="stat-chip"><i class="bi bi-collection me-1 text-ballet"></i><strong><%= teacherGroupsSize %></strong> <%=classes%></span>
+                            <span class="stat-chip"><i class="bi bi-people me-1 text-ballet"></i><strong><%= totalStudents %></strong> <%=students%> (Σύνολο)</span>
                         </div>
                     </div>
                 </div>
                 <%
-                if ((Integer) request.getAttribute("teacherGroupsSize") != 0) {
-                    String currentGroupID = (String) session.getAttribute("selectedGroupId");
+                if (teacherGroupsSize != 0) {
+                    Integer selectedGroupID = (Integer) session.getAttribute("selectedGroupId");
                 
                 String targetEndpoint = (request.getAttribute("student_data") != null) ? "StudentProgressServlet" : "ClassProgressServlet";
                 %>
@@ -113,12 +110,11 @@
                                 name="groupID" 
                                 onchange="this.form.submit();">
                             <%
-                            List<CourseGroup> groups = (List<CourseGroup>) request.getAttribute("teacherGroups");
                             int i = 0;
                             for (CourseGroup group : groups) {
                                 i++;
-                                boolean isSelected = (currentGroupID != null && currentGroupID.equals(group.getGroupID())) 
-                                    || (currentGroupID == null && i == 1);
+                                boolean isSelected = (selectedGroupID != null && selectedGroupID == group.getGroupID()) 
+                                    || (selectedGroupID == null && i == 1);
                                 if (isSelected) {
                                 %>
                                     <option value="<%= group.getGroupID() %>" selected><%=group.getLevel()%></option>        
