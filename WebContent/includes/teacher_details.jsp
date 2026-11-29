@@ -96,8 +96,6 @@
                 <%
                 if (teacherGroupsSize != 0) {
                     Integer selectedGroupID = (Integer) session.getAttribute("selectedGroupId");
-                
-                String targetEndpoint = (request.getAttribute("student_data") != null) ? "StudentProgressServlet" : "ClassProgressServlet";
                 %>
                 <!-- Επιλογή τμήματος -->
                 <div class="flex-shrink-0" style="min-width: 260px;">

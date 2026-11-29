@@ -50,6 +50,14 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
     }
     roomsFormatted = String.join(", ", formattedList);
 }
+
+int barrePct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getBarrePercentage() : 0;
+int centrePct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getCentrePercentage() : 0;
+int allegroPct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getAllegroPercentage() : 0;
+int pointePct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getPointePercentage() : 0;
+int overallPct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.calculateCompletion() : 0;
+String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgress.getDailyLog() != null)
+        ? latestSyllabusProgress.getDailyLog() : "";
 %>
 
 <!DOCTYPE html>
@@ -99,7 +107,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
-                                Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= (int) latestSyllabusProgress.calculateCompletion()%></strong>
+                                Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= overallPct %></strong>
                             </span>
                             <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold shadow-sm"
                                 data-bs-toggle="modal" data-bs-target="#syllabusHistoryModal">
@@ -126,39 +134,39 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="barreRange" class="form-label fw-semibold mb-0">1. Barre Work <span class="text-muted fw-normal small d-block">Pliés, Battements</span></label>
-                                    <span class="fw-bold text-ballet" id="valBarre" ><%= latestSyllabusProgress.getBarrePercentage()%></span>
+                                    <span class="fw-bold text-ballet" id="valBarre"><%= barrePct %></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name="barreProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getBarrePercentage()%>" id="barreRange">
+                                <input type="range" <%= disabledAttr %> name="barrePct" class="syllabus-slider" min="0" max="100" value="<%= barrePct %>" id="barreRange">
                             </div>
 
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="centreRange" class="form-label fw-semibold mb-0">2. Port de Bras & Centre <span class="text-muted fw-normal small d-block">Κέντρο & ισορροπίες</span></label>
-                                    <span class="fw-bold text-ballet" id="valCentre"><%= latestSyllabusProgress.getCentrePercentage()%></span>
+                                    <span class="fw-bold text-ballet" id="valCentre"><%= centrePct %></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name="centreProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getCentrePercentage()%>" id="centreRange">
+                                <input type="range" <%= disabledAttr %> name="centrePct" class="syllabus-slider" min="0" max="100" value="<%= centrePct %>" id="centreRange">
                             </div>
 
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="allegroRange" class="form-label fw-semibold mb-0">3. Allegro & Pirouettes <span class="text-muted fw-normal small d-block">Άλματα, στροφές & enchaînements</span></label>
-                                    <span class="fw-bold text-ballet" id="valAllegro"><%= latestSyllabusProgress.getAllegroPercentage()%></span>
+                                    <span class="fw-bold text-ballet" id="valAllegro"><%= allegroPct %></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name="allegroProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getAllegroPercentage()%>" id="allegroRange">
+                                <input type="range" <%= disabledAttr %> name="allegroPct" class="syllabus-slider" min="0" max="100" value="<%= allegroPct %>" id="allegroRange">
                             </div>
 
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-1">
                                     <label for="pointeRange" class="form-label fw-semibold mb-0">4. Pointe Work <span class="text-muted fw-normal small d-block">Εισαγωγή στις πουέντ</span></label>
-                                    <span class="fw-bold text-ballet" id="valPointe"><%= latestSyllabusProgress.getPointePercentage()%></span>
+                                    <span class="fw-bold text-ballet" id="valPointe"><%= pointePct %></span>
                                 </div>
-                                <input type="range" <%= disabledAttr %> name = "pointeProgress" class="syllabus-slider" min="0" max="100" value="<%= (int) latestSyllabusProgress.getPointePercentage()%>" id="pointeRange">
+                                <input type="range" <%= disabledAttr %> name="pointePct" class="syllabus-slider" min="0" max="100" value="<%= pointePct %>" id="pointeRange">
                             </div>
                         </div>
 
                         <div class="mb-4">
                             <label for="classNotes" class="form-label fw-semibold">Ημερολόγιο διδασκαλίας / παρατηρήσεις τμήματος</label>
-                            <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name = "dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= (latestSyllabusProgress != null && latestSyllabusProgress.getDailyLog() != null) ? latestSyllabusProgress.getDailyLog() : "" %></textarea>
+                            <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name="dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= latestDailyLog %></textarea>
                         </div>
 
                         <% if (request.getParameter("success") != null) { %>
@@ -187,7 +195,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                         <h5 class="modal-title fw-bold text-ballet" id="syllabusHistoryModalLabel">
                             <i class="bi bi-clock-history me-2"></i>Ιστορικό Ύλης Τμήματος
                         </h5>
-                        <p class="text-muted small mb-0" id="syllabusHistorySubtitle">Intermediate Foundation (RAD)</p>
+                        <p class="text-muted small mb-0" id="syllabusHistorySubtitle"><%= (currentGroup != null) ? currentGroup.getLevel() : "" %></p>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -204,19 +212,29 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                             </thead>
                             <tbody id="syllabusHistoryTableBody">
                                 <% 
-                                if (syllabusHistory == null) {
+                                if (syllabusHistory == null || syllabusHistory.isEmpty()) {
                                 %>
-                                    //Message
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            <i class="bi bi-clock-history me-1"></i> Δεν υπάρχει ακόμη καταχωρημένο ιστορικό ύλης για το συγκεκριμένο τμήμα.
+                                        </td>
+                                    </tr>
                                 <%
                                 } else {
                                     java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
                                     for (SyllabusProgress sp : syllabusHistory) {
+                                        String spTeacher = (sp.getTeacher() != null)
+                                                ? sp.getTeacher().getFirstName() + " " + sp.getTeacher().getLastName()
+                                                : "—";
+                                        String spNotes = (sp.getDailyLog() != null && !sp.getDailyLog().trim().isEmpty())
+                                                ? sp.getDailyLog()
+                                                : "—";
                                 %>
                                     <tr>
                                         <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
-                                        <td><%= sp.getTeacher().getFirstName() + " " + sp.getTeacher().getLastName() %></td>
+                                        <td><%= spTeacher %></td>
                                         <td><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
-                                        <td class="text-muted"><%= sp.getDailyLog() %></td>
+                                        <td class="text-muted"><%= spNotes %></td>
                                     </tr>
                                 <%
                                     }
