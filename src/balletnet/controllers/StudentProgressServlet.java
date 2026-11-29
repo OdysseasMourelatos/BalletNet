@@ -3,87 +3,36 @@ package balletnet.controllers;
 import java.io.*;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import javax.servlet.*;
 import javax.servlet.http.*;
 
-import balletnet.dao.CourseGroupDAO;
-import balletnet.dao.ScheduledSessionDAO;
 import balletnet.dao.StudentProgressDAO;
 import balletnet.models.CourseGroup;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
 
-public class StudentProgressServlet extends HttpServlet {
+public class StudentProgressServlet extends TeacherBaseServlet {
     private static final long serialVersionUID = 1L;
-    private static final String APP_BASE = "/BalletNet/WebContent";
 
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
+        Teacher teacher = requireTeacher(request, response, true);
+        if (teacher == null) return;
 
-        if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Teacher)) {
-            request.setAttribute("message", "login_required");
-            request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
-            return;
-        }
-
-        Teacher teacher = (Teacher) session.getAttribute("user");
-
-        CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
-
-        List<CourseGroup> groups = courseGroupDAO.getCourseGroupsByTeacher(teacher);
-        Set<Integer> teacherStudents = courseGroupDAO.getStudentsByTeacher(teacher);
-
-        int groupID = -1;
-        String groupParam = request.getParameter("groupID");
-        CourseGroup currentGroup = null;
-
-        if (groups != null && !groups.isEmpty()) {
-            if (groupParam != null && !groupParam.trim().isEmpty()) {
-                try {
-                    groupID = Integer.parseInt(groupParam.trim());
-                } catch (NumberFormatException e) {
-                    groupID = -1;
-                }
-            } else if (session.getAttribute("selectedGroupId") != null) {
-                groupID = (Integer) session.getAttribute("selectedGroupId");
-            }
-
-            if (courseGroupDAO.checkTeacherGroup(teacher, groupID)) {
-                currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
-            } else {
-                currentGroup = groups.get(0);
-                groupID = currentGroup.getGroupID();
-            }
-
-            session.setAttribute("selectedGroupId", groupID);
-            request.setAttribute("currentGroup", currentGroup);
-        }
+        CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
 
         StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-
         Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
         Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
-        
         int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
-        int groupStudentsCount = (currentGroup != null) ? currentGroup.getActiveEnrollmentsCount() : 0;
 
-        ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
-        Set<String> rooms = scheduledSessionDAO.getRoomsByTeacher(teacher);
-
-        request.setAttribute("teacherGroups", groups);
-        request.setAttribute("totalStudents", (teacherStudents != null) ? teacherStudents.size() : 0);
-        request.setAttribute("groupStudentsCount", groupStudentsCount);
-        request.setAttribute("rooms", rooms);
         request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
         request.setAttribute("studentsLatestProgress", studentsLatestProgress);
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
-
     }
 
     @Override
