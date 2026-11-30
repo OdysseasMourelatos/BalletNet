@@ -14,12 +14,12 @@ import balletnet.models.Teacher;
 
 public class StudentProgressDAO {
     private static final List<StudentProgress> studentsProgress = new ArrayList<>();
-
+    private static int progressCounter = 1;
     static {
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
         List<CourseGroup> courseGroups = courseGroupDAO.getCourseGroups();
 
-        int progressCounter = 1;
+        
         LocalDateTime recentEvaluationDate = LocalDateTime.now();
         LocalDateTime earlierEvaluationDate = recentEvaluationDate.minusDays(7); // πριν 7 ημέρες
 
@@ -224,5 +224,48 @@ public class StudentProgressDAO {
             }
         }
         return totalReady;
+    }
+
+    public boolean addStudentProgress(String readinessLevel, String personalComments, boolean isExamReady,
+                                      Student student, CourseGroup courseGroup, Teacher teacher) {
+        if (student == null || courseGroup == null || teacher == null) {
+            return false;
+        }
+
+        String cleanLevel = (readinessLevel != null) ? readinessLevel.trim() : "";
+        String cleanComments = (personalComments != null) ? personalComments.trim() : "";
+
+        if (cleanLevel.isEmpty()) {
+            return false;
+        }
+
+        StudentProgress latest = getStudentsLatestProgressByCourseGroup(courseGroup)
+                .get(student.getStudentID());
+
+        if (latest != null) {
+            String latestLevel = (latest.getReadinessLevel() != null) ? latest.getReadinessLevel().trim() : "";
+            String latestComments = (latest.getPersonalComments() != null) ? latest.getPersonalComments().trim() : "";
+
+            boolean isUnchanged = latestLevel.equals(cleanLevel)
+                    && latest.isExamReady() == isExamReady
+                    && latestComments.equals(cleanComments);
+
+            if (isUnchanged) {
+                return false;
+            }
+        }
+
+        StudentProgress progress = new StudentProgress(
+            progressCounter++,
+            LocalDateTime.now(),
+            cleanLevel,
+            isExamReady,
+            cleanComments,
+            student,
+            courseGroup,
+            teacher
+        );
+        studentsProgress.add(progress);
+        return true;
     }
 }

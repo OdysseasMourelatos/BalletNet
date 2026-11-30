@@ -1,5 +1,6 @@
 package balletnet.models;
 
+import balletnet.dao.StudentProgressDAO;
 import balletnet.dao.SyllabusProgressDAO;
 
 public class Teacher extends User {
@@ -39,6 +40,8 @@ public class Teacher extends User {
         return syllabusProgressDAO.addSyllabusProgress(barrePercentage, centrePercentage, allegroPercentage, pointePercentage, dailyLog, courseGroup, this);
     }
 
-    public void updatePersonalStudentProgress(String readinessLevel, String personalComments, boolean isExamReady, Student student, CourseGroup courseGroup) {
+    public boolean updatePersonalStudentProgress(String readinessLevel, String personalComments, boolean isExamReady, Student student, CourseGroup courseGroup) {
+        StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
+        return studentProgressDAO.addStudentProgress(readinessLevel, personalComments, isExamReady, student, courseGroup, this);
     }
 }

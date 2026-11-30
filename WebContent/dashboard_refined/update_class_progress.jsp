@@ -128,7 +128,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                         </div>
                     <% } %>
 
-                    <form action="<%=request.getContextPath()%>/class-progress" method="POST" class="m-0">
+                    <form id="classProgressForm" action="<%=request.getContextPath()%>/class-progress" method="POST" class="m-0">
                         <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
                         <div class="row g-4 mb-4">
                             <div class="col-md-6">
@@ -271,7 +271,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
         });
 
         const classNotesEl = document.getElementById('classNotes');
-        const progressForm = document.querySelector('form[action$="/class-progress"]');
+        const progressForm = document.getElementById('classProgressForm');
 
         const initialState = {
             values: sliders.map(s => s.el ? s.el.value : '0'),

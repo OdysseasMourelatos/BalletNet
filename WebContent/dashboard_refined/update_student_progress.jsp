@@ -308,7 +308,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         </div>
 
                         <!-- Φόρμα Καταχώρισης Αξιολόγησης -->
-                        <form action="<%=request.getContextPath()%>/student-progress" method="POST" class="mb-5">
+                        <form id="studentEvaluationForm" action="<%=request.getContextPath()%>/student-progress" method="POST" class="mb-5">
                             <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
                             <input type="hidden" name="studentID" value="<%= (currentStudentID != null) ? currentStudentID : "" %>">
                             <div class="row g-4 mb-3">
