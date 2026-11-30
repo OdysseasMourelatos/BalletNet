@@ -232,15 +232,6 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                     <%
                     }
                     %>
-                    <% String success = request.getParameter("success");
-                    if (success != null) { %>
-                        <div id="alertTab2" class="alert alert-success d-flex align-items-center rounded-3 py-2 px-3 mt-4 mb-0 border-0 shadow-sm" role="alert">
-                            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-                            <span>
-                                Η ατομική αξιολόγηση και η λίστα ετοιμότητας εξετάσεων ενημερώθηκαν!
-                            </span>
-                        </div>
-                    <% } %>
                 </div>
                 <!-- ΕΠΙΠΕΔΟ 2: ΚΑΡΤΕΛΑ & ΙΣΤΟΡΙΚΟ ΜΑΘΗΤΡΙΑΣ (currentStudentID != null) -->
                 <% 
@@ -331,19 +322,23 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                     <label for="detailStudentNotes" class="form-label fw-semibold">Προσωπικές παρατηρήσεις διδάσκουσας (personalComments)</label>
                                     <textarea class="form-control rounded-3" id="detailStudentNotes" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."></textarea>
                                 </div>
-
+                                
+                                <% String success = request.getParameter("success");
+                                if (success != null) { %>
                                 <div id="detailAlertBox" class="alert alert-success d-none align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
                                     <i class="bi bi-check-circle-fill me-2 fs-5"></i>
                                     <span>Η αξιολόγηση αποθηκεύτηκε στο ιστορικό της μαθήτριας!</span>
                                 </div>
+                                <% } %>
 
                                 <div class="d-flex flex-wrap gap-2">
                                     <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
                                         <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση αξιολόγησης
                                     </button>
-                                    <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold">
+                                    <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
+                                    class="btn btn-light border rounded-pill px-4 fw-semibold">
                                         Ακύρωση
-                                    </button>
+                                    </a>
                                 </div>
                             </form>
 
@@ -443,60 +438,6 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                 } 
             } 
             %>
-            </div>
-        </div>
-    </div>
-
-    <!-- Student Detail Modal -->
-    <div class="modal fade" id="studentDetailModal" tabindex="-1"
-        data-teacher-name="<%= teacher.getFirstName() + " " + teacher.getLastName() %>"
-        aria-labelledby="studentDetailModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold text-ballet" id="studentDetailModalLabel">Καρτέλα προόδου μαθήτριας</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold me-3" style="width: 50px; height: 50px; font-size: 1.2rem;">
-                            <i class="bi bi-person"></i>
-                        </div>
-                        <div>
-                            <h5 class="fw-bold mb-0" id="modalStudentName">—</h5>
-                            <span class="text-muted small" id="modalStudentId">ID: —</span>
-                        </div>
-                    </div>
-                    <ul class="list-group list-group-flush small mb-3">
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <span class="text-muted">Παρουσίες μαθήτριας:</span>
-                            <strong id="modalStudentAttendance">—</strong>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span class="text-muted">Τεχνική επάρκεια:</span>
-                        <select class="form-select form-select-sm w-auto rounded-3 fw-semibold" id="modalStudentLevelSelect">
-                            <option value="" disabled selected>Επιλέξτε επίπεδο...</option>
-                            <option value="Αρχάρια">Αρχάρια</option>
-                            <option value="Υπό εξέλιξη">Υπό εξέλιξη</option>
-                            <option value="Προχωρημένη">Προχωρημένη</option>
-                        </select>
-                    </li>
-                    </ul>
-
-                    <div class="mb-3">
-                        <label for="modalStudentNotes" class="form-label fw-semibold small text-muted">
-                            Προσωπικές παρατηρήσεις διδάσκουσας:
-                            <span class="fw-normal text-muted ms-1" id="modalEvalMeta"></span>
-                        </label>
-                        <textarea class="form-control rounded-3 small" id="modalStudentNotes" rows="3" placeholder="Καταχωρίστε τεχνικές παρατηρήσεις..."></textarea>
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="button" class="btn btn-ballet rounded-pill fw-semibold" onclick="applyStudentModalChanges()">
-                            Εφαρμογή αλλαγών
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
