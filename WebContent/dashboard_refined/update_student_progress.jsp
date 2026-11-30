@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%-- Unhandled JSP exceptions are forwarded internally to this common error page. --%>
-<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.Student, balletnet.models.StudentProgress, balletnet.models.CourseGroup, java.util.List, java.util.Set, java.text.SimpleDateFormat, java.util.Map" %>
+<%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.Student, java.time.LocalDateTime, balletnet.models.StudentProgress, balletnet.models.CourseGroup, java.util.List, java.util.Set, java.util.Map" %>
 <%@ page errorPage="../error.jsp" %>
 
 <%
@@ -110,52 +110,113 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                     <% 
                     } else {
                     %>
-                    <form action="<%=request.getContextPath()%>/student-progress" method="POST" class="m-0">
-                        <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
-                        <div class="table-responsive border rounded-3">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="ps-3">Μαθήτρια</th>
-                                        <th>Παρουσίες</th>
-                                        <th>Τεχνική επάρκεια</th>
-                                        <th>Ετοιμότητα εξετάσεων</th>
-                                        <th class="text-center">Ενέργεια</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td class="ps-3">
-                                            <div class="d-flex align-items-center gap-3">
-                                                <div class="student-avatar rounded-circle d-flex align-items-center justify-content-center fw-bold">ΜΓ</div>
-                                                <div>
-                                                    <div class="fw-bold">Μαρία Γεωργίου</div>
-                                                    <span class="text-muted small">ID: #STU-01</span>
+                    <div class="table-responsive border rounded-3">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Μαθήτρια</th>
+                                    <th>Παρουσίες</th>
+                                    <th>Τεχνική επάρκεια</th>
+                                    <th>Ετοιμότητα εξετάσεων</th>
+                                    <th class="text-center">Ενέργεια</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <%
+                                if (studentsLatestProgress != null && !studentsLatestProgress.isEmpty()) {
+                                    java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+                                    int counter = 0;
+                                    for (Map.Entry<Integer, StudentProgress> entry : studentsLatestProgress.entrySet()) {
+                                        counter++;
+                                        StudentProgress stProgress = entry.getValue();
+                                        Student st = stProgress.getStudent();
+                                        String studentId = st.getFormattedStudentCode();
+                                        String firstName = st.getFirstName();
+                                        String lastName = st.getLastName();
+                                        String fullName = firstName + " " + lastName;
+                                        String initials = "" + firstName.charAt(0) + lastName.charAt(0);
+
+                                        /* Double attendanceRate = stProgress.getAttendanceRate();
+                                        int attendance = (attendanceRate != null) ? attendanceRate.intValue() : 0;
+                                        String attendanceDisplay = (attendanceRate != null) ? "(" + attendance + "%)" : "—";
+                                        String bg = "bg-success";
+                                        String textColor = "text-success";
+                                        if (attendance < 50) {
+                                            bg = "bg-danger";
+                                            textColor = "text-danger";
+                                        } else if (attendance < 75) {
+                                            bg = "bg-warning";
+                                            textColor = "text-warning-emphasis";
+                                        }
+                                        */
+                                        String readinessLevel = stProgress.getReadinessLevel();
+                                        boolean isAssessed = (readinessLevel != null && !readinessLevel.isEmpty());
+                                        String hiddenLevelValue = isAssessed ? readinessLevel : "";
+                                        String badgeColor = "primary";
+                                        if ("Αρχάρια".equals(readinessLevel)) {
+                                            badgeColor = "danger";
+                                        } else if ("Υπό εξέλιξη".equals(readinessLevel)) {
+                                            badgeColor = "secondary";
+                                        }
+
+                                        String rawNotes = (stProgress.getPersonalComments() != null) ? stProgress.getPersonalComments() : "";
+                                        String escapedNotes = rawNotes.replace("&", "&amp;")
+                                                                    .replace("\"", "&quot;")
+                                                                    .replace("<", "&lt;")
+                                                                    .replace(">", "&gt;");
+
+                                        Teacher evalTeacher = stProgress.getTeacher();
+                                        LocalDateTime evalDate = stProgress.getEvaluatedAt();
+                                        String evalMeta = (evalTeacher != null && evalDate != null)
+                                                ? "(" + evalTeacher.getFirstName() + " " + evalTeacher.getLastName() + " • " + dtf.format(evalDate) + ")"
+                                                : "(Δεν έχει αξιολογηθεί ακόμα)";
+
+                                        boolean isExamReady = stProgress.isExamReady();
+                                        String textOutput = isExamReady ? "Exam Ready" : "Pending Review";
+                                        String textClass = isExamReady ? "fw-semibold text-success" : "text-muted";
+                                        String switchId = "readySwitch_" + counter;
+                                        %>
+                                        <tr>
+                                            <td class="ps-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="student-avatar rounded-circle d-flex align-items-center justify-content-center fw-bold"><%= initials %></div>
+                                                    <div>
+                                                        <div class="fw-bold"><%= fullName %></div>
+                                                        <span class="text-muted small">ID: <%= studentId %></span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="d-flex align-items-center gap-2">
-                                                <div class="progress attendance-bar"><div class="progress-bar bg-success" style="width: 92%"></div></div>
-                                                <span class="small fw-semibold text-success">23/25 (92%)</span>
-                                            </div>
-                                        </td>
-                                        <td class="student-level-cell"><span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">Προχωρημένη</span></td>
-                                        <td class="student-ready-cell">
-                                            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
-                                                <i class="bi bi-check-circle-fill me-1"></i>Exam Ready
-                                            </span>
-                                        </td>
-                                        <td class="text-center">
-                                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
-                                                <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </form>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="progress attendance-bar"><div class="progress-bar bg-success" style="width: 92%"></div></div>
+                                                    <span class="small fw-semibold text-success">23/25 (92%)</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <% if (isAssessed) { %>
+                                                    <span id="badgeLevel_<%= studentId %>" class="badge rounded-pill bg-<%= badgeColor %>-subtle text-<%= badgeColor %> border border-<%= badgeColor %>-subtle px-3 py-2"><%= readinessLevel %></span>
+                                                <% } else { %>
+                                                    <span id="badgeLevel_<%= studentId %>" class="text-muted">—</span>
+                                                <% } %>
+                                            </td>
+                                            <td class="student-ready-cell">
+                                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Exam Ready
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
+                                                    <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
+                                                </button>
+                                            </td>
+                                        </tr>
+                                <%
+                                    }
+                                }
+                                %>
+                            </tbody>
+                        </table>
+                    </div>
                     <% 
                     }
                     %>
