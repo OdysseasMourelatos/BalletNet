@@ -143,16 +143,14 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                 int counter = 0;
                                 for (Student st : groupStudents) {
                                     counter++;
-                                    int rawStudentId = st.getStudentID();
-                                    StudentProgress stProgress = (studentsLatestProgress != null) ? studentsLatestProgress.get(rawStudentId) : null;
+                                    int rawStudentID = st.getStudentID();
+                                    StudentProgress stProgress = (studentsLatestProgress != null) ? studentsLatestProgress.get(rawStudentID) : null;
 
-                                    String studentId = st.getFormattedStudentCode();
-                                    String firstName = st.getFirstName();
-                                    String lastName = st.getLastName();
-                                    String fullName = firstName + " " + lastName;
-                                    String initials = "" + firstName.charAt(0) + lastName.charAt(0);
+                                    String studentID = st.getFormattedStudentCode();
+                                    String fullName = st.getFullName();
+                                    String initials = st.getInitials();
 
-                                    List<Integer> data = (attendedAndTotalSessions != null) ? attendedAndTotalSessions.get(rawStudentId) : null;
+                                    List<Integer> data = (attendedAndTotalSessions != null) ? attendedAndTotalSessions.get(rawStudentID) : null;
                                     int attended = (data != null && data.size() > 0 && data.get(0) != null) ? data.get(0) : 0;
                                     int total = (data != null && data.size() > 1 && data.get(1) != null) ? data.get(1) : 0;
 
@@ -190,7 +188,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                                 <div class="student-avatar rounded-circle d-flex align-items-center justify-content-center fw-bold"><%= initials %></div>
                                                 <div>
                                                     <div class="fw-bold"><%= fullName %></div>
-                                                    <span class="text-muted small">ID: <%= studentId %></span>
+                                                    <span class="text-muted small">ID: <%= studentID %></span>
                                                 </div>
                                             </div>
                                         </td>
@@ -208,9 +206,9 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                         </td>
                                         <td class="text-center">
                                             <% if (isAssessed) { %>
-                                                <span id="badgeLevel_<%= studentId %>" class="badge rounded-pill bg-<%= badgeColor %>-subtle text-<%= badgeColor %> border border-<%= badgeColor %>-subtle px-3 py-2"><%= readinessLevel %></span>
+                                                <span id="badgeLevel_<%= studentID %>" class="badge rounded-pill bg-<%= badgeColor %>-subtle text-<%= badgeColor %> border border-<%= badgeColor %>-subtle px-3 py-2"><%= readinessLevel %></span>
                                             <% } else { %>
-                                                <span id="badgeLevel_<%= studentId %>" class="text-muted">—</span>
+                                                <span id="badgeLevel_<%= studentID %>" class="text-muted">—</span>
                                             <% } %>
                                         </td>
                                         <td class="student-ready-cell text-center">
@@ -219,7 +217,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>&studentID=<%= rawStudentId %>" 
+                                            <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>&studentID=<%= rawStudentID %>" 
                                             class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
                                                 <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
                                             </a>
@@ -244,33 +242,64 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                         </div>
                     <% } %>
                 </div>
-                <!-- ΕΠΙΠΕΔΟ 2: ΚΑΡΤΕΛΑ & ΙΣΤΟΡΙΚΟ ΜΑΘΗΤΡΙΑΣ (studentId != null) -->
+                <!-- ΕΠΙΠΕΔΟ 2: ΚΑΡΤΕΛΑ & ΙΣΤΟΡΙΚΟ ΜΑΘΗΤΡΙΑΣ (currentStudentID != null) -->
                 <% 
                 } else {
-                %>
-                <div id="studentDetailView" class="d-none">
-                    <!-- Επικεφαλίδα με κουμπί Back -->
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" id="detailStudentInitials" style="width: 52px; height: 52px; font-size: 1.2rem;">
-                                ΜΓ
-                            </div>
-                            <div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <h4 class="fw-bold mb-0 text-ballet" id="detailStudentName">Μαρία Γεωργίου</h4>
-                                    <span class="badge bg-light text-dark border rounded-pill" id="detailStudentCode">#STU-01</span>
+                    for (Student st: currentGroup.getStudents()) {
+                        if (st.getStudentID() == currentStudentID) {
+                            StudentProgress stProgress = (studentsLatestProgress != null) ? studentsLatestProgress.get(currentStudentID) : null;
+
+                            String studentID = st.getFormattedStudentCode();
+                            String fullName = st.getFullName();
+                            String initials = st.getInitials();
+
+                            List<Integer> data = (attendedAndTotalSessions != null) ? attendedAndTotalSessions.get(currentStudentID) : null;
+                            int attended = (data != null && data.size() > 0 && data.get(0) != null) ? data.get(0) : 0;
+                            int total = (data != null && data.size() > 1 && data.get(1) != null) ? data.get(1) : 0;
+
+                            boolean hasSessions = (total > 0);
+                            int attendanceRate = hasSessions ? (int) Math.round((attended * 100.0) / total) : 0;
+                            
+                            String textColor = "text-success";
+                            if (attendanceRate <= 50) {
+                                textColor = "text-danger";
+                            } else if (attendanceRate <= 75) {
+                                textColor = "text-warning-emphasis";
+                            }
+                            %>
+                            <div id="studentDetailView">
+                            <!-- Επικεφαλίδα με κουμπί Back -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" id="detailStudentInitials" style="width: 52px; height: 52px; font-size: 1.2rem;">
+                                        <%= initials %>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <h4 class="fw-bold mb-0 text-ballet" id="detailStudentName"><%= fullName %></h4>
+                                            <span class="badge bg-light text-dark border rounded-pill" id="detailStudentCode"><%= studentID %></span>
+                                        </div>
+                                        <span class="text-muted small">
+                                            <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες (από ημ/νία εγγραφής): 
+                                            <% if (hasSessions) { %>
+                                                <strong id="detailStudentAttendance" class="<%= textColor %>"><%= attended %> από <%= total %> μαθήματα (<%= attendanceRate %>%)</strong>
+                                            <% } else { %>
+                                                <strong id="detailStudentAttendance" class="text-muted">Δεν υπάρχουν καταγεγραμμένα μαθήματα</strong>
+                                            <% } %>
+                                        </span>
+                                    </div>
                                 </div>
-                                <span class="text-muted small">
-                                    <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες (από ημ/νία εγγραφής): <strong id="detailStudentAttendance">23 από 25 μαθήματα (92%)</strong>
-                                </span>
+
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="backToStudentsList()">
+                                    <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
+                                </button>
                             </div>
                         </div>
-
-                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="backToStudentsList()">
-                            <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
-                        </button>
-                    </div>
-                </div>
+                <%
+                        break;
+                        }
+                    }
+                %>
             <%  } 
             } 
             %>

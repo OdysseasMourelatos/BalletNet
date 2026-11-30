@@ -29,4 +29,12 @@ public class Student extends User {
     public String getFormattedStudentCode() {
         return String.format("#STU-%02d", this.studentID);
     }
+
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
+    public String getInitials() {
+        return "" + firstName.charAt(0) + lastName.charAt(0);
+    }
 }
