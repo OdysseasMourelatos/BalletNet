@@ -38,7 +38,7 @@ Integer totalStudentsReady = (Integer) request.getAttribute("totalStudentsReady"
 Map<Integer, List<StudentProgress>> studentsHistoryProgress = (Map<Integer, List<StudentProgress>>) request.getAttribute("studentsHistoryProgress");
 Map<Integer, StudentProgress> studentsLatestProgress = (Map<Integer, StudentProgress>) request.getAttribute("studentsLatestProgress");
 
-Map<Integer, Integer> attendedSessions = (Map<Integer, Integer>) request.getAttribute("attendedSessions");
+Map<Integer, List<Integer>> attendedAndTotalSessions = (Map<Integer, List<Integer>>) request.getAttribute("attendedAndTotalSessions");
 
 String roomsFormatted = "Χωρίς ανάθεση αίθουσας";
 if (roomsSet != null && !roomsSet.isEmpty()) {
@@ -132,25 +132,30 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                         counter++;
                                         StudentProgress stProgress = entry.getValue();
                                         Student st = stProgress.getStudent();
+                                        int rawStudentId = st.getStudentID();
                                         String studentId = st.getFormattedStudentCode();
                                         String firstName = st.getFirstName();
                                         String lastName = st.getLastName();
                                         String fullName = firstName + " " + lastName;
                                         String initials = "" + firstName.charAt(0) + lastName.charAt(0);
 
-                                        /* Double attendanceRate = stProgress.getAttendanceRate();
-                                        int attendance = (attendanceRate != null) ? attendanceRate.intValue() : 0;
-                                        String attendanceDisplay = (attendanceRate != null) ? "(" + attendance + "%)" : "—";
+                                        List<Integer> data = (attendedAndTotalSessions != null) ? attendedAndTotalSessions.get(rawStudentId) : null;
+                                        int attended = (data != null && data.size() > 0 && data.get(0) != null) ? data.get(0) : 0;
+                                        int total = (data != null && data.size() > 1 && data.get(1) != null) ? data.get(1) : 0;
+
+                                        boolean hasSessions = (total > 0);
+                                        int attendanceRate = hasSessions ? (int) Math.round((attended * 100.0) / total) : 0;
+
                                         String bg = "bg-success";
                                         String textColor = "text-success";
-                                        if (attendance < 50) {
+                                        if (attendanceRate <= 50) {
                                             bg = "bg-danger";
                                             textColor = "text-danger";
-                                        } else if (attendance < 75) {
+                                        } else if (attendanceRate <= 75) {
                                             bg = "bg-warning";
                                             textColor = "text-warning-emphasis";
                                         }
-                                        */
+
                                         String readinessLevel = stProgress.getReadinessLevel();
                                         boolean isAssessed = (readinessLevel != null && !readinessLevel.isEmpty());
                                         String hiddenLevelValue = isAssessed ? readinessLevel : "";
@@ -191,10 +196,16 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                                 </div>
                                             </td>
                                             <td>
+                                            <% if (hasSessions) { %>
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <div class="progress attendance-bar"><div class="progress-bar bg-success" style="width: 92%"></div></div>
-                                                    <span class="small fw-semibold text-success">23/25 (92%)</span>
+                                                    <div class="progress attendance-bar">
+                                                        <div class="progress-bar <%= bg %>" style="width: <%= attendanceRate %>%;"></div>
+                                                    </div>
+                                                    <span class="small fw-semibold <%= textColor %>"><%= attended %>/<%= total %> (<%= attendanceRate %>%)</span>
                                                 </div>
+                                            <% } else { %>
+                                                <span class="text-muted">—</span>
+                                            <% } %>
                                             </td>
                                             <td>
                                                 <% if (isAssessed) { %>

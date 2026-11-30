@@ -30,12 +30,12 @@ public class StudentProgressServlet extends TeacherBaseServlet {
         int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
 
         CompletedSessionDAO completedSessionDAO = new CompletedSessionDAO();
-        Map<Integer, Integer> attendedSessions = completedSessionDAO.getAttendedSessionsOfStudents(currentGroup);
+        Map<Integer, List<Integer>> attendedAndTotalSessions = completedSessionDAO.getAttendedAndTotalSessionsOfStudents(currentGroup);
 
         request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
         request.setAttribute("studentsLatestProgress", studentsLatestProgress);
-        request.setAttribute("attendedSessions", attendedSessions);
+        request.setAttribute("attendedAndTotalSessions", attendedAndTotalSessions);
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
