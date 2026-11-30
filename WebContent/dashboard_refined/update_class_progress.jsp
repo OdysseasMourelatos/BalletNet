@@ -171,14 +171,14 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
 
                         <%
                         String successParam = request.getParameter("success");
-                        if ("1".equals(successParam)) {
+                        if ("true".equals(successParam)) {
                         %>
                             <div id="alertTab1" class="alert alert-success d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
                                 <i class="bi bi-check-circle-fill me-2 fs-5"></i>
                                 <span>Η πρόοδος της διδακτέας ύλης αποθηκεύτηκε επιτυχώς!</span>
                             </div>
                         <%
-                        } else if ("0".equals(successParam)) {
+                        } else if ("false".equals(successParam)) {
                         %>
                             <div id="alertTab1" class="alert alert-info d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
                                 <i class="bi bi-info-circle-fill me-2 fs-5"></i>

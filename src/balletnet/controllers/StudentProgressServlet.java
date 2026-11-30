@@ -1,8 +1,11 @@
 package balletnet.controllers;
 
 import java.io.*;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.*;
 import javax.servlet.http.*;
@@ -42,7 +45,6 @@ public class StudentProgressServlet extends TeacherBaseServlet {
 
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        /* 
         request.setCharacterEncoding("UTF-8");
 
         HttpSession session = request.getSession();
@@ -50,6 +52,13 @@ public class StudentProgressServlet extends TeacherBaseServlet {
             response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/login_form.jsp?message=login_required");
             return;
         }
+
+        String grID = request.getParameter("groupID");
+        String studentID = request.getParameter("studentID");
+        response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=false");
+    }
+
+        /*
 
         Teacher teacher = (Teacher) session.getAttribute("user");
 
@@ -89,5 +98,4 @@ public class StudentProgressServlet extends TeacherBaseServlet {
 
         response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/dashboard_refined/update_student_progress.jsp?groupID=" + groupID + "&success=true");
     */
-    }
 }

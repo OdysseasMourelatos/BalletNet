@@ -75,9 +75,9 @@ public class ClassProgressServlet extends TeacherBaseServlet {
         if (courseGroup != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
             boolean update = teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
             if (update) {
-                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=1");
+                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=true");
             } else {
-                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=0");
+                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=false");
             }
             
         } else {

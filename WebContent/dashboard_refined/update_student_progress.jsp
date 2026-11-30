@@ -308,7 +308,9 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         </div>
 
                         <!-- Φόρμα Καταχώρισης Αξιολόγησης -->
-                        <form id="studentEvaluationForm" class="mb-5">
+                        <form action="<%=request.getContextPath()%>/student-progress" method="POST" class="mb-5">
+                            <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
+                            <input type="hidden" name="studentID" value="<%= (currentStudentID != null) ? currentStudentID : "" %>">
                             <div class="row g-4 mb-3">
                                 <div class="col-md-6">
                                     <label for="detailStudentLevelSelect" class="form-label fw-semibold">Τεχνική επάρκεια (readinessLevel)</label>
@@ -336,17 +338,26 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                 <label for="detailStudentNotes" class="form-label fw-semibold">Προσωπικές παρατηρήσεις διδάσκουσας (personalComments)</label>
                                 <textarea class="form-control rounded-3" id="detailStudentNotes" name="personalComments" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."><%= currentComments %></textarea>
                             </div>
-                            
-                            <% String success = request.getParameter("success");
-                            if (success != null) { %>
-                            <div id="detailAlertBox" class="alert alert-success d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
-                                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-                                <span>Η αξιολόγηση αποθηκεύτηκε στο ιστορικό της μαθήτριας!</span>
-                            </div>
-                            <% } %>
-
+                            <%
+                            String successParam = request.getParameter("success");
+                            if ("true".equals(successParam)) {
+                            %>
+                                <div id="detailAlertBox" class="alert alert-success d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
+                                    <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                                    <span>Η αξιολόγηση αποθηκεύτηκε στο ιστορικό της μαθήτριας!</span>
+                                </div>
+                            <%
+                            } else if ("false".equals(successParam)) {
+                            %>
+                                <div id="alertTab1" class="alert alert-info d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
+                                    <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                    <span>Δεν εντοπίστηκαν αλλαγές στην πρόοδο της ύλης.</span>
+                                </div>
+                            <%
+                            }
+                            %>
                             <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
+                                <button type="submit" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
                                     <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση αξιολόγησης
                                 </button>
                                 <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
