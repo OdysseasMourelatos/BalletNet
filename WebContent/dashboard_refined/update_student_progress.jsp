@@ -289,10 +289,10 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                         </span>
                                     </div>
                                 </div>
-
-                                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="backToStudentsList()">
-                                    <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
-                                </button>
+                                <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
+                                            class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
+                                            <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
+                                </a>
                             </div>
                         </div>
                 <%
