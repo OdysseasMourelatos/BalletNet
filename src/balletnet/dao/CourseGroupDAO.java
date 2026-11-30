@@ -42,11 +42,11 @@ public class CourseGroupDAO {
         // Κοινή μαθήτρια (students.get(0)) και στο 2ο τμήμα
         courseGroups.get(1).getStudents().add(students.get(0));
 
-        // Αλφαβητική ταξινόμηση μαθητριών ανά τμήμα (Επώνυμο -> Όνομα)
+        // Αλφαβητική ταξινόμηση μαθητριών ανά τμήμα
         Collator greekCollator = Collator.getInstance(new Locale("el", "GR"));
         Comparator<Student> byName = Comparator
-                .comparing(Student::getLastName, greekCollator)
-                .thenComparing(Student::getFirstName, greekCollator);
+            .comparing(Student::getFirstName, greekCollator)
+            .thenComparing(Student::getLastName, greekCollator);
 
         for (CourseGroup group : courseGroups) {
             group.getStudents().sort(byName);

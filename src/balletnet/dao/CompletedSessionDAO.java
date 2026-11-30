@@ -37,12 +37,12 @@ public class CompletedSessionDAO {
         int sessionId = 1001;
 
         // =========================================================================
-        // 1. Intermediate Foundation (RAD) - 10 μαθήτριες, 8 ολοκληρωμένα μαθήματα
-        //    - index 0 (Μαρία Γεωργίου): 8/8 (100%)
-        //    - index 2 (Χριστίνα Οικονόμου), 3, 5, 8: 7/8 (87.5%)
-        //    - index 1 (Ιωάννα Παπαδοπούλου), 4, 7: 6/8 (75%)
-        //    - index 6 («Πολλές απουσίες - κάτω από το όριο»): 3/8 (37.5%)
-        //    - index 9 (Νέα μαθήτρια - χωρίς αξιολόγηση): 2/8 (25% - γράφτηκε πρόσφατα)
+        // 1. Intermediate Foundation (RAD) - 10 μαθήτριες (IDs 1..10), 8 μαθήματα
+        //    - ID 1 (Μαρία Γεωργίου): 8/8 (100%)
+        //    - IDs 3, 4, 6, 9: 7/8 (87.5%)
+        //    - IDs 2, 5, 8: 6/8 (75%)
+        //    - ID 7 (Δανάη Σταματίου - πολλές απουσίες): 3/8 (37.5%)
+        //    - ID 10 (Αλεξάνδρα Αντωνίου - νέα εγγραφή): 2/2 (100% - γράφτηκε 20/11)
         // =========================================================================
         LocalDate[] g1Dates = {
             LocalDate.of(2026, 11, 2),  // Δευτέρα
@@ -59,24 +59,26 @@ public class CompletedSessionDAO {
             ScheduledSession sched = (sIdx % 2 == 0) ? monInterm : wedInterm;
             List<Student> present = new ArrayList<>();
 
-            for (int i = 0; i < g1Students.size(); i++) {
+            for (Student st : g1Students) {
+                int id = st.getStudentID();
                 boolean attended = true;
-                if (i == 6) {
+
+                if (id == 7) {
                     // Πολλές απουσίες: παρούσα μόνο στα μαθήματα 0, 2, 5
                     attended = (sIdx == 0 || sIdx == 2 || sIdx == 5);
-                } else if (i == 9) {
+                } else if (id == 10) {
                     // Νέα μαθήτρια: γράφτηκε στα 2 τελευταία μαθήματα (6, 7)
                     attended = (sIdx >= 6);
-                } else if (i == 1 || i == 4 || i == 7) {
+                } else if (id == 2 || id == 5 || id == 8) {
                     // 2 απουσίες
                     attended = (sIdx != 1 && sIdx != 4);
-                } else if (i == 2 || i == 3 || i == 5 || i == 8) {
+                } else if (id == 3 || id == 4 || id == 6 || id == 9) {
                     // 1 απουσία
-                    attended = (sIdx != (i % g1Dates.length));
+                    attended = (sIdx != (id % g1Dates.length));
                 }
 
                 if (attended) {
-                    present.add(g1Students.get(i));
+                    present.add(st);
                 }
             }
 
@@ -86,11 +88,11 @@ public class CompletedSessionDAO {
         }
 
         // =========================================================================
-        // 2. Grade 3 Ballet (RAD) - 8 μαθήτριες, 6 ολοκληρωμένα μαθήματα
-        //    - index 0, 1, 3: 6/6 (100%)
-        //    - index 2, 5, 7 (Μαρία Γεωργίου): 5/6 (83.3%)
-        //    - index 4 («Αρκετές απουσίες»): 3/6 (50%)
-        //    - index 6 (Νέα μαθήτρια - χωρίς αξιολόγηση): 1/6 (16.7%)
+        // 2. Grade 3 Ballet (RAD) - 8 μαθήτριες (IDs 11..17 + ID 1), 6 μαθήματα
+        //    - IDs 11, 12, 14: 6/6 (100%)
+        //    - IDs 13, 16, 1 (Μαρία Γεωργίου): 5/6 (83.3%)
+        //    - ID 15 (Αρκετές απουσίες): 3/6 (50%)
+        //    - ID 17 (Νέα μαθήτρια - χωρίς αξιολόγηση): 1/1 (100% - γράφτηκε 25/11)
         // =========================================================================
         LocalDate[] g2Dates = {
             LocalDate.of(2026, 11, 6),  // Παρασκευή
@@ -106,21 +108,23 @@ public class CompletedSessionDAO {
             ScheduledSession sched = isSub ? wedGrade3 : friGrade3;
             List<Student> present = new ArrayList<>();
 
-            for (int i = 0; i < g2Students.size(); i++) {
+            for (Student st : g2Students) {
+                int id = st.getStudentID();
                 boolean attended = true;
-                if (i == 4) {
+
+                if (id == 15) {
                     // Αρκετές απουσίες: παρούσα μόνο στα μαθήματα 0, 2, 4
                     attended = (sIdx % 2 == 0);
-                } else if (i == 6) {
+                } else if (id == 17) {
                     // Νέα μαθήτρια: παρούσα μόνο στο τελευταίο μάθημα (5)
                     attended = (sIdx == 5);
-                } else if (i == 2 || i == 5 || i == 7) {
+                } else if (id == 13 || id == 16 || id == 1) {
                     // 1 απουσία
-                    attended = (sIdx != (i % g2Dates.length));
+                    attended = (sIdx != (id % g2Dates.length));
                 }
 
                 if (attended) {
-                    present.add(g2Students.get(i));
+                    present.add(st);
                 }
             }
 
@@ -129,7 +133,7 @@ public class CompletedSessionDAO {
             ));
         }
 
-        // 3. Pre-Primary in Dance (RAD) - χωρίς ολοκληρωμένα μαθήματα ακόμα (όπως και στο SyllabusProgressDAO)
+        // 3. Pre-Primary in Dance (RAD) - χωρίς ολοκληρωμένα μαθήματα ακόμα
     }
 
     public List<CompletedSession> getCompletedSessions() {
