@@ -55,7 +55,7 @@ int barrePct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.g
 int centrePct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getCentrePercentage() : 0;
 int allegroPct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getAllegroPercentage() : 0;
 int pointePct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.getPointePercentage() : 0;
-int overallPct = (latestSyllabusProgress != null) ? (int) latestSyllabusProgress.calculateCompletion() : 0;
+int overallPct = (latestSyllabusProgress != null) ? (int) Math.round(latestSyllabusProgress.calculateCompletion()) : 0;
 String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgress.getDailyLog() != null)
         ? latestSyllabusProgress.getDailyLog() : "";
 %>
@@ -247,7 +247,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                                     <tr>
                                         <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
                                         <td class="text-center"><%= spTeacher %></td>
-                                        <td class="text-center"><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
+                                        <td class="text-center"><span class="badge bg-ballet rounded-pill"><%= Math.round(sp.getCompletionPercentage()) %>%</span></td>
                                         <td class="text-muted comments-col"><%= spNotes %></td>
                                     </tr>
                                 <%
