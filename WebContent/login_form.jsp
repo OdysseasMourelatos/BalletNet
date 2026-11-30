@@ -14,14 +14,14 @@
 <body>
 
     <!-- Minimal Navbar -->
-    <nav class="navbar navbar-light bg-light mb-4 shadow-sm py-2">
+    <nav class="navbar navbar-light bg-light mb-3 mb-md-4 shadow-sm py-2">
         <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap">
             <a class="navbar-brand fs-3 fw-bold d-flex align-items-center text-ballet m-0" href="<%=request.getContextPath()%>/BalletNet/WebContent/home.jsp">
                 <img src="<%=request.getContextPath()%>/BalletNet/WebContent/photos/BalletArts.png" alt="Ballet Arts Logo" height="48" class="me-2 me-md-3">
                 Ballet Net
             </a>
             <a href="<%=request.getContextPath()%>/BalletNet/WebContent/home.jsp" class="btn btn-outline-ballet rounded-pill px-3 py-1 fw-semibold">
-                <i class="bi bi-house-door me-1"></i> <span data-el="Αρχική Σελίδα" data-en="Home">Αρχική Σελίδα</span>
+                <i class="bi bi-house-door me-1"></i><span data-el="Αρχική" data-en="Home">Αρχική</span><span class="d-none d-sm-inline" data-el=" Σελίδα" data-en=""> Σελίδα</span>
             </a>
         </div>
     </nav>
@@ -61,7 +61,6 @@
                                 elText = "Δεν έχετε δικαιώματα πρόσβασης στη συγκεκριμένη σελίδα.";
                                 enText = "You are not authorized to view this page.";
                             } else {
-                                // Fallback αν περαστεί απευθείας custom String μήνυμα
                                 elText = msgKey;
                                 enText = msgKey;
                             }
@@ -131,7 +130,7 @@
                                 <span class="badge bg-primary-subtle text-primary me-1">Teacher</span>
                                 <strong data-el="Δασκάλες:" data-en="Teachers:">Δασκάλες:</strong>
                                 <div class="mt-1 ps-2">
-                                    <div>• <code>ekyriakidou</code> / <code>2222</code></span></div>
+                                    <div>• <code>ekyriakidou</code> / <code>2222</code></div>
                                     <div>• <code>ddimitriou</code> / <code>2223</code></div>
                                     <div>• <code>akara</code> / <code>2224</code></div>
                                 </div>

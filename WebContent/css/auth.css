@@ -84,7 +84,41 @@
     transform: translateY(-2px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .auth-card, .error-card { animation: none; }
-    .auth-card .btn:hover, .error-card .btn:hover { transform: none; }
+/* ---------- Mobile Auth & Error Pages ---------- */
+@media (max-width: 767.98px) {
+    .container[role="main"] {
+        min-height: calc(100vh - 85px) !important;
+        padding-top: 0.5rem;
+        padding-bottom: 1.5rem;
+    }
+    .auth-card, .error-card {
+        padding: 1.35rem 1.15rem !important;
+        border-radius: 1.1rem !important;
+    }
+    .auth-icon {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 0.75rem !important;
+    }
+    .auth-icon i {
+        font-size: 1.45rem !important;
+    }
+    .auth-title {
+        font-size: 1.55rem;
+    }
+    .error-title {
+        font-size: 1.65rem;
+    }
+    .auth-input .form-control-lg {
+        font-size: 0.95rem;
+        padding: 0.55rem 0.75rem;
+    }
+    .auth-card .btn-lg {
+        font-size: 0.95rem;
+        padding: 0.6rem 1.25rem;
+    }
+    .auth-help {
+        font-size: 0.78rem !important;
+        padding: 0.75rem !important;
+    }
 }

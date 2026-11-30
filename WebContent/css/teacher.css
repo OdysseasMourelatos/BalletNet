@@ -53,23 +53,28 @@
     .navbar .profile-trigger .rounded-circle { width: 34px !important; height: 34px !important; font-size: 0.85rem !important; }
     .navbar .btn { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
 
-    /* Container & Teacher Profile Band */
-    /* Container & Compact Teacher Profile Band */
-    .container.mb-5 { padding-left: 0.6rem; padding-right: 0.6rem; margin-bottom: 2rem !important; }
+    /* Container & Balanced Teacher Profile Band */
+    .container.mb-5 { padding-left: 0.65rem; padding-right: 0.65rem; margin-bottom: 2rem !important; }
     .profile-band {
-        padding: 0.65rem 0.85rem !important;
+        padding: 0.8rem 0.95rem !important;
     }
     .profile-band > .d-flex {
-        gap: 0.45rem !important;
+        gap: 0.65rem !important;
     }
-    .profile-band .avatar-lg,
+    .profile-band > .d-flex > .d-flex {
+        gap: 0.6rem !important;
+    }
+    .profile-band .avatar-lg {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.82rem !important;
+    }
     .profile-band .stat-chip {
         display: none !important;
     }
     .profile-band h4 {
-        font-size: 0.92rem;
+        font-size: 0.98rem;
         margin-bottom: 0 !important;
-        color: var(--ballet);
     }
     .group-selector-wrap {
         min-width: 100% !important;
@@ -79,10 +84,10 @@
         display: none !important;
     }
     .profile-band .form-select {
-        padding: 0.36rem 2rem 0.36rem 0.75rem;
-        font-size: 0.82rem;
+        padding: 0.42rem 2rem 0.42rem 0.85rem;
+        font-size: 0.83rem;
+        background-color: #fff;
     }
-
     /* Main Card & Clear Pill Tabs */
     .card-body { padding: 0.9rem !important; }
     .pill-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem !important; margin-bottom: 1.1rem !important; }
