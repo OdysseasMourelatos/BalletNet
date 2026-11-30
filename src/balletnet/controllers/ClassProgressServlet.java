@@ -38,14 +38,10 @@ public class ClassProgressServlet extends TeacherBaseServlet {
 
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
         request.setCharacterEncoding("UTF-8");
 
-        HttpSession session = request.getSession();
-        if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Teacher)) {
-            response.sendRedirect(request.getContextPath() + "/BalletNet/WebContent/login_form.jsp?message=login_required");
-            return;
-        }
+        Teacher teacher = requireTeacher(request, response, true);
+        if (teacher == null) return;
 
         String grID = request.getParameter("groupID");
         String barrePct = request.getParameter("barrePct");
@@ -66,8 +62,6 @@ public class ClassProgressServlet extends TeacherBaseServlet {
             response.sendRedirect(request.getContextPath() + "/class-progress");
             return;
         }
-
-        Teacher teacher = (Teacher) session.getAttribute("user");
 
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
         CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);

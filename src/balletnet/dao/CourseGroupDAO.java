@@ -109,4 +109,16 @@ public class CourseGroupDAO {
         }
         return false;
     }
+
+    public Student getStudentByStudentID(int studentID, CourseGroup courseGroup) {
+        if (courseGroup == null || courseGroup.getStudents() == null) {
+            return null;
+        }
+        for (Student student : courseGroup.getStudents()) {
+            if (student != null && studentID == student.getStudentID()) {
+                return student;
+            }
+        }
+        return null;
+    }
 }
