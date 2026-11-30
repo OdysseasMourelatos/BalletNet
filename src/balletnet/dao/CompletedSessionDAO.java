@@ -167,4 +167,57 @@ public class CompletedSessionDAO {
 
         return attendedSessions;
     }
+
+    public Map<Integer, Integer> getTotalEligibleSessionsOfStudents(CourseGroup courseGroup) {
+        Map<Integer, Integer> totalSessionsMap = new HashMap<>();
+        if (courseGroup == null) {
+            return totalSessionsMap;
+        }
+
+        EnrollmentDAO enrollmentDAO = new EnrollmentDAO();
+        Map<Integer, LocalDate> enrollmentDates = enrollmentDAO.getEnrollmentDatesByCourseGroup(courseGroup);
+
+        for (Integer studentId : enrollmentDates.keySet()) {
+            totalSessionsMap.put(studentId, 0);
+        }
+
+        for (CompletedSession cs : completedSessions) {
+            if (cs.getCourseGroup() != null &&
+                cs.getCourseGroup().getGroupID() == courseGroup.getGroupID() &&
+                cs.getSessionDate() != null) {
+
+                for (Map.Entry<Integer, LocalDate> entry : enrollmentDates.entrySet()) {
+                    LocalDate enrolledAt = entry.getValue();
+                    if (enrolledAt == null || !cs.getSessionDate().isBefore(enrolledAt)) {
+                        totalSessionsMap.merge(entry.getKey(), 1, Integer::sum);
+                    }
+                }
+            }
+        }
+
+        return totalSessionsMap;
+    }
+
+    public Map<Integer, List<Integer>> getAttendedAndTotalSessionsOfStudents(CourseGroup courseGroup) {
+        Map<Integer, List<Integer>> attendanceSummary = new HashMap<>();
+        if (courseGroup == null) {
+            return attendanceSummary;
+        }
+
+        Map<Integer, Integer> attendedMap = getAttendedSessionsOfStudents(courseGroup);
+        Map<Integer, Integer> totalMap = getTotalEligibleSessionsOfStudents(courseGroup);
+
+        if (courseGroup.getStudents() != null) {
+            for (Student st : courseGroup.getStudents()) {
+                if (st != null) {
+                    int studentId = st.getStudentID();
+                    int attended = attendedMap.getOrDefault(studentId, 0);
+                    int total = totalMap.getOrDefault(studentId, 0);
+                    attendanceSummary.put(studentId, java.util.Arrays.asList(attended, total));
+                }
+            }
+        }
+
+        return attendanceSummary;
+    }
 }
