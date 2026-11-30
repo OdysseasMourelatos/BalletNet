@@ -102,12 +102,12 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                 <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="teacherNav">
                     <li class="nav-item">
                         <a class="nav-link" href="<%=request.getContextPath()%>/class-progress">
-                            <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος (Update Class Progress)
+                            <i class="bi bi-journal-check me-1 me-md-2"></i>Πρόοδος ύλης τμήματος<span class="d-none d-md-inline"> (Update Class Progress)</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" href="<%=request.getContextPath()%>/student-progress">
-                            <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών (Update Personal Student Progress)
+                            <i class="bi bi-people-fill me-1 me-md-2"></i>Αξιολόγηση μαθητριών<span class="d-none d-md-inline"> (Update Personal Student Progress)</span>
                         </a>
                     </li>
                 </ul>
@@ -141,8 +141,8 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                     <%
                     } else {
                     %>
-                    <div class="table-responsive border rounded-3">
-                        <table class="table table-hover align-middle mb-0">
+                    <div class="table-responsive border rounded-3 student-table-wrap">
+                        <table class="table table-hover align-middle mb-0 student-list-table">
                             <thead class="table-light">
                                 <tr>
                                     <th class="ps-3">Μαθήτρια</th>
@@ -278,7 +278,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         boolean isExamReady = (stProgress != null) && stProgress.isExamReady();
                         String currentComments = (stProgress != null && stProgress.getPersonalComments() != null) ? stProgress.getPersonalComments() : "";
                     %>
-                        <div id="studentDetailView">
+                        <div id="studentDetailView" class="student-detail-banner">
                             <!-- Επικεφαλίδα με κουμπί Back -->
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
                                 <div class="d-flex align-items-center gap-3">
@@ -290,12 +290,18 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                             <h4 class="fw-bold mb-0 text-ballet" id="detailStudentName"><%= fullName %></h4>
                                             <span class="badge bg-light text-dark border rounded-pill" id="detailStudentCode"><%= studentID %></span>
                                         </div>
-                                        <span class="text-muted small">
-                                            <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες (από ημ/νία εγγραφής): 
+                                        <span class="text-muted small d-inline-block mt-1">
+                                            <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες<span class="d-none d-md-inline"> (από ημ/νία εγγραφής)</span>:
                                             <% if (hasSessions) { %>
-                                                <strong id="detailStudentAttendance" class="<%= textColor %>"><%= attended %> από <%= total %> μαθήματα (<%= attendanceRate %>%)</strong>
+                                                <strong id="detailStudentAttendance" class="<%= textColor %>">
+                                                    <span class="d-none d-md-inline"><%= attended %> από <%= total %> μαθήματα (<%= attendanceRate %>%)</span>
+                                                    <span class="d-md-none"><%= attended %>/<%= total %> μαθήματα (<%= attendanceRate %>%)</span>
+                                                </strong>
                                             <% } else { %>
-                                                <strong id="detailStudentAttendance" class="text-muted">Δεν υπάρχουν καταγεγραμμένα μαθήματα</strong>
+                                                <strong id="detailStudentAttendance" class="text-muted">
+                                                    <span class="d-none d-md-inline">Δεν υπάρχουν καταγεγραμμένα μαθήματα</span>
+                                                    <span class="d-md-none">Χωρίς μαθήματα</span>
+                                                </strong>
                                             <% } %>
                                         </span>
                                     </div>
@@ -308,12 +314,14 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         </div>
 
                         <!-- Φόρμα Καταχώρισης Αξιολόγησης -->
-                        <form id="studentEvaluationForm" action="<%=request.getContextPath()%>/student-progress" method="POST" class="mb-5">
+                        <form id="studentEvaluationForm" action="<%=request.getContextPath()%>/student-progress" method="POST" class="mb-5 eval-form-box">
                             <input type="hidden" name="groupID" value="<%= (currentGroup != null) ? currentGroup.getGroupID() : "" %>">
                             <input type="hidden" name="studentID" value="<%= (currentStudentID != null) ? currentStudentID : "" %>">
                             <div class="row g-4 mb-3">
                                 <div class="col-md-6">
-                                    <label for="detailStudentLevelSelect" class="form-label fw-semibold">Τεχνική επάρκεια (readinessLevel)</label>
+                                    <label for="detailStudentLevelSelect" class="form-label fw-semibold">
+                                        <i class="bi bi-award text-ballet me-1"></i>Τεχνική επάρκεια<span class="d-none d-md-inline"> (readinessLevel)</span>
+                                    </label>
                                     <select class="form-select rounded-3 fw-semibold" id="detailStudentLevelSelect" name="readinessLevel">
                                         <option value="" disabled <%= currentReadiness.isEmpty() ? "selected" : "" %>>Επιλέξτε επίπεδο...</option>
                                         <option value="Αρχάρια" <%= "Αρχάρια".equals(currentReadiness) ? "selected" : "" %>>Αρχάρια</option>
@@ -323,19 +331,23 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold d-block">Ετοιμότητα εξετάσεων RAD (isExamReady)</label>
+                                    <label class="form-label fw-semibold d-block">
+                                        <i class="bi bi-patch-check text-ballet me-1"></i>Ετοιμότητα εξετάσεων RAD<span class="d-none d-md-inline"> (isExamReady)</span>
+                                    </label>
                                     <div class="form-check form-switch mt-2">
                                         <input class="form-check-input" type="checkbox" role="switch" id="detailExamReadySwitch" name="isExamReady"
-                                               <%= isExamReady ? "checked" : "" %> onchange="updateDetailSwitchLabel(this)">
+                                            <%= isExamReady ? "checked" : "" %> onchange="updateDetailSwitchLabel(this)">
                                         <label class="form-check-label fw-semibold <%= isExamReady ? "text-success" : "text-muted" %>" for="detailExamReadySwitch" id="detailExamReadyLabel">
-                                            <%= isExamReady ? "Exam Ready (Επιλέξιμη για εξετάσεις)" : "Pending Review (Σε αναμονή)" %>
+                                            <%= isExamReady ? "Exam Ready" : "Pending Review" %><span class="d-none d-md-inline"> <%= isExamReady ? "(Επιλέξιμη για εξετάσεις)" : "(Σε αναμονή)" %></span>
                                         </label>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mb-4">
-                                <label for="detailStudentNotes" class="form-label fw-semibold">Προσωπικές παρατηρήσεις διδάσκουσας (personalComments)</label>
+                                <label for="detailStudentNotes" class="form-label fw-semibold">
+                                    <i class="bi bi-chat-left-text text-ballet me-1"></i>Προσωπικές παρατηρήσεις διδάσκουσας<span class="d-none d-md-inline"> (personalComments)</span>
+                                </label>
                                 <textarea class="form-control rounded-3" id="detailStudentNotes" name="personalComments" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."><%= currentComments %></textarea>
                             </div>
                             <%
@@ -349,16 +361,16 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                             <%
                             } else if ("false".equals(successParam)) {
                             %>
-                                <div id="alertTab1" class="alert alert-info d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
+                                <div id="detailAlertBox" class="alert alert-info d-flex align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
                                     <i class="bi bi-info-circle-fill me-2 fs-5"></i>
-                                    <span>Δεν εντοπίστηκαν αλλαγές στην πρόοδο της ύλης.</span>
+                                    <span>Δεν εντοπίστηκαν αλλαγές στην αξιολόγηση της μαθήτριας.</span>
                                 </div>
                             <%
                             }
                             %>
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex flex-wrap gap-2 mobile-full-actions">
                                 <button type="submit" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
-                                    <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση αξιολόγησης
+                                    <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση<span class="d-none d-md-inline"> αξιολόγησης</span>
                                 </button>
                                 <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
                                 class="btn btn-light border rounded-pill px-4 fw-semibold">
@@ -370,10 +382,10 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         <!-- Ιστορικό Ατομικών Αξιολογήσεων Μαθήτριας -->
                         <div class="border-top pt-4">
                             <h6 class="fw-bold text-ballet mb-3">
-                                <i class="bi bi-clock-history me-2"></i>Ιστορικό Ατομικών Αξιολογήσεων (StudentProgress)
+                                <i class="bi bi-clock-history me-2"></i>Ιστορικό Ατομικών Αξιολογήσεων<span class="d-none d-md-inline"> (StudentProgress)</span>
                             </h6>
-                            <div class="table-responsive border rounded-3">
-                                <table class="table table-hover align-middle mb-0 small">
+                            <div class="table-responsive border rounded-3 history-table-wrap">
+                                <table class="table table-hover align-middle mb-0 small history-table">
                                     <thead class="table-light">
                                         <tr>
                                             <th class="ps-3">Ημερομηνία (evaluatedAt)</th>
@@ -427,7 +439,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                                         <i class="bi <%= spReadyIcon %>"></i><%= spReadyText %>
                                                     </span>
                                                 </td>
-                                                <td class="text-muted"><%= spPersonalComments %></td>
+                                                <td class="text-muted comments-col"><%= spPersonalComments %></td>
                                             </tr>
                                         <%
                                             }
@@ -455,10 +467,10 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
             if (!label) return;
 
             if (checkbox.checked) {
-                label.innerText = 'Exam Ready (Επιλέξιμη για εξετάσεις)';
+                label.innerHTML = 'Exam Ready<span class="d-none d-md-inline"> (Επιλέξιμη για εξετάσεις)</span>';
                 label.className = 'form-check-label fw-semibold text-success';
             } else {
-                label.innerText = 'Pending Review (Σε αναμονή)';
+                label.innerHTML = 'Pending Review<span class="d-none d-md-inline"> (Σε αναμονή)</span>';
                 label.className = 'form-check-label fw-semibold text-muted';
             }
         }

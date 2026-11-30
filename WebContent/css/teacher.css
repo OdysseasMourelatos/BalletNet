@@ -45,40 +45,272 @@
     width: 70px;
 }
 
-/* ---------- Ultra-Compact Mobile Teacher Dashboard ---------- */
 @media (max-width: 767.98px) {
-    .navbar { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-    .navbar-brand { font-size: 1rem; }
-    .navbar-brand img { height: 24px !important; width: auto; }
-    .profile-trigger { padding: 1px 4px; font-size: 0.72rem; }
-    .navbar .btn { padding: 0.2rem 0.5rem; font-size: 0.72rem; }
+    /* Navbar & Header */
+    .navbar { padding-top: 0.35rem; padding-bottom: 0.35rem; margin-bottom: 0.75rem !important; }
+    .navbar-brand { font-size: 1.05rem !important; }
+    .navbar-brand img { height: 28px !important; width: auto; }
+    .navbar .profile-trigger .rounded-circle { width: 34px !important; height: 34px !important; font-size: 0.85rem !important; }
+    .navbar .btn { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
 
-    .profile-band { padding: 0.65rem 0.75rem !important; }
-    .avatar-lg { width: 38px; height: 38px; font-size: 0.9rem; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(139, 90, 131, 0.25); }
-    .profile-band h3, .profile-band h4 { font-size: 1rem; margin-bottom: 0.15rem !important; }
-    .stat-chip { padding: 0.15rem 0.45rem; font-size: 0.68rem; border-radius: 0.5rem; }
-    .profile-band .form-select { padding: 0.25rem 1.75rem 0.25rem 0.6rem; font-size: 0.78rem; }
+    /* Container & Teacher Profile Band */
+    /* Container & Compact Teacher Profile Band */
+    .container.mb-5 { padding-left: 0.6rem; padding-right: 0.6rem; margin-bottom: 2rem !important; }
+    .profile-band {
+        padding: 0.65rem 0.85rem !important;
+    }
+    .profile-band > .d-flex {
+        gap: 0.45rem !important;
+    }
+    .profile-band .avatar-lg,
+    .profile-band .stat-chip {
+        display: none !important;
+    }
+    .profile-band h4 {
+        font-size: 0.92rem;
+        margin-bottom: 0 !important;
+        color: var(--ballet);
+    }
+    .group-selector-wrap {
+        min-width: 100% !important;
+        width: 100%;
+    }
+    .group-selector-wrap .form-label {
+        display: none !important;
+    }
+    .profile-band .form-select {
+        padding: 0.36rem 2rem 0.36rem 0.75rem;
+        font-size: 0.82rem;
+    }
 
-    .card-body { padding: 0.85rem !important; }
-    .pill-tabs { margin-bottom: 1rem !important; }
-    .pill-tabs .nav-link { padding: 0.3rem 0.65rem; font-size: 0.74rem; }
+    /* Main Card & Clear Pill Tabs */
+    .card-body { padding: 0.9rem !important; }
+    .pill-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem !important; margin-bottom: 1.1rem !important; }
+    .pill-tabs .nav-item { width: 100%; }
+    .pill-tabs .nav-link {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0.48rem 0.45rem;
+        font-size: 0.73rem;
+        line-height: 1.25;
+        border-radius: 0.75rem !important;
+        border: 1px solid rgba(139, 90, 131, 0.25);
+        background-color: #faf8fa;
+    }
+    .pill-tabs .nav-link.active {
+        border-color: var(--ballet);
+        background-color: var(--ballet);
+    }
 
+    /* Headings & Forms */
     .card-body h4 { font-size: 1.05rem; }
-    .card-body p.small, .card-body .form-label { font-size: 0.75rem !important; }
-    .card-body > div > .d-flex .badge { padding: 0.25rem 0.6rem !important; font-size: 0.72rem; }
+    .card-body p.small, .card-body .form-label { font-size: 0.78rem !important; }
+    .card-body textarea.form-control,
+    .card-body .form-select { font-size: 0.84rem; padding: 0.45rem 0.7rem; }
 
-    .table > :not(caption) > * > * { padding: 0.28rem 0.3rem; font-size: 0.72rem; white-space: nowrap; }
-    .table .student-avatar, .attendance-bar { display: none !important; }
-    .table .badge { padding: 0.2rem 0.45rem !important; font-size: 0.66rem; }
-    .table .form-check-input { transform: scale(0.85); }
-    .table .btn-sm { padding: 0.15rem 0.35rem; font-size: 0.72rem; }
+    /* Sliders (Class Progress) */
+    .syllabus-slider { height: 7px; }
+    .syllabus-slider::-webkit-slider-thumb,
+    .syllabus-slider::-moz-range-thumb { width: 18px; height: 18px; }
 
-    .card-body .btn-ballet { padding: 0.4rem 1rem !important; font-size: 0.78rem; width: 100%; }
-    .card-body .alert { padding: 0.5rem 0.75rem !important; font-size: 0.76rem; }
-    .card-body textarea.form-control { font-size: 0.78rem; padding: 0.45rem 0.65rem; }
-    
-    .syllabus-slider { height: 6px; }
-    .syllabus-slider::-webkit-slider-thumb, .syllabus-slider::-moz-range-thumb { width: 16px; height: 16px; }
+    /* Student List Table -> Clean Mobile Cards */
+    .student-table-wrap { border: none !important; overflow: visible !important; }
+    .student-list-table thead { display: none; }
+    .student-list-table tbody { display: flex; flex-direction: column; gap: 0.65rem; }
+    .student-list-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.85rem;
+        padding: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .student-list-table td {
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+        font-size: 0.76rem;
+    }
+    .student-list-table td:nth-child(1) {
+        width: 100%;
+        padding-bottom: 0.45rem !important;
+        border-bottom: 1px solid #f1f3f5 !important;
+    }
+    .student-list-table td:nth-child(2) {
+        width: auto;
+        margin-right: auto;
+    }
+    .student-list-table td:nth-child(3),
+    .student-list-table td:nth-child(4) {
+        width: auto;
+    }
+    .student-list-table td:nth-child(5) {
+        width: 100%;
+        margin-top: 0.3rem;
+    }
+    .student-list-table td:nth-child(5) .btn {
+        width: 100%;
+        display: block;
+        padding: 0.42rem 0.75rem;
+        font-size: 0.8rem;
+    }
+    .student-list-table .student-avatar { width: 34px; height: 34px; font-size: 0.78rem; }
+    .attendance-bar { display: none !important; }
+    .student-list-table .badge { padding: 0.24rem 0.5rem !important; font-size: 0.68rem; }
+
+    /* Level 2: Distinct Student Context Banner & Evaluation Form Box */
+    .student-detail-banner {
+        background: rgba(139, 90, 131, 0.06);
+        border: 1px solid rgba(139, 90, 131, 0.2);
+        border-left: 4px solid var(--ballet);
+        border-radius: 0.9rem;
+        padding: 0.85rem;
+        margin-bottom: 1rem;
+    }
+    .student-detail-banner > .d-flex { border-bottom: none !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+    #detailStudentInitials { width: 42px !important; height: 42px !important; font-size: 1rem !important; flex-shrink: 0; }
+    .student-detail-banner .btn-outline-secondary {
+        width: 100%;
+        font-size: 0.78rem;
+        padding: 0.36rem 0.75rem;
+        background: #fff;
+        color: var(--ballet);
+        border-color: rgba(139, 90, 131, 0.3);
+        margin-top: 0.15rem;
+    }
+
+    .eval-form-box {
+        background: #fcfcfd;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.9rem;
+        padding: 0.9rem;
+        margin-bottom: 1.5rem !important;
+    }
+
+    /* Polish Switch Card on Mobile */
+    .eval-form-box .form-switch {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 0.75rem;
+        padding: 0.6rem 0.85rem 0.6rem 2.75rem;
+        margin-top: 0.25rem !important;
+        display: flex;
+        align-items: center;
+    }
+    .eval-form-box .form-switch .form-check-input {
+        margin-left: -2.15rem;
+        margin-top: 0;
+        cursor: pointer;
+    }
+    .eval-form-box .form-switch .form-check-label {
+        font-size: 0.82rem;
+        line-height: 1.2;
+    }
+
+    /* History Tables (Student & Class Modal) -> Clean Stacked Cards */
+    .history-table-wrap { border: none !important; overflow: visible !important; }
+    .history-table thead { display: none; }
+    .history-table tbody { display: flex; flex-direction: column; gap: 0.55rem; }
+    .history-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-left: 3px solid rgba(139, 90, 131, 0.45);
+        border-radius: 0.75rem;
+        padding: 0.65rem 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .history-table td {
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+        font-size: 0.74rem;
+    }
+    .history-table td[colspan] { width: 100% !important; text-align: center !important; padding: 1rem 0 !important; }
+    .history-table td:nth-child(1):not([colspan]) { width: 52%; text-align: left !important; font-size: 0.72rem; color: #6c757d; }
+    .history-table td:nth-child(2) { width: 45%; text-align: right !important; font-weight: 600; }
+    .history-table td:last-child:not([colspan]) {
+        width: 100%;
+        text-align: left !important;
+        white-space: normal !important;
+        padding-top: 0.35rem !important;
+        margin-top: 0.15rem;
+        border-top: 1px dashed #e9ecef !important;
+    }
+    .history-table .badge { padding: 0.22rem 0.48rem !important; font-size: 0.67rem; }
+
+    /* Side-by-Side Form Actions (Cancel + Save) & Full-width Class Submit */
+    .mobile-full-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1.6fr;
+        gap: 0.55rem !important;
+        width: 100%;
+    }
+    .mobile-full-actions .btn[type="submit"] {
+        order: 2;
+        width: 100%;
+        padding: 0.52rem 0.75rem !important;
+        font-size: 0.84rem;
+    }
+    .mobile-full-actions a.btn {
+        order: 1;
+        width: 100%;
+        padding: 0.52rem 0.75rem !important;
+        font-size: 0.84rem;
+        background: #fff;
+        color: #495057;
+    }
+    #classProgressForm > button[type="submit"] {
+        width: 100%;
+        padding: 0.52rem 1rem !important;
+        font-size: 0.84rem;
+    }
+    .card-body .alert { padding: 0.55rem 0.75rem !important; font-size: 0.78rem; }
+
+    /* Prevent accidental slider drag while scrolling vertically */
+    .syllabus-slider {
+        height: 7px;
+        touch-action: pan-y;
+    }
+
+    /* Clean 1-row bar for Overall Progress + History Button */
+    .syllabus-summary-bar {
+        display: grid !important;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.5rem !important;
+        width: 100%;
+        background: rgba(139, 90, 131, 0.06);
+        border: 1px solid rgba(139, 90, 131, 0.2);
+        border-radius: 0.85rem;
+        padding: 0.45rem 0.65rem;
+        margin-top: 0.35rem;
+    }
+    .syllabus-summary-bar .badge {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        font-size: 0.82rem !important;
+        text-align: left;
+    }
+    .syllabus-summary-bar .btn-outline-ballet {
+        background: #fff;
+        padding: 0.32rem 0.75rem !important;
+        font-size: 0.76rem !important;
+        white-space: nowrap;
+    }
 }
 
 /* ---------- No Groups Empty State ---------- */

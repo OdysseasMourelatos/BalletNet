@@ -100,7 +100,7 @@
                     String targetEndpoint = (request.getAttribute("student_data") != null) ? "student-progress" : "class-progress";
                 %>
                 <!-- Επιλογή τμήματος -->
-                <div class="flex-shrink-0" style="min-width: 260px;">
+                <div class="flex-shrink-0 group-selector-wrap" style="min-width: 260px;">
                     <form action="<%= request.getContextPath() %>/<%= targetEndpoint %>" method="GET" class="m-0">
                         <label for="classSelect" class="form-label small fw-semibold text-muted mb-1">
                             <i class="bi bi-collection-play me-1 text-ballet"></i>Ενεργό τμήμα

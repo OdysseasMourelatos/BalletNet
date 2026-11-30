@@ -83,12 +83,12 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                 <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="teacherNav">
                     <li class="nav-item">
                         <a class="nav-link active" href="<%=request.getContextPath()%>/class-progress">
-                            <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος (Update Class Progress)
+                            <i class="bi bi-journal-check me-1 me-md-2"></i>Πρόοδος ύλης τμήματος<span class="d-none d-md-inline"> (Update Class Progress)</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="<%=request.getContextPath()%>/student-progress">
-                            <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών (Update Personal Student Progress)
+                            <i class="bi bi-people-fill me-1 me-md-2"></i>Αξιολόγηση μαθητριών<span class="d-none d-md-inline"> (Update Personal Student Progress)</span>
                         </a>
                     </li>
                 </ul>
@@ -105,13 +105,13 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                             <h4 class="fw-bold mb-1 text-ballet">Διδακτέα ύλη: <%= displayLevel %></h4>
                             <p class="text-muted small mb-0">Ενημερώστε το ποσοστό κάλυψης ανά ενότητα της επίσημης ύλης RAD.</p>
                         </div>
-                        <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2 syllabus-summary-bar">
                             <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
-                                Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= overallPct %></strong>
+                                Συνολική κάλυψη: <strong class="text-ballet ms-1" id="overallProgress"><%= overallPct %>%</strong>
                             </span>
                             <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold shadow-sm"
                                 data-bs-toggle="modal" data-bs-target="#syllabusHistoryModal">
-                                <i class="bi bi-clock-history me-1"></i> Ιστορικό Ύλης Τμήματος
+                                <i class="bi bi-clock-history me-1"></i> Ιστορικό<span class="d-none d-md-inline"> Ύλης Τμήματος</span>
                             </button>
                         </div>
                     </div>
@@ -165,7 +165,9 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                         </div>
 
                         <div class="mb-4">
-                            <label for="classNotes" class="form-label fw-semibold">Ημερολόγιο διδασκαλίας / παρατηρήσεις τμήματος</label>
+                            <label for="classNotes" class="form-label fw-semibold">
+                                <i class="bi bi-journal-text text-ballet me-1"></i>Ημερολόγιο διδασκαλίας / παρατηρήσεις τμήματος
+                            </label>
                             <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name="dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= latestDailyLog %></textarea>
                         </div>
 
@@ -212,8 +214,8 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <div class="table-responsive border rounded-3">
-                        <table class="table table-hover align-middle mb-0 small">
+                    <div class="table-responsive border rounded-3 history-table-wrap">
+                        <table class="table table-hover align-middle mb-0 small history-table">
                             <thead class="table-light">
                                 <tr>
                                     <th class="ps-3">Ημερομηνία (loggedAt)</th>
@@ -246,7 +248,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                                         <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
                                         <td class="text-center"><%= spTeacher %></td>
                                         <td class="text-center"><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
-                                        <td class="text-muted"><%= spNotes %></td>
+                                        <td class="text-muted comments-col"><%= spNotes %></td>
                                     </tr>
                                 <%
                                     }
@@ -302,32 +304,39 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
         sliders.forEach(s => {
             if (s.el) {
                 updateSlider(s);
-                s.el.addEventListener('input', () => updateSlider(s));
-            }
-        });
 
-        if (progressForm) {
-            progressForm.addEventListener('submit', () => {
-                isSubmitting = true;
-            });
-        }
+                let valueBeforeTouch = s.el.value;
+                let touchStartX = 0;
+                let touchStartY = 0;
+                let isVerticalScroll = false;
 
-        window.addEventListener('beforeunload', (e) => {
-            if (hasUnsavedChanges()) {
-                e.preventDefault();
-                e.returnValue = '';
-            }
-        });
+                s.el.addEventListener('touchstart', (e) => {
+                    valueBeforeTouch = s.el.value;
+                    isVerticalScroll = false;
+                    if (e.touches && e.touches.length > 0) {
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                    }
+                }, { passive: true });
 
-        // Αυτόματη απόκρυψη του alert επιτυχίας μετά από 5 δευτερόλεπτα
-        window.addEventListener('DOMContentLoaded', () => {
-            const alertBox = document.getElementById('alertTab1');
-            if (alertBox) {
-                setTimeout(() => {
-                    alertBox.style.transition = 'opacity 0.6s ease';
-                    alertBox.style.opacity = '0';
-                    setTimeout(() => alertBox.remove(), 600);
-                }, 5000);
+                s.el.addEventListener('touchmove', (e) => {
+                    if (e.touches && e.touches.length > 0) {
+                        const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                        const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                        if (dy > dx && dy > 6) {
+                            isVerticalScroll = true;
+                            s.el.value = valueBeforeTouch;
+                            updateSlider(s);
+                        }
+                    }
+                }, { passive: true });
+
+                s.el.addEventListener('input', () => {
+                    if (isVerticalScroll) {
+                        s.el.value = valueBeforeTouch;
+                    }
+                    updateSlider(s);
+                });
             }
         });
     </script>
