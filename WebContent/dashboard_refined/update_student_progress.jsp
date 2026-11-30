@@ -245,8 +245,10 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                 <!-- ΕΠΙΠΕΔΟ 2: ΚΑΡΤΕΛΑ & ΙΣΤΟΡΙΚΟ ΜΑΘΗΤΡΙΑΣ (currentStudentID != null) -->
                 <% 
                 } else {
+                    boolean found = false;
                     for (Student st: currentGroup.getStudents()) {
                         if (st.getStudentID() == currentStudentID) {
+                            found = true;
                             StudentProgress stProgress = (studentsLatestProgress != null) ? studentsLatestProgress.get(currentStudentID) : null;
 
                             String studentID = st.getFormattedStudentCode();
@@ -268,39 +270,116 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                             }
                             %>
                             <div id="studentDetailView">
-                            <!-- Επικεφαλίδα με κουμπί Back -->
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" id="detailStudentInitials" style="width: 52px; height: 52px; font-size: 1.2rem;">
-                                        <%= initials %>
-                                    </div>
-                                    <div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <h4 class="fw-bold mb-0 text-ballet" id="detailStudentName"><%= fullName %></h4>
-                                            <span class="badge bg-light text-dark border rounded-pill" id="detailStudentCode"><%= studentID %></span>
+                                <!-- Επικεφαλίδα με κουμπί Back -->
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" id="detailStudentInitials" style="width: 52px; height: 52px; font-size: 1.2rem;">
+                                            <%= initials %>
                                         </div>
-                                        <span class="text-muted small">
-                                            <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες (από ημ/νία εγγραφής): 
-                                            <% if (hasSessions) { %>
-                                                <strong id="detailStudentAttendance" class="<%= textColor %>"><%= attended %> από <%= total %> μαθήματα (<%= attendanceRate %>%)</strong>
-                                            <% } else { %>
-                                                <strong id="detailStudentAttendance" class="text-muted">Δεν υπάρχουν καταγεγραμμένα μαθήματα</strong>
-                                            <% } %>
-                                        </span>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <h4 class="fw-bold mb-0 text-ballet" id="detailStudentName"><%= fullName %></h4>
+                                                <span class="badge bg-light text-dark border rounded-pill" id="detailStudentCode"><%= studentID %></span>
+                                            </div>
+                                            <span class="text-muted small">
+                                                <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες (από ημ/νία εγγραφής): 
+                                                <% if (hasSessions) { %>
+                                                    <strong id="detailStudentAttendance" class="<%= textColor %>"><%= attended %> από <%= total %> μαθήματα (<%= attendanceRate %>%)</strong>
+                                                <% } else { %>
+                                                    <strong id="detailStudentAttendance" class="text-muted">Δεν υπάρχουν καταγεγραμμένα μαθήματα</strong>
+                                                <% } %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
+                                                class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- Φόρμα Καταχώρισης Αξιολόγησης -->
+                            <form id="studentEvaluationForm" class="mb-5">
+                                <div class="row g-4 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="detailStudentLevelSelect" class="form-label fw-semibold">Τεχνική επάρκεια (readinessLevel)</label>
+                                        <select class="form-select rounded-3 fw-semibold" id="detailStudentLevelSelect">
+                                            <option value="Αρχάρια">Αρχάρια</option>
+                                            <option value="Υπό εξέλιξη">Υπό εξέλιξη</option>
+                                            <option value="Προχωρημένη">Προχωρημένη</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold d-block">Ετοιμότητα εξετάσεων RAD (isExamReady)</label>
+                                        <div class="form-check form-switch mt-2">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="detailExamReadySwitch" onchange="updateDetailSwitchLabel(this)">
+                                            <label class="form-check-label fw-semibold text-success" for="detailExamReadySwitch" id="detailExamReadyLabel">
+                                                Exam Ready (Επιλέξιμη για εξετάσεις)
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
-                                <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
-                                            class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
-                                            <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
-                                </a>
+
+                                <div class="mb-4">
+                                    <label for="detailStudentNotes" class="form-label fw-semibold">Προσωπικές παρατηρήσεις διδάσκουσας (personalComments)</label>
+                                    <textarea class="form-control rounded-3" id="detailStudentNotes" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."></textarea>
+                                </div>
+
+                                <div id="detailAlertBox" class="alert alert-success d-none align-items-center rounded-3 py-2 px-3 mb-3 border-0 shadow-sm" role="alert">
+                                    <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                                    <span>Η αξιολόγηση αποθηκεύτηκε στο ιστορικό της μαθήτριας!</span>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
+                                        <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση αξιολόγησης
+                                    </button>
+                                    <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" onclick="backToStudentsList()">
+                                        Ακύρωση
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Ιστορικό Ατομικών Αξιολογήσεων Μαθήτριας -->
+                            <div class="border-top pt-4">
+                                <h6 class="fw-bold text-ballet mb-3">
+                                    <i class="bi bi-clock-history me-2"></i>Ιστορικό Ατομικών Αξιολογήσεων (StudentProgress)
+                                </h6>
+                                <div class="table-responsive border rounded-3">
+                                    <table class="table table-hover align-middle mb-0 small">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="ps-3">Ημερομηνία (evaluatedAt)</th>
+                                                <th>Διδάσκουσα</th>
+                                                <th>Επάρκεια</th>
+                                                <th>Ετοιμότητα</th>
+                                                <th>Σχόλια (personalComments)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="detailHistoryTableBody">
+                                            <!-- Γεμίζει δυναμικά στη JSP -->
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                        </div>
-                <%
+                     <%
                         break;
                         }
+                    } if (!found) { 
+                    %>
+                        <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-3 rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-exclamation-circle-fill text-ballet me-3 fs-5"></i>
+                                <span class="text-muted fw-medium">Η επιλεγμένη μαθήτρια δεν βρέθηκε στο συγκεκριμένο τμήμα.</span>
+                            </div>
+                            <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>" 
+                            class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+                                <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
+                            </a>
+                        </div>
+                    <% 
                     }
-                %>
-            <%  } 
+                } 
             } 
             %>
             </div>
