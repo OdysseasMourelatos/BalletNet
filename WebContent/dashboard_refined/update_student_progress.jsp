@@ -173,7 +173,9 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
 
                                         boolean isExamReady = stProgress.isExamReady();
                                         String textOutput = isExamReady ? "Exam Ready" : "Pending Review";
-                                        String textClass = isExamReady ? "fw-semibold text-success" : "text-muted";
+                                        String textClass = isExamReady ? "bg-success-subtle text-success border border-success-subtle" : 
+                                                                        "bg-secondary-subtle text-secondary border border-secondary-subtle";
+                                        String textEmoji = isExamReady ? "bi-check-circle-fill me-1" : "bi-hourglass-split me-1";
                                         String switchId = "readySwitch_" + counter;
                                         %>
                                         <tr>
@@ -200,8 +202,8 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                                 <% } %>
                                             </td>
                                             <td class="student-ready-cell">
-                                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
-                                                    <i class="bi bi-check-circle-fill me-1"></i>Exam Ready
+                                                <span class="badge rounded-pill <%= textClass %> px-3 py-2">
+                                                    <i class="bi <%= textEmoji %>"></i><%= textOutput %>
                                                 </span>
                                             </td>
                                             <td class="text-center">
