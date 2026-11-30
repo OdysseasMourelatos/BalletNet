@@ -2,7 +2,9 @@ package balletnet.dao;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import balletnet.models.CompletedSession;
 import balletnet.models.CourseGroup;
@@ -128,5 +130,37 @@ public class CompletedSessionDAO {
         }
 
         // 3. Pre-Primary in Dance (RAD) - χωρίς ολοκληρωμένα μαθήματα ακόμα (όπως και στο SyllabusProgressDAO)
+    }
+
+    public Map<Integer, Integer> getAttendedSessionsOfStudents(CourseGroup courseGroup) {
+        Map<Integer, Integer> attendedSessions = new HashMap<>();
+        if (courseGroup == null) {
+            return attendedSessions;
+        }
+
+        if (courseGroup.getStudents() != null) {
+            for (Student st : courseGroup.getStudents()) {
+                if (st != null) {
+                    attendedSessions.put(st.getStudentID(), 0);
+                }
+            }
+        }
+
+        for (CompletedSession completedSession : completedSessions) {
+            if (completedSession.getCourseGroup() != null &&
+                completedSession.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
+
+                List<Student> attended = completedSession.getPresentStudents();
+                if (attended != null) {
+                    for (Student st : attended) {
+                        if (st != null) {
+                            attendedSessions.merge(st.getStudentID(), 1, Integer::sum);
+                        }
+                    }
+                }
+            }
+        }
+
+        return attendedSessions;
     }
 }
