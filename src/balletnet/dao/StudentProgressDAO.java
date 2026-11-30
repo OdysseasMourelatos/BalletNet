@@ -29,7 +29,6 @@ public class StudentProgressDAO {
             Teacher primaryTeacher = !teachers.isEmpty() ? teachers.get(0) : null;
             Teacher secondaryTeacher = teachers.size() > 1 ? teachers.get(1) : primaryTeacher;
 
-            int indexInGroup = 0;
             for (Student student : students) {
                 String readinessLevel = "Υπό εξέλιξη";
                 String personalComments = "";
@@ -38,10 +37,12 @@ public class StudentProgressDAO {
                 Teacher evaluator = primaryTeacher;
                 boolean isEvaluated = true;
 
+                int studentId = student.getStudentID();
+
                 if (group.getGroupID() == 1) {
                     // Intermediate Foundation (RAD) - 10 μαθήτριες (5/10 Exam Ready, 1 χωρίς αξιολόγηση)
-                    switch (indexInGroup) {
-                        case 0: // Μαρία Γεωργίου (#STU-01) - Παλαιότερη εγγραφή ιστορικού
+                    switch (studentId) {
+                        case 1: // Μαρία Γεωργίου (#STU-01) - Παλαιότερη εγγραφή ιστορικού
                             studentsProgress.add(new StudentProgress(
                                 progressCounter++,
                                 earlierEvaluationDate,
@@ -57,95 +58,95 @@ public class StudentProgressDAO {
                             personalComments = "Εξαιρετική τοποθέτηση κορμού, έτοιμη για την εξέταση.";
                             isExamReady = true;
                             break;
-                        case 1: // Ιωάννα Παπαδοπούλου - Αξιολόγηση από 2η καθηγήτρια
+                        case 2: // Ιωάννα Παπαδοπούλου (#STU-02) - Αξιολόγηση από 2η καθηγήτρια
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Χρειάζεται σταθερότητα στις στροφές και επιπλέον εξάσκηση στο allegro.";
                             isExamReady = false;
                             evaluator = secondaryTeacher;
                             evaluationDate = earlierEvaluationDate;
                             break;
-                        case 2: // Χριστίνα Οικονόμου
+                        case 3: // Χριστίνα Οικονόμου (#STU-03)
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Άψογη τεχνική σε pirouettes και pointe work, έτοιμη για συμμετοχή στις εξετάσεις.";
                             isExamReady = true;
                             break;
-                        case 3:
+                        case 4: // Άννα Βασιλείου (#STU-04)
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Πολύ καλή μουσικότητα και ακρίβεια στις ασκήσεις μπάρας.";
                             isExamReady = true;
                             break;
-                        case 4: // Αξιολόγηση από 2η καθηγήτρια
+                        case 5: // Κατερίνα Δημοπούλου (#STU-05) - Αξιολόγηση από 2η καθηγήτρια
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Χρειάζεται ενδυνάμωση στους αστραγάλους για ασφαλή στήριξη στις pointe.";
                             isExamReady = false;
                             evaluator = secondaryTeacher;
                             evaluationDate = earlierEvaluationDate;
                             break;
-                        case 5:
+                        case 6: // Ευαγγελία Νικολάου (#STU-06)
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Σταθερές ισορροπίες στο fondu και εξαιρετική έκφραση στο adagio.";
                             isExamReady = true;
                             break;
-                        case 6:
+                        case 7: // Δανάη Σταματίου (#STU-07)
                             readinessLevel = "Αρχάρια";
                             personalComments = "Πολλές απουσίες (κάτω από το όριο), απαιτείται αναπλήρωση βασικής ύλης.";
                             isExamReady = false;
                             break;
-                        case 7: // Αξιολόγηση από 2η καθηγήτρια
+                        case 8: // Μελίνα Μακρή (#STU-08) - Αξιολόγηση από 2η καθηγήτρια
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Συνεχής πρόοδος, να δοθεί έμφαση στην ταχύτητα του petit allegro.";
                             isExamReady = false;
                             evaluator = secondaryTeacher;
                             evaluationDate = earlierEvaluationDate;
                             break;
-                        case 8:
+                        case 9: // Νεφέλη Αθανασιάδη (#STU-09)
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Πλήρης ετοιμότητα και συνέπεια στην παρακολούθηση της ύλης.";
                             isExamReady = true;
                             break;
-                        case 9: // Νέα μαθήτρια - Δεν έχει αξιολογηθεί ακόμα
+                        case 10: // Αλεξάνδρα Αντωνίου (#STU-10) - Δεν έχει αξιολογηθεί ακόμα
                             isEvaluated = false;
                             break;
                     }
                 } else if (group.getGroupID() == 2) {
-                    // Grade 3 Ballet (RAD) - 7 μαθήτριες (3/7 Exam Ready, 1 χωρίς αξιολόγηση)
-                    switch (indexInGroup) {
-                        case 0:
+                    // Grade 3 Ballet (RAD) - 8 μαθήτριες (3/8 Exam Ready, 1 χωρίς αξιολόγηση)
+                    switch (studentId) {
+                        case 11:
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Σωστή στάση σώματος και καθαρό battement tendu.";
                             isExamReady = true;
                             break;
-                        case 1:
+                        case 12:
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Πολύ καλός ρυθμός και ευλυγισία, έτοιμη για την εξέταση.";
                             isExamReady = true;
                             break;
-                        case 2:
+                        case 13:
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Χρειάζεται επανάληψη στις βασικές ασκήσεις κέντρου.";
                             isExamReady = false;
                             evaluationDate = earlierEvaluationDate;
                             break;
-                        case 3:
+                        case 14:
                             readinessLevel = "Προχωρημένη";
                             personalComments = "Εξαιρετική παρουσία και πειθαρχία στην τάξη.";
                             isExamReady = true;
                             break;
-                        case 4:
+                        case 15:
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Αρκετές απουσίες, να εντατικοποιηθεί η εξάσκηση στα άλματα.";
                             isExamReady = false;
                             evaluationDate = earlierEvaluationDate;
                             break;
-                        case 5:
+                        case 16:
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Βελτιώνεται σταθερά, χρειάζεται λίγο χρόνο ακόμα για τεχνική ωριμότητα.";
                             isExamReady = false;
                             break;
-                        case 6: // Νέα μαθήτρια - Δεν έχει αξιολογηθεί ακόμα
+                        case 17: // Νέα μαθήτρια - Δεν έχει αξιολογηθεί ακόμα
                             isEvaluated = false;
                             break;
-                        case 7: // Μαρία Γεωργίου (κοινή μαθήτρια από group 1)
+                        case 1: // Μαρία Γεωργίου (κοινή μαθήτρια από group 1)
                             readinessLevel = "Υπό εξέλιξη";
                             personalComments = "Εξαιρετική στο Intermediate, στο Grade 3 χρειάζεται εξοικείωση με τη χορογραφία.";
                             isExamReady = false;
@@ -165,8 +166,6 @@ public class StudentProgressDAO {
                         evaluator
                     ));
                 }
-
-                indexInGroup++;
             }
         }
     }

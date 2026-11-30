@@ -1,7 +1,10 @@
 package balletnet.dao;
 
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import balletnet.models.CourseGroup;
@@ -38,6 +41,16 @@ public class CourseGroupDAO {
 
         // Κοινή μαθήτρια (students.get(0)) και στο 2ο τμήμα
         courseGroups.get(1).getStudents().add(students.get(0));
+
+        // Αλφαβητική ταξινόμηση μαθητριών ανά τμήμα (Επώνυμο -> Όνομα)
+        Collator greekCollator = Collator.getInstance(new Locale("el", "GR"));
+        Comparator<Student> byName = Comparator
+                .comparing(Student::getLastName, greekCollator)
+                .thenComparing(Student::getFirstName, greekCollator);
+
+        for (CourseGroup group : courseGroups) {
+            group.getStudents().sort(byName);
+        }
     }
 
     public List<CourseGroup> getCourseGroups() {

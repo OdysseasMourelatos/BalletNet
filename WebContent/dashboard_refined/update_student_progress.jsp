@@ -104,12 +104,15 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                         </span>
                     </div>
 
-                    <% if (studentsHistoryProgress == null || studentsHistoryProgress.isEmpty()) { %>
+                    <%
+                    List<Student> groupStudents = (currentGroup != null) ? currentGroup.getStudents() : null;
+                    if (groupStudents == null || groupStudents.isEmpty()) {
+                    %>
                         <div class="alert alert-light border d-flex align-items-center rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
                             <i class="bi bi-info-circle-fill text-ballet me-3 fs-5"></i>
                             <span class="text-muted fw-medium">Δεν υπάρχουν εγγεγραμμένοι μαθητές στο συγκεκριμένο τμήμα.</span>
                         </div>
-                    <% 
+                    <%
                     } else {
                     %>
                     <div class="table-responsive border rounded-3">
@@ -118,121 +121,105 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                 <tr>
                                     <th class="ps-3">Μαθήτρια</th>
                                     <th>Παρουσίες</th>
-                                    <th>Τεχνική επάρκεια</th>
-                                    <th>Ετοιμότητα εξετάσεων</th>
+                                    <th class="text-center">Τεχνική επάρκεια</th>
+                                    <th class="text-center">Ετοιμότητα εξετάσεων</th>
                                     <th class="text-center">Ενέργεια</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <%
-                                if (studentsLatestProgress != null && !studentsLatestProgress.isEmpty()) {
-                                    java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-                                    int counter = 0;
-                                    for (Map.Entry<Integer, StudentProgress> entry : studentsLatestProgress.entrySet()) {
-                                        counter++;
-                                        StudentProgress stProgress = entry.getValue();
-                                        Student st = stProgress.getStudent();
-                                        int rawStudentId = st.getStudentID();
-                                        String studentId = st.getFormattedStudentCode();
-                                        String firstName = st.getFirstName();
-                                        String lastName = st.getLastName();
-                                        String fullName = firstName + " " + lastName;
-                                        String initials = "" + firstName.charAt(0) + lastName.charAt(0);
+                                java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+                                int counter = 0;
+                                for (Student st : groupStudents) {
+                                    counter++;
+                                    int rawStudentId = st.getStudentID();
+                                    StudentProgress stProgress = (studentsLatestProgress != null) ? studentsLatestProgress.get(rawStudentId) : null;
 
-                                        List<Integer> data = (attendedAndTotalSessions != null) ? attendedAndTotalSessions.get(rawStudentId) : null;
-                                        int attended = (data != null && data.size() > 0 && data.get(0) != null) ? data.get(0) : 0;
-                                        int total = (data != null && data.size() > 1 && data.get(1) != null) ? data.get(1) : 0;
+                                    String studentId = st.getFormattedStudentCode();
+                                    String firstName = st.getFirstName();
+                                    String lastName = st.getLastName();
+                                    String fullName = firstName + " " + lastName;
+                                    String initials = "" + firstName.charAt(0) + lastName.charAt(0);
 
-                                        boolean hasSessions = (total > 0);
-                                        int attendanceRate = hasSessions ? (int) Math.round((attended * 100.0) / total) : 0;
+                                    List<Integer> data = (attendedAndTotalSessions != null) ? attendedAndTotalSessions.get(rawStudentId) : null;
+                                    int attended = (data != null && data.size() > 0 && data.get(0) != null) ? data.get(0) : 0;
+                                    int total = (data != null && data.size() > 1 && data.get(1) != null) ? data.get(1) : 0;
 
-                                        String bg = "bg-success";
-                                        String textColor = "text-success";
-                                        if (attendanceRate <= 50) {
-                                            bg = "bg-danger";
-                                            textColor = "text-danger";
-                                        } else if (attendanceRate <= 75) {
-                                            bg = "bg-warning";
-                                            textColor = "text-warning-emphasis";
-                                        }
+                                    boolean hasSessions = (total > 0);
+                                    int attendanceRate = hasSessions ? (int) Math.round((attended * 100.0) / total) : 0;
 
-                                        String readinessLevel = stProgress.getReadinessLevel();
-                                        boolean isAssessed = (readinessLevel != null && !readinessLevel.isEmpty());
-                                        String hiddenLevelValue = isAssessed ? readinessLevel : "";
-                                        String badgeColor = "primary";
-                                        if ("Αρχάρια".equals(readinessLevel)) {
-                                            badgeColor = "danger";
-                                        } else if ("Υπό εξέλιξη".equals(readinessLevel)) {
-                                            badgeColor = "secondary";
-                                        }
-
-                                        String rawNotes = (stProgress.getPersonalComments() != null) ? stProgress.getPersonalComments() : "";
-                                        String escapedNotes = rawNotes.replace("&", "&amp;")
-                                                                    .replace("\"", "&quot;")
-                                                                    .replace("<", "&lt;")
-                                                                    .replace(">", "&gt;");
-
-                                        Teacher evalTeacher = stProgress.getTeacher();
-                                        LocalDateTime evalDate = stProgress.getEvaluatedAt();
-                                        String evalMeta = (evalTeacher != null && evalDate != null)
-                                                ? "(" + evalTeacher.getFirstName() + " " + evalTeacher.getLastName() + " • " + dtf.format(evalDate) + ")"
-                                                : "(Δεν έχει αξιολογηθεί ακόμα)";
-
-                                        boolean isExamReady = stProgress.isExamReady();
-                                        String textOutput = isExamReady ? "Exam Ready" : "Pending Review";
-                                        String textClass = isExamReady ? "bg-success-subtle text-success border border-success-subtle" : 
-                                                                        "bg-secondary-subtle text-secondary border border-secondary-subtle";
-                                        String textEmoji = isExamReady ? "bi-check-circle-fill me-1" : "bi-hourglass-split me-1";
-                                        String switchId = "readySwitch_" + counter;
-                                        %>
-                                        <tr>
-                                            <td class="ps-3">
-                                                <div class="d-flex align-items-center gap-3">
-                                                    <div class="student-avatar rounded-circle d-flex align-items-center justify-content-center fw-bold"><%= initials %></div>
-                                                    <div>
-                                                        <div class="fw-bold"><%= fullName %></div>
-                                                        <span class="text-muted small">ID: <%= studentId %></span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                            <% if (hasSessions) { %>
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <div class="progress attendance-bar">
-                                                        <div class="progress-bar <%= bg %>" style="width: <%= attendanceRate %>%;"></div>
-                                                    </div>
-                                                    <span class="small fw-semibold <%= textColor %>"><%= attended %>/<%= total %> (<%= attendanceRate %>%)</span>
-                                                </div>
-                                            <% } else { %>
-                                                <span class="text-muted">—</span>
-                                            <% } %>
-                                            </td>
-                                            <td>
-                                                <% if (isAssessed) { %>
-                                                    <span id="badgeLevel_<%= studentId %>" class="badge rounded-pill bg-<%= badgeColor %>-subtle text-<%= badgeColor %> border border-<%= badgeColor %>-subtle px-3 py-2"><%= readinessLevel %></span>
-                                                <% } else { %>
-                                                    <span id="badgeLevel_<%= studentId %>" class="text-muted">—</span>
-                                                <% } %>
-                                            </td>
-                                            <td class="student-ready-cell">
-                                                <span class="badge rounded-pill <%= textClass %> px-3 py-2">
-                                                    <i class="bi <%= textEmoji %>"></i><%= textOutput %>
-                                                </span>
-                                            </td>
-                                            <td class="text-center">
-                                                <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
-                                                    <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
-                                                </button>
-                                            </td>
-                                        </tr>
-                                <%
+                                    String bg = "bg-success";
+                                    String textColor = "text-success";
+                                    if (attendanceRate <= 50) {
+                                        bg = "bg-danger";
+                                        textColor = "text-danger";
+                                    } else if (attendanceRate <= 75) {
+                                        bg = "bg-warning";
+                                        textColor = "text-warning-emphasis";
                                     }
+
+                                    String readinessLevel = (stProgress != null) ? stProgress.getReadinessLevel() : null;
+                                    boolean isAssessed = (readinessLevel != null && !readinessLevel.isEmpty());
+                                    String badgeColor = "primary";
+                                    if ("Αρχάρια".equals(readinessLevel)) {
+                                        badgeColor = "danger";
+                                    } else if ("Υπό εξέλιξη".equals(readinessLevel)) {
+                                        badgeColor = "secondary";
+                                    }
+
+                                    boolean isExamReady = (stProgress != null) && stProgress.isExamReady();
+                                    String textOutput = isExamReady ? "Exam Ready" : "Pending Review";
+                                    String textClass = isExamReady ? "bg-success-subtle text-success border border-success-subtle" : 
+                                                                    "bg-secondary-subtle text-secondary border border-secondary-subtle";
+                                    String textEmoji = isExamReady ? "bi-check-circle-fill me-1" : "bi-hourglass-split me-1";
+                                %>
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="student-avatar rounded-circle d-flex align-items-center justify-content-center fw-bold"><%= initials %></div>
+                                                <div>
+                                                    <div class="fw-bold"><%= fullName %></div>
+                                                    <span class="text-muted small">ID: <%= studentId %></span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                        <% if (hasSessions) { %>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="progress attendance-bar">
+                                                    <div class="progress-bar <%= bg %>" style="width: <%= attendanceRate %>%;"></div>
+                                                </div>
+                                                <span class="small fw-semibold <%= textColor %>"><%= attended %>/<%= total %> (<%= attendanceRate %>%)</span>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="text-center text-muted">—</span>
+                                        <% } %>
+                                        </td>
+                                        <td class="text-center">
+                                            <% if (isAssessed) { %>
+                                                <span id="badgeLevel_<%= studentId %>" class="badge rounded-pill bg-<%= badgeColor %>-subtle text-<%= badgeColor %> border border-<%= badgeColor %>-subtle px-3 py-2"><%= readinessLevel %></span>
+                                            <% } else { %>
+                                                <span id="badgeLevel_<%= studentId %>" class="text-muted">—</span>
+                                            <% } %>
+                                        </td>
+                                        <td class="student-ready-cell text-center">
+                                            <span class="badge rounded-pill <%= textClass %> px-3 py-2">
+                                                <i class="bi <%= textEmoji %>"></i><%= textOutput %>
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <%
                                 }
                                 %>
                             </tbody>
                         </table>
                     </div>
-                    <% 
+                    <%
                     }
                     %>
                     <% String success = request.getParameter("success");
