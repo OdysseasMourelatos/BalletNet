@@ -236,7 +236,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                                     java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
                                     for (SyllabusProgress sp : syllabusHistory) {
                                         String spTeacher = (sp.getTeacher() != null)
-                                                ? sp.getTeacher().getFirstName() + " " + sp.getTeacher().getLastName()
+                                                ? sp.getTeacher().getFullName()
                                                 : "—";
                                         String spNotes = (sp.getDailyLog() != null && !sp.getDailyLog().trim().isEmpty())
                                                 ? sp.getDailyLog()

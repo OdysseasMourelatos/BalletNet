@@ -32,7 +32,7 @@ public class Teacher extends User {
     public String getFormattedTeacherCode() {
         return String.format("#TEA-%02d", this.teacherID);
     }
-    
+
     //Teacher Methods defined in Class Diagram
     public boolean updateClassProgress(CourseGroup courseGroup, int barrePercentage, int centrePercentage, int allegroPercentage, int pointePercentage, String dailyLog) {
         SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();

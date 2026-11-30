@@ -13,11 +13,11 @@
             <!-- Profile Trigger -->
             <button type="button" class="profile-trigger d-flex align-items-center" data-bs-toggle="offcanvas" data-bs-target="#profileOffcanvas" aria-controls="profileOffcanvas" title="Προβολή προφίλ">
                 <div class="d-none d-md-block text-end me-2">
-                    <span class="d-block fw-bold text-dark lh-sm"><%= teacher.getFirstName() + " " + teacher.getLastName()%></span>
+                    <span class="d-block fw-bold text-dark lh-sm"><%= teacher.getFullName() %></span>
                     <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">RAD Certified Instructor</span>
                 </div>
                 <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 44px; height: 44px; font-size: 1.1rem;">
-                    <%= teacher.getFirstName().charAt(0) + "" + teacher.getLastName().charAt(0)%>
+                    <%= teacher.getInitials() %>
                 </div>
             </button>
 
@@ -37,8 +37,8 @@
     </div>
     <div class="offcanvas-body">
         <div class="text-center mb-4">
-            <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg"><%= teacher.getFirstName().charAt(0) + "" + teacher.getLastName().charAt(0)%></div>
-            <h5 class="fw-bold mb-1"><%= teacher.getFirstName() + " " + teacher.getLastName()%></h5>
+            <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg"><%= teacher.getInitials() %></div>
+            <h5 class="fw-bold mb-1"><%= teacher.getFullName() %></h5>
             <p class="text-muted small mb-0"><%= teacher.getEmail()%></p>
         </div>
 
@@ -82,10 +82,10 @@
 
                 <div class="d-flex align-items-center gap-3 flex-grow-1">
                     <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0 avatar-lg">
-                        <%= teacher.getFirstName().charAt(0) + "" + teacher.getLastName().charAt(0)%>
+                        <%= teacher.getInitials() %>
                     </div>
                     <div>
-                        <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= teacher.getFirstName() + " " + teacher.getLastName()%></h4>
+                        <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= teacher.getFullName() %></h4>
                         <div class="d-flex flex-wrap gap-2 mt-2">
                             <span class="stat-chip"><i class="bi bi-door-open me-1 text-ballet"></i><%= roomsFormatted %> </span>
                             <span class="stat-chip"><i class="bi bi-collection me-1 text-ballet"></i><strong><%= teacherGroupsSize %></strong> <%=classes%></span>

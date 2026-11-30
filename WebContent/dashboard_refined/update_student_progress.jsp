@@ -297,6 +297,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                     </a>
                                 </div>
                             </div>
+
                             <!-- Φόρμα Καταχώρισης Αξιολόγησης -->
                             <form id="studentEvaluationForm" class="mb-5">
                                 <div class="row g-4 mb-3">
@@ -331,10 +332,10 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                 </div>
 
                                 <div class="d-flex flex-wrap gap-2">
-                                    <button type="submit" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
+                                    <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm">
                                         <i class="bi bi-cloud-arrow-up me-1"></i> Αποθήκευση αξιολόγησης
                                     </button>
-                                    <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" onclick="backToStudentsList()">
+                                    <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold">
                                         Ακύρωση
                                     </button>
                                 </div>
@@ -357,7 +358,46 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                             </tr>
                                         </thead>
                                         <tbody id="detailHistoryTableBody">
-                                            <!-- Γεμίζει δυναμικά στη JSP -->
+                                            <% 
+                                            if (studentsHistoryProgress == null || studentsHistoryProgress.isEmpty()) {
+                                            %>
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted py-4">
+                                                        <i class="bi bi-clock-history me-1"></i> Δεν υπάρχει ακόμη καταχωρημένο ιστορικό ύλης για το συγκεκριμένο τμήμα.
+                                                    </td>
+                                                </tr>
+                                            <%
+                                            } else {
+                                                List<StudentProgress> studentHistory = studentsHistoryProgress.get("currentStudentID");
+                                                if (studentHistory == null || studentHistory.isEmpty())) {
+                                                %>
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted py-4">
+                                                        <i class="bi bi-clock-history me-1"></i> Δεν υπάρχει ακόμη καταχωρημένο ιστορικό προόδου για τη συγκεκριμένη μαθήτρια.
+                                                    </td>
+                                                </tr>
+                                                <%
+                                                } else {
+                                                    java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+                                                    for (StudentProgress sp : studentHistory) {
+                                                        String spTeacher = (sp.getTeacher() != null)
+                                                                ? sp.getTeacher().getFirstName() + " " + sp.getTeacher().getLastName()
+                                                                : "—";
+                                                        String spNotes = (sp.getDailyLog() != null && !sp.getDailyLog().trim().isEmpty())
+                                                                ? sp.getDailyLog()
+                                                                : "—";
+                                                %>
+                                                    <tr>
+                                                        <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
+                                                        <td><%= spTeacher %></td>
+                                                        <td><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
+                                                        <td class="text-muted"><%= spNotes %></td>
+                                                    </tr>
+                                                <%
+                                                    }
+                                                }
+                                            }
+                                            %>
                                         </tbody>
                                     </table>
                                 </div>

@@ -89,5 +89,12 @@ public abstract class User {
     public String getFormattedUserCode() {
         return String.format("U%02d", this.userID);
     }
-    
+
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
+    public String getInitials() {
+        return "" + firstName.charAt(0) + lastName.charAt(0);
+    }
 }
