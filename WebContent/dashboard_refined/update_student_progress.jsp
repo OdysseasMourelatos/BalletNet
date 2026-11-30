@@ -258,7 +258,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                             <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
                         </a>
                     </div>
-                <%
+                    <%
                     } else {
                         StudentProgress stProgress = (studentsLatestProgress != null) ? studentsLatestProgress.get(currentStudentID) : null;
 
@@ -277,7 +277,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         String currentReadiness = (stProgress != null && stProgress.getReadinessLevel() != null) ? stProgress.getReadinessLevel() : "";
                         boolean isExamReady = (stProgress != null) && stProgress.isExamReady();
                         String currentComments = (stProgress != null && stProgress.getPersonalComments() != null) ? stProgress.getPersonalComments() : "";
-                %>
+                    %>
                         <div id="studentDetailView">
                             <!-- Επικεφαλίδα με κουμπί Back -->
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
@@ -450,6 +450,39 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                 label.innerText = 'Pending Review (Σε αναμονή)';
                 label.className = 'form-check-label fw-semibold text-muted';
             }
+        }
+
+        // Παρακολούθηση μη αποθηκευμένων αλλαγών στη φόρμα αξιολόγησης (Επίπεδο 2)
+        const evalForm = document.getElementById('studentEvaluationForm');
+        const levelSelectEl = document.getElementById('detailStudentLevelSelect');
+        const examSwitchEl = document.getElementById('detailExamReadySwitch');
+        const notesEl = document.getElementById('detailStudentNotes');
+
+        if (evalForm && levelSelectEl && examSwitchEl && notesEl) {
+            const initialState = {
+                level: levelSelectEl.value,
+                examReady: examSwitchEl.checked,
+                notes: notesEl.value
+            };
+            let isSubmitting = false;
+
+            function hasUnsavedChanges() {
+                if (isSubmitting) return false;
+                return levelSelectEl.value !== initialState.level ||
+                       examSwitchEl.checked !== initialState.examReady ||
+                       notesEl.value !== initialState.notes;
+            }
+
+            evalForm.addEventListener('submit', () => {
+                isSubmitting = true;
+            });
+
+            window.addEventListener('beforeunload', (e) => {
+                if (hasUnsavedChanges()) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
         }
 
         // Αυτόματη απόκρυψη του alert επιτυχίας μετά από 5 δευτερόλεπτα
