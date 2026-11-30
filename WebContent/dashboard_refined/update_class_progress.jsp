@@ -339,6 +339,30 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                 });
             }
         });
+
+        if (progressForm) {
+            progressForm.addEventListener('submit', () => {
+                isSubmitting = true;
+            });
+        }
+
+        window.addEventListener('beforeunload', (e) => {
+            if (hasUnsavedChanges()) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const alertBox = document.getElementById('alertTab1');
+            if (alertBox) {
+                setTimeout(() => {
+                    alertBox.style.transition = 'opacity 0.6s ease';
+                    alertBox.style.opacity = '0';
+                    setTimeout(() => alertBox.remove(), 600);
+                }, 5000);
+            }
+        });
     </script>
 </body>
 
