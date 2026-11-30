@@ -34,6 +34,14 @@ Integer groupStudentsCount = (Integer) request.getAttribute("groupStudentsCount"
 Set<String> roomsSet = (Set<String>) request.getAttribute("rooms");
 Integer teacherGroupsSize = (groups != null) ? groups.size() : 0;
 
+//Current Student View
+Integer currentStudentID;
+try {
+    currentStudentID = Integer.parseInt(request.getParameter("studentID"));
+} catch (Exception e) {
+    currentStudentID = null;
+}
+
 Integer totalStudentsReady = (Integer) request.getAttribute("totalStudentsReady");
 Map<Integer, List<StudentProgress>> studentsHistoryProgress = (Map<Integer, List<StudentProgress>>) request.getAttribute("studentsHistoryProgress");
 Map<Integer, StudentProgress> studentsLatestProgress = (Map<Integer, StudentProgress>) request.getAttribute("studentsLatestProgress");
@@ -91,7 +99,10 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
 
                 <!-- ΠΕΡΙΕΧΟΜΕΝΟ: UPDATE PERSONAL STUDENT PROGRESS -->
 
-                <!-- ΕΠΙΠΕΔΟ 1: ΛΙΣΤΑ ΜΑΘΗΤΡΙΩΝ ΤΜΗΜΑΤΟΣ (studentId == null)    -->
+                <!-- ΕΠΙΠΕΔΟ 1: ΛΙΣΤΑ ΜΑΘΗΤΡΙΩΝ ΤΜΗΜΑΤΟΣ (currentStudentID == null)    -->
+                <%
+                if (currentStudentID == null) {
+                %>
                 <div id="studentsListView">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
                         <div>
@@ -108,10 +119,10 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                     List<Student> groupStudents = (currentGroup != null) ? currentGroup.getStudents() : null;
                     if (groupStudents == null || groupStudents.isEmpty()) {
                     %>
-                        <div class="alert alert-light border d-flex align-items-center rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
-                            <i class="bi bi-info-circle-fill text-ballet me-3 fs-5"></i>
-                            <span class="text-muted fw-medium">Δεν υπάρχουν εγγεγραμμένοι μαθητές στο συγκεκριμένο τμήμα.</span>
-                        </div>
+                    <div class="alert alert-light border d-flex align-items-center rounded-3 py-3 px-4 mt-3 mb-0 shadow-sm" role="alert">
+                        <i class="bi bi-info-circle-fill text-ballet me-3 fs-5"></i>
+                        <span class="text-muted fw-medium">Δεν υπάρχουν εγγεγραμμένοι μαθητές στο συγκεκριμένο τμήμα.</span>
+                    </div>
                     <%
                     } else {
                     %>
@@ -187,7 +198,7 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                         <% if (hasSessions) { %>
                                             <div class="d-flex align-items-center gap-2">
                                                 <div class="progress attendance-bar">
-                                                    <div class="progress-bar <%= bg %>" style="width: <%= attendanceRate %>%;"></div>
+                                                    <div class="progress-bar <%= bg %>" <%= "style=\"width: " + attendanceRate + "%;\"" %>></div>
                                                 </div>
                                                 <span class="small fw-semibold <%= textColor %>"><%= attended %>/<%= total %> (<%= attendanceRate %>%)</span>
                                             </div>
@@ -208,9 +219,10 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                             </span>
                                         </td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
+                                            <a href="<%=request.getContextPath()%>/student-progress?groupID=<%= currentGroup.getGroupID() %>&studentID=<%= rawStudentId %>" 
+                                            class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold">
                                                 <i class="bi bi-pencil-square me-1"></i> Αξιολόγηση
-                                            </button>
+                                            </a>
                                         </td>
                                     </tr>
                                 <%
@@ -232,7 +244,36 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                         </div>
                     <% } %>
                 </div>
-            <% } %>
+                <!-- ΕΠΙΠΕΔΟ 2: ΚΑΡΤΕΛΑ & ΙΣΤΟΡΙΚΟ ΜΑΘΗΤΡΙΑΣ (studentId != null) -->
+                <% 
+                } else {
+                %>
+                <div id="studentDetailView" class="d-none">
+                    <!-- Επικεφαλίδα με κουμπί Back -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" id="detailStudentInitials" style="width: 52px; height: 52px; font-size: 1.2rem;">
+                                ΜΓ
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h4 class="fw-bold mb-0 text-ballet" id="detailStudentName">Μαρία Γεωργίου</h4>
+                                    <span class="badge bg-light text-dark border rounded-pill" id="detailStudentCode">#STU-01</span>
+                                </div>
+                                <span class="text-muted small">
+                                    <i class="bi bi-calendar-check me-1 text-ballet"></i>Παρουσίες (από ημ/νία εγγραφής): <strong id="detailStudentAttendance">23 από 25 μαθήματα (92%)</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="backToStudentsList()">
+                            <i class="bi bi-arrow-left me-1"></i> Επιστροφή στη λίστα μαθητριών
+                        </button>
+                    </div>
+                </div>
+            <%  } 
+            } 
+            %>
             </div>
         </div>
     </div>

@@ -9,7 +9,6 @@ import javax.servlet.http.*;
 
 import balletnet.dao.CompletedSessionDAO;
 import balletnet.dao.StudentProgressDAO;
-import balletnet.models.CompletedSession;
 import balletnet.models.CourseGroup;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
