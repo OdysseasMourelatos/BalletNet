@@ -132,6 +132,10 @@ public class CompletedSessionDAO {
         // 3. Pre-Primary in Dance (RAD) - χωρίς ολοκληρωμένα μαθήματα ακόμα (όπως και στο SyllabusProgressDAO)
     }
 
+    public List<CompletedSession> getCompletedSessions() {
+        return completedSessions;
+    }
+
     public Map<Integer, Integer> getAttendedSessionsOfStudents(CourseGroup courseGroup) {
         Map<Integer, Integer> attendedSessions = new HashMap<>();
         if (courseGroup == null) {

@@ -7,7 +7,9 @@ import java.util.Map;
 import javax.servlet.*;
 import javax.servlet.http.*;
 
+import balletnet.dao.CompletedSessionDAO;
 import balletnet.dao.StudentProgressDAO;
+import balletnet.models.CompletedSession;
 import balletnet.models.CourseGroup;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
@@ -27,9 +29,13 @@ public class StudentProgressServlet extends TeacherBaseServlet {
         Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
         int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
 
+        CompletedSessionDAO completedSessionDAO = new CompletedSessionDAO();
+        Map<Integer, Integer> attendedSessions = completedSessionDAO.getAttendedSessionsOfStudents(currentGroup);
+
         request.setAttribute("totalStudentsReady", totalStudentsReady);
         request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
         request.setAttribute("studentsLatestProgress", studentsLatestProgress);
+        request.setAttribute("attendedSessions", attendedSessions);
         request.setAttribute("student_data", true);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);

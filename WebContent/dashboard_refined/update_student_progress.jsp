@@ -38,6 +38,8 @@ Integer totalStudentsReady = (Integer) request.getAttribute("totalStudentsReady"
 Map<Integer, List<StudentProgress>> studentsHistoryProgress = (Map<Integer, List<StudentProgress>>) request.getAttribute("studentsHistoryProgress");
 Map<Integer, StudentProgress> studentsLatestProgress = (Map<Integer, StudentProgress>) request.getAttribute("studentsLatestProgress");
 
+Map<Integer, Integer> attendedSessions = (Map<Integer, Integer>) request.getAttribute("attendedSessions");
+
 String roomsFormatted = "Χωρίς ανάθεση αίθουσας";
 if (roomsSet != null && !roomsSet.isEmpty()) {
     List<String> formattedList = new java.util.ArrayList<String>();
