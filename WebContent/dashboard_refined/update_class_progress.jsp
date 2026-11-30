@@ -270,7 +270,24 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
             return { el: document.getElementById(name + 'Range'), val: document.getElementById(valId) };
         });
 
+        const classNotesEl = document.getElementById('classNotes');
+        const progressForm = document.querySelector('form[action$="/class-progress"]');
+
+        const initialState = {
+            values: sliders.map(s => s.el ? s.el.value : '0'),
+            notes: classNotesEl ? classNotesEl.value : ''
+        };
+        let isSubmitting = false;
+
+        function hasUnsavedChanges() {
+            if (isSubmitting) return false;
+            const slidersChanged = sliders.some((s, idx) => s.el && s.el.value !== initialState.values[idx]);
+            const notesChanged = classNotesEl && classNotesEl.value !== initialState.notes;
+            return slidersChanged || notesChanged;
+        }
+
         function updateSlider(s) {
+            if (!s.el) return;
             const v = s.el.value;
             s.val.innerText = v + '%';
             s.el.style.background = 'linear-gradient(to right, #8B5A83 ' + v + '%, #dee2e6 ' + v + '%)';
@@ -278,13 +295,28 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
         }
 
         function calculateOverall() {
-            const total = sliders.reduce((sum, s) => sum + parseInt(s.el.value), 0);
+            const total = sliders.reduce((sum, s) => sum + (s.el ? parseInt(s.el.value) : 0), 0);
             document.getElementById('overallProgress').innerText = Math.round(total / sliders.length) + '%';
         }
 
         sliders.forEach(s => {
-            updateSlider(s);
-            s.el.addEventListener('input', () => updateSlider(s));
+            if (s.el) {
+                updateSlider(s);
+                s.el.addEventListener('input', () => updateSlider(s));
+            }
+        });
+
+        if (progressForm) {
+            progressForm.addEventListener('submit', () => {
+                isSubmitting = true;
+            });
+        }
+
+        window.addEventListener('beforeunload', (e) => {
+            if (hasUnsavedChanges()) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
         });
 
         // Αυτόματη απόκρυψη του alert επιτυχίας μετά από 5 δευτερόλεπτα
