@@ -217,8 +217,8 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                             <thead class="table-light">
                                 <tr>
                                     <th class="ps-3">Ημερομηνία (loggedAt)</th>
-                                    <th>Διδάσκουσα</th>
-                                    <th>Συνολική Κάλυψη</th>
+                                    <th class="text-center">Διδάσκουσα</th>
+                                    <th class="text-center">Συνολική Κάλυψη</th>
                                     <th>Σημειώσεις Διδασκαλίας (dailyLog)</th>
                                 </tr>
                             </thead>
@@ -244,8 +244,8 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                                 %>
                                     <tr>
                                         <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
-                                        <td><%= spTeacher %></td>
-                                        <td><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
+                                        <td class="text-center"><%= spTeacher %></td>
+                                        <td class="text-center"><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
                                         <td class="text-muted"><%= spNotes %></td>
                                     </tr>
                                 <%

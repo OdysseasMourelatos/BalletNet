@@ -268,6 +268,12 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                             } else if (attendanceRate <= 75) {
                                 textColor = "text-warning-emphasis";
                             }
+
+                            boolean isExamReady = (stProgress != null) && stProgress.isExamReady();
+                                    String textOutput = isExamReady ? "Exam Ready" : "Pending Review";
+                                    String textClass = isExamReady ? "bg-success-subtle text-success border border-success-subtle" : 
+                                                                    "bg-secondary-subtle text-secondary border border-secondary-subtle";
+                                    String textEmoji = isExamReady ? "bi-check-circle-fill me-1" : "bi-hourglass-split me-1";
                             %>
                             <div id="studentDetailView">
                                 <!-- Επικεφαλίδα με κουμπί Back -->
@@ -351,9 +357,9 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                         <thead class="table-light">
                                             <tr>
                                                 <th class="ps-3">Ημερομηνία (evaluatedAt)</th>
-                                                <th>Διδάσκουσα</th>
-                                                <th>Επάρκεια</th>
-                                                <th>Ετοιμότητα</th>
+                                                <th class="text-center">Διδάσκουσα</th>
+                                                <th class="text-center">Επάρκεια</th>
+                                                <th class="text-center">Ετοιμότητα</th>
                                                 <th>Σχόλια (personalComments)</th>
                                             </tr>
                                         </thead>
@@ -368,11 +374,11 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                                 </tr>
                                             <%
                                             } else {
-                                                List<StudentProgress> studentHistory = studentsHistoryProgress.get("currentStudentID");
-                                                if (studentHistory == null || studentHistory.isEmpty())) {
+                                                List<StudentProgress> studentHistory = studentsHistoryProgress.get(currentStudentID);
+                                                if (studentHistory == null || studentHistory.isEmpty()) {
                                                 %>
                                                 <tr>
-                                                    <td colspan="4" class="text-center text-muted py-4">
+                                                    <td colspan="5" class="text-center text-muted py-4">
                                                         <i class="bi bi-clock-history me-1"></i> Δεν υπάρχει ακόμη καταχωρημένο ιστορικό προόδου για τη συγκεκριμένη μαθήτρια.
                                                     </td>
                                                 </tr>
@@ -383,15 +389,30 @@ if (roomsSet != null && !roomsSet.isEmpty()) {
                                                         String spTeacher = (sp.getTeacher() != null)
                                                                 ? sp.getTeacher().getFirstName() + " " + sp.getTeacher().getLastName()
                                                                 : "—";
-                                                        String spNotes = (sp.getDailyLog() != null && !sp.getDailyLog().trim().isEmpty())
-                                                                ? sp.getDailyLog()
+                                                        String spPersonalComments = (sp.getPersonalComments() != null && !sp.getPersonalComments().trim().isEmpty())
+                                                                ? sp.getPersonalComments()
                                                                 : "—";
+                                                        String readinessLevel = (stProgress != null) ? stProgress.getReadinessLevel() : null;
+                                                        boolean isAssessed = (readinessLevel != null && !readinessLevel.isEmpty());
+                                                        String badgeColor = "primary";
+                                                        if ("Αρχάρια".equals(readinessLevel)) {
+                                                            badgeColor = "danger";
+                                                        } else if ("Υπό εξέλιξη".equals(readinessLevel)) {
+                                                            badgeColor = "secondary";
+                                                        }
                                                 %>
                                                     <tr>
-                                                        <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
-                                                        <td><%= spTeacher %></td>
-                                                        <td><span class="badge bg-ballet rounded-pill"><%= (int) sp.getCompletionPercentage() %>%</span></td>
-                                                        <td class="text-muted"><%= spNotes %></td>
+                                                        <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getEvaluatedAt() != null) ? sp.getEvaluatedAt().format(dtf) : "-" %></td>
+                                                        <td class="text-center"><%= spTeacher %></td>
+                                                        <td class="text-center">
+                                                            <span class="badge rounded-pill bg-<%= badgeColor %>-subtle text-<%= badgeColor %> border border-<%= badgeColor %>-subtle px-3 py-2"><%= readinessLevel %></span>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <span class="badge rounded-pill <%= textClass %> px-3 py-2">
+                                                                <i class="bi <%= textEmoji %>"></i><%= textOutput %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-muted"><%= spPersonalComments %></td>
                                                     </tr>
                                                 <%
                                                     }
