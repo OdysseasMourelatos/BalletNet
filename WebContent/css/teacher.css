@@ -201,18 +201,17 @@
 
     /* Polish Switch Card on Mobile */
     .eval-form-box .form-switch {
-        background: #fff;
-        border: 1px solid #dee2e6;
-        border-radius: 0.75rem;
-        padding: 0.6rem 0.85rem 0.6rem 2.75rem;
-        margin-top: 0.25rem !important;
         display: flex;
         align-items: center;
+        gap: 0.65rem;
+        padding-left: 0.75rem !important;
     }
+
     .eval-form-box .form-switch .form-check-input {
-        margin-left: -2.15rem;
-        margin-top: 0;
-        cursor: pointer;
+        margin-left: 0 !important;
+        margin-top: 0 !important;
+        float: none !important;
+        flex-shrink: 0;
     }
     .eval-form-box .form-switch .form-check-label {
         font-size: 0.82rem;
