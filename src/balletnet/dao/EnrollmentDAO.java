@@ -7,10 +7,13 @@ import java.sql.Date;
 import balletnet.models.CourseGroup;
 import balletnet.models.Enrollment;
 import balletnet.models.Student;
+import java.text.Collator;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class EnrollmentDAO {
@@ -76,18 +79,24 @@ public class EnrollmentDAO {
     }
 
     public boolean enrollStudent(Student student, CourseGroup group, LocalDate enrollmentDate) {
-        if (student == null || group == null || !group.hasAvailableCapacity()) {
+        if (student == null || group == null || enrollmentDate == null || !group.hasAvailableCapacity()) {
             return false;
         }
         for (Enrollment e : enrollments) {
-            if (e.getStudent().getStudentID() == student.getStudentID()
+            if (e != null && e.getStudent() != null && e.getCourseGroup() != null
+                    && e.getStudent().getStudentID() == student.getStudentID()
                     && e.getCourseGroup().getGroupID() == group.getGroupID()) {
                 return false;
             }
         }
         enrollments.add(new Enrollment(student, group, enrollmentDate));
-        if (group.getStudents().stream().noneMatch(s -> s.getStudentID() == student.getStudentID())) {
+        if (group.getStudents().stream().noneMatch(s -> s != null && s.getStudentID() == student.getStudentID())) {
             group.getStudents().add(student);
+            Collator greekCollator = Collator.getInstance(new Locale("el", "GR"));
+            Comparator<Student> byName = Comparator
+                    .comparing(Student::getFirstName, Comparator.nullsLast(greekCollator))
+                    .thenComparing(Student::getLastName, Comparator.nullsLast(greekCollator));
+            group.getStudents().sort(byName);
         }
         return true;
     }
