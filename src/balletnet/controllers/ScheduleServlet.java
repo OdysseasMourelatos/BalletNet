@@ -76,10 +76,23 @@ public class ScheduleServlet extends SecretaryBaseServlet {
         try {
             if ("addSession".equals(action)) {
                 String dayOfWeek = request.getParameter("dayOfWeek");
-                String[] times = request.getParameter("timeSlot").split("-");
+                String timeSlot = request.getParameter("timeSlot");
+                String roomName = request.getParameter("roomName");
+                if (dayOfWeek == null || dayOfWeek.trim().isEmpty()
+                        || roomName == null || roomName.trim().isEmpty()
+                        || timeSlot == null || !timeSlot.contains("-")) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
+                String[] times = timeSlot.split("-");
+                if (times.length != 2) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
                 LocalTime startTime = LocalTime.parse(times[0].trim());
                 LocalTime endTime = LocalTime.parse(times[1].trim());
-                String roomName = request.getParameter("roomName");
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
                 int teacherID = Integer.parseInt(request.getParameter("teacherID"));
                 boolean isSub = (request.getParameter("isSubstitution") != null);
@@ -87,22 +100,45 @@ public class ScheduleServlet extends SecretaryBaseServlet {
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
                 Teacher teacher = userDAO.getTeacherById(teacherID);
 
-                boolean ok = scheduledSessionDAO.addSession(dayOfWeek, startTime, endTime, roomName, isSub, group, teacher);
+                boolean ok = scheduledSessionDAO.addSession(
+                        dayOfWeek.trim(), startTime, endTime, roomName.trim(), isSub, group, teacher
+                );
                 response.sendRedirect(ctx + "/schedule?" + (ok ? "success=session_added" : "error=room_conflict"));
                 return;
 
             } else if ("toggleSubstitution".equals(action)) {
                 int sessionID = Integer.parseInt(request.getParameter("sessionID"));
+                ScheduledSession current = scheduledSessionDAO.getSessionById(sessionID);
+                if (current == null) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
                 List<Teacher> teachers = userDAO.getTeachers();
-                Teacher fallbackSub = (teachers.size() > 2) ? teachers.get(2) : null;
-                scheduledSessionDAO.toggleSubstitution(sessionID, fallbackSub);
-                response.sendRedirect(ctx + "/schedule?success=sub_updated");
+                Teacher currentTeacher = current.getTeacher();
+                Teacher substituteTeacher = null;
+                if (teachers != null) {
+                    if (teachers.size() > 2 && (currentTeacher == null
+                            || teachers.get(2).getTeacherID() != currentTeacher.getTeacherID())) {
+                        substituteTeacher = teachers.get(2);
+                    } else {
+                        for (Teacher t : teachers) {
+                            if (t != null && (currentTeacher == null || t.getTeacherID() != currentTeacher.getTeacherID())) {
+                                substituteTeacher = t;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                boolean ok = scheduledSessionDAO.toggleSubstitution(sessionID, substituteTeacher);
+                response.sendRedirect(ctx + "/schedule?" + (ok ? "success=sub_updated" : "error=invalid_input"));
                 return;
 
             } else if ("deleteSession".equals(action)) {
                 int sessionID = Integer.parseInt(request.getParameter("sessionID"));
-                scheduledSessionDAO.deleteSession(sessionID);
-                response.sendRedirect(ctx + "/schedule?success=session_deleted");
+                boolean ok = scheduledSessionDAO.deleteSession(sessionID);
+                response.sendRedirect(ctx + "/schedule?" + (ok ? "success=session_deleted" : "error=invalid_input"));
                 return;
 
             } else if ("recordAttendance".equals(action)) {
