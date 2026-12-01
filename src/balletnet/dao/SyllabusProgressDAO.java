@@ -1,78 +1,81 @@
 package balletnet.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 import balletnet.models.CourseGroup;
+import balletnet.models.Secretary;
 import balletnet.models.SyllabusProgress;
 import balletnet.models.Teacher;
 
 public class SyllabusProgressDAO {
-    private static final List<SyllabusProgress> syllabusHistory = new ArrayList<>();
 
-    static {
-        CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
-        List<CourseGroup> groups = courseGroupDAO.getCourseGroups();
-        LocalDateTime now = LocalDateTime.now();
-
-        // Group 1: Intermediate Foundation (RAD) - με καταχωρήσεις και από τις 2 δασκάλες
-        CourseGroup group1 = groups.get(0);
-        Teacher teacher1 = group1.getTeachers().get(0);
-        Teacher teacher2 = (group1.getTeachers().size() > 1) ? group1.getTeachers().get(1) : teacher1;
-
-        syllabusHistory.add(new SyllabusProgress(
-            1, 65, 50, 45, 30,
-            "Εισαγωγή στα échappés sur les pointes.",
-            now.minusDays(7), group1, teacher1
-        ));
-        syllabusHistory.add(new SyllabusProgress(
-            2, 70, 55, 48, 35,
-            "Επανάληψη adagio στο κέντρο και έλεγχος ευθυγράμμισης.",
-            now.minusDays(3), group1, teacher2
-        ));
-        syllabusHistory.add(new SyllabusProgress(
-            3, 75, 60, 50, 40,
-            "Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu.",
-            now, group1, teacher1
-        ));
-
-        // Group 2: Grade 3 Ballet (RAD)
-        CourseGroup group2 = groups.get(1);
-        syllabusHistory.add(new SyllabusProgress(
-            4, 35, 40, 20, 0,
-            "Επανάληψη βασικών ασκήσεων μπάρας και προετοιμασία.",
-            now, group2, group2.getTeachers().get(0)
-        ));
-
-        // Group 3: Pre-Primary in Dance (RAD) - χωρίς εγγραφές (δεν έχει ξεκινήσει)
-    }
-
-    public List<SyllabusProgress> getSyllabusHistory() {
-        return syllabusHistory;
-    }
-
-    public List<SyllabusProgress> getSyllabusHistoryByCourseGroup(CourseGroup courseGroup) {
+    public List<SyllabusProgress> getSyllabusHistoryByCourseGroup(CourseGroup courseGroup) throws Exception {
         List<SyllabusProgress> courseSyllabusHistory = new ArrayList<>();
+
         if (courseGroup == null) {
             return courseSyllabusHistory;
         }
-        
-        for (SyllabusProgress record : syllabusHistory) {
-            if (record.getCourseGroup().getGroupID() == courseGroup.getGroupID()) {
-                courseSyllabusHistory.add(record);
+
+        DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
+        String sql = """
+            SELECT * FROM syllabus_progress sp 
+            LEFT JOIN teachers t ON sp.teacher_id = t.teacher_id 
+            LEFT JOIN users u ON t.user_id = u.user_id 
+            WHERE group_id = 1 ORDER BY logged_at DESC;
+        """;
+
+        try {
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {       
+                Teacher teacher = new Teacher(rs.getInt("user_id"), 
+									rs.getString("username"), 
+									rs.getString("password"), 
+									rs.getString("first_name"), 
+									rs.getString("last_name"),
+                                    rs.getString("email"),
+                                    rs.getInt("teacher_id"),
+                                    rs.getString("specialization"));
+
+                Timestamp ts = rs.getTimestamp("logged_at");
+                LocalDateTime loggedAt = (ts != null) ? ts.toLocalDateTime() : null;
+
+                courseSyllabusHistory.add(new SyllabusProgress(rs.getInt("progress_id"), 
+									rs.getInt("barre_percentage"), 
+									rs.getInt("centre_percentage"), 
+									rs.getInt("allegro_percentage"), 
+									rs.getInt("pointe_percentage"),
+                                    rs.getString("daily_log"),
+                                    loggedAt,
+                                    courseGroup,
+                                    teacher));
             }
-        }
 
-        courseSyllabusHistory.sort(
-            Comparator.comparing(SyllabusProgress::getLoggedAt, Comparator.nullsLast(Comparator.reverseOrder()))
-        );
+            rs.close();
+            stmt.close();
 
-        return courseSyllabusHistory;
-    }
+            return courseSyllabusHistory;
 
-    private static int nextId = 5;
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }    
+	}
 
     public boolean addSyllabusProgress(int barrePercentage, int centrePercentage, int allegroPercentage,
                                    int pointePercentage, String dailyLog, CourseGroup courseGroup, Teacher teacher) {
