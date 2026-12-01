@@ -4,17 +4,28 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+import balletnet.models.CourseGroup;
+import balletnet.models.Student;
+import balletnet.models.Teacher;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import balletnet.models.CourseGroup;
-import balletnet.models.Student;
-import balletnet.models.Teacher;
-
 public class CourseGroupDAO {
-    
+
+    private static final List<CourseGroup> courseGroups = new ArrayList<>();
+
+    static {
+        courseGroups.add(new CourseGroup(1, "Intermediate Foundation (RAD)", 12, new ArrayList<>(), new ArrayList<>()));
+        courseGroups.add(new CourseGroup(2, "Grade 3 Ballet (RAD)", 15, new ArrayList<>(), new ArrayList<>()));
+        courseGroups.add(new CourseGroup(3, "Pre-Primary in Dance (RAD)", 10, new ArrayList<>(), new ArrayList<>()));
+    }
+
+    public List<CourseGroup> getCourseGroups() {
+        return courseGroups;
+    }
+
     public List<CourseGroup> getCourseGroupsByTeacher(Teacher teacher) throws Exception{
         List<CourseGroup> groups = new ArrayList<>();
 
@@ -265,5 +276,31 @@ public class CourseGroupDAO {
             }
         }
         return null;
+    }
+
+    public boolean assignTeacherToGroup(Teacher teacher, CourseGroup group) {
+        if (teacher == null || group == null) {
+            return false;
+        }
+        for (Teacher t : group.getTeachers()) {
+            if (t.getTeacherID() == teacher.getTeacherID()) {
+                return false;
+            }
+        }
+        group.getTeachers().add(teacher);
+        return true;
+    }
+
+    public boolean removeTeacherFromGroup(int teacherID, int groupID) {
+        try {
+            CourseGroup group = getCourseGroupByGroupID(groupID);
+            if (group == null) {
+                return false;
+            }
+            return group.getTeachers().removeIf(t -> t.getTeacherID() == teacherID);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 }

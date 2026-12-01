@@ -37,6 +37,11 @@
         <servlet-class>balletnet.controllers.ExamSessionServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>UserManagement</servlet-name>
+        <servlet-class>balletnet.controllers.UserManagementServlet</servlet-class>
+    </servlet>
+
     <!-- ==================== SERVLET MAPPINGS ==================== -->
     <servlet-mapping>
         <servlet-name>LoginController</servlet-name>
@@ -61,6 +66,11 @@
     <servlet-mapping>
         <servlet-name>ExamSession</servlet-name>
         <url-pattern>/exam-sessions</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>UserManagement</servlet-name>
+        <url-pattern>/users-enrollments</url-pattern>
     </servlet-mapping>
 
     <!-- ==================== WELCOME FILES & ERRORS ==================== -->
