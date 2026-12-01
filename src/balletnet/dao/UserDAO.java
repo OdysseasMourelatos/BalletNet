@@ -49,6 +49,97 @@ public class UserDAO {
     } // End of authenticate
 
     /**
+     * This method returns a List with all Secretaries
+     * 
+     * @return List<Secretary>
+     */
+    public List<Secretary> getSecretaries() throws Exception {
+        List<Secretary> secretaries = new ArrayList<>();
+
+        DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
+        // Define the query
+        String sql = "SELECT * FROM users INNER JOIN secretaries ON users.user_id = secretaries.user_id;";
+
+        try {
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {                               
+                secretaries.add(new Secretary(rs.getInt("user_id"), 
+									rs.getString("username"), 
+									rs.getString("password"), 
+									rs.getString("first_name"), 
+									rs.getString("last_name"),
+                                    rs.getString("email"),
+                                    rs.getInt("secretary_id")));
+            }
+
+            rs.close();
+            stmt.close();
+
+            return secretaries;
+
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            // Close the connection
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }    
+	}
+
+    /**
+     * This method returns a List with all Teachers
+     * 
+     * @return List<Teacher>
+     */
+    public List<Teacher> getTeachers() throws Exception {
+        List<Teacher> teachers = new ArrayList<>();
+
+        DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
+        // Define the query
+        String sql = "SELECT * FROM users INNER JOIN teachers ON users.user_id = teachers.user_id;";
+
+        try {
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {                               
+                teachers.add(new Teacher(rs.getInt("user_id"), 
+									rs.getString("username"), 
+									rs.getString("password"), 
+									rs.getString("first_name"), 
+									rs.getString("last_name"),
+                                    rs.getString("email"),
+                                    rs.getInt("teacher_id"),
+                                    rs.getString("specialization")));
+            }
+
+            rs.close();
+            stmt.close();
+
+            return teachers;
+
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            // Close the connection
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }    
+	}
+
+    /**
      * This method returns a List with all Students
      * 
      * @return List<Student>
@@ -93,20 +184,5 @@ public class UserDAO {
             }
         }    
 	}
-
-    /**
-     * This method returns a List with all Teachers
-     * 
-     * @return List<Teacher>
-     */
-    public List<Teacher> getTeachers() {
-        List<Teacher> teachers = new ArrayList<>();
-        for (User user : users) {
-            if (user instanceof Teacher) {
-                teachers.add((Teacher) user);
-            }
-        }
-        return teachers;
-    }
 
 } //End of class
