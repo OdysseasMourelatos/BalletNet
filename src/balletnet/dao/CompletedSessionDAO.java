@@ -21,20 +21,18 @@ public class CompletedSessionDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        String sql = """
-            SELECT se.student_id, 
-                COUNT(sa.student_id) AS attended, 
-                COUNT(cs.completed_session_id) AS total
-            FROM student_enrollments se
-            LEFT JOIN completed_sessions cs 
-                ON cs.group_id = se.group_id 
-                AND se.enrollment_date <= DATE(cs.session_date)
-            LEFT JOIN session_attendance sa 
-                ON sa.completed_session_id = cs.completed_session_id 
-                AND sa.student_id = se.student_id
-            WHERE se.group_id = ?
-            GROUP BY se.student_id;
-            """;
+        String sql = "SELECT se.student_id, " +
+                "COUNT(sa.student_id) AS attended, " +
+                "COUNT(cs.completed_session_id) AS total " +
+                "FROM student_enrollments se " +
+                "LEFT JOIN completed_sessions cs " +
+                "ON cs.group_id = se.group_id " +
+                "AND se.enrollment_date <= DATE(cs.session_date) " +
+                "LEFT JOIN session_attendance sa " +
+                "ON sa.completed_session_id = cs.completed_session_id " +
+                "AND sa.student_id = se.student_id " +
+                "WHERE se.group_id = ? " +
+                "GROUP BY se.student_id; ";
 
         try {
             con = db.getConnection();

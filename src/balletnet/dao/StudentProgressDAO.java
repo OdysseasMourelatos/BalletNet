@@ -25,16 +25,14 @@ public class StudentProgressDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        String sql = """
-            SELECT *
-            FROM student_progress sp
-            LEFT JOIN teachers t 
-                ON sp.teacher_id = t.teacher_id
-            LEFT JOIN users u 
-                ON u.user_id = t.user_id
-            WHERE group_id = ?
-            ORDER BY student_id, evaluated_at DESC
-        """;
+        String sql = "SELECT * " +
+                "FROM student_progress sp " +
+                "LEFT JOIN teachers t " +
+                "ON sp.teacher_id = t.teacher_id " +
+                "LEFT JOIN users u " +
+                "ON u.user_id = t.user_id " +
+                "WHERE group_id = ? " +
+                "ORDER BY student_id, evaluated_at DESC ";
 
         try {
             con = db.getConnection();
@@ -143,14 +141,12 @@ public class StudentProgressDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        String sql = """
-            SELECT readiness_level, is_exam_ready, personal_comments
-            FROM student_progress
-            WHERE student_id = ?
-                AND group_id = ?
-            ORDER BY evaluated_at DESC
-            LIMIT 1;
-        """;
+        String sql = "SELECT readiness_level, is_exam_ready, personal_comments " +
+                "FROM student_progress " +
+                "WHERE student_id = ? " +
+                "AND group_id = ? " +
+                "ORDER BY evaluated_at DESC " +
+                "LIMIT 1; ";
 
         try {
              // Establish a database connection.

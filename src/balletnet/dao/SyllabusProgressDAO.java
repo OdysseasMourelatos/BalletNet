@@ -23,12 +23,10 @@ public class SyllabusProgressDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        String sql = """
-            SELECT * FROM syllabus_progress sp 
-            LEFT JOIN teachers t ON sp.teacher_id = t.teacher_id 
-            LEFT JOIN users u ON t.user_id = u.user_id 
-            WHERE group_id = ? ORDER BY logged_at DESC;
-        """;
+        String sql = "SELECT * FROM syllabus_progress sp " +
+                "LEFT JOIN teachers t ON sp.teacher_id = t.teacher_id " +
+                "LEFT JOIN users u ON t.user_id = u.user_id " +
+                "WHERE group_id = ? ORDER BY logged_at DESC; ";
 
         try {
             con = db.getConnection();

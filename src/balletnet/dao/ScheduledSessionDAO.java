@@ -18,12 +18,10 @@ public class ScheduledSessionDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        String sql = """
-            SELECT DISTINCT room_name 
-            FROM scheduled_sessions 
-            WHERE teacher_id = ?
-            ORDER BY room_name
-        """;
+        String sql = "SELECT DISTINCT room_name " +
+                "FROM scheduled_sessions " +
+                "WHERE teacher_id = ? " +
+                "ORDER BY room_name ";
 
         try {
             con = db.getConnection();

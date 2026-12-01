@@ -3,6 +3,7 @@ package balletnet.dao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -23,13 +24,11 @@ public class CourseGroupDAO {
         Connection con = null;
 
         // Define the parameterized SELECT query.
-        String sql = """
-                SELECT cg.group_id, level, capacity
-                FROM course_groups cg
-                INNER JOIN teacher_course_groups tcg ON tcg.group_id = cg.group_id
-                WHERE teacher_id = ?
-                ORDER BY cg.group_id;
-        """;
+        String sql = "SELECT cg.group_id, level, capacity " +
+                "FROM course_groups cg " +
+                "INNER JOIN teacher_course_groups tcg ON tcg.group_id = cg.group_id " +
+                "WHERE teacher_id = ? " +
+                "ORDER BY cg.group_id; ";
 
         try {
              // Establish a database connection.
@@ -73,13 +72,11 @@ public class CourseGroupDAO {
         Connection con = null;
 
         // Define the parameterized SELECT query.
-        String sql = """
-                SELECT DISTINCT student_id
-                FROM teacher_course_groups
-                INNER JOIN student_enrollments 
-                    ON teacher_course_groups.group_id = student_enrollments.group_id
-                WHERE teacher_id = ?;
-        """;
+        String sql = "SELECT DISTINCT student_id " +
+                "FROM teacher_course_groups " +
+                "INNER JOIN student_enrollments " +
+                "ON teacher_course_groups.group_id = student_enrollments.group_id " +
+                "WHERE teacher_id = ?; ";
 
         try {
              // Establish a database connection.
@@ -120,31 +117,25 @@ public class CourseGroupDAO {
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
 
-        String sqlGroup = """
-                SELECT level, capacity
-                FROM course_groups
-                WHERE group_id = ?
-                LIMIT 1;
-        """;
+        String sqlGroup = "SELECT level, capacity " +
+                "FROM course_groups " +
+                "WHERE group_id = ? " +
+                "LIMIT 1; ";
 
-        String sqlStudents = """
-                SELECT u.user_id, u.username, u.password, u.first_name, u.last_name, u.email,
-                       s.student_id, s.age
-                FROM student_enrollments se
-                INNER JOIN students s ON s.student_id = se.student_id
-                INNER JOIN users u ON u.user_id = s.user_id
-                WHERE se.group_id = ?
-                ORDER BY first_name;
-        """;
+        String sqlStudents = "SELECT u.user_id, u.username, u.password, u.first_name, u.last_name, u.email, " +
+                "s.student_id, s.age " +
+                "FROM student_enrollments se " +
+                "INNER JOIN students s ON s.student_id = se.student_id " +
+                "INNER JOIN users u ON u.user_id = s.user_id " +
+                "WHERE se.group_id = ? " +
+                "ORDER BY first_name; ";
 
-        String sqlTeachers = """
-                SELECT u.user_id, u.username, u.password, u.first_name, u.last_name, u.email,
-                       t.teacher_id, t.specialization
-                FROM teacher_course_groups tcg
-                INNER JOIN teachers t ON t.teacher_id = tcg.teacher_id
-                INNER JOIN users u ON u.user_id = t.user_id
-                WHERE tcg.group_id = ?
-        """;
+        String sqlTeachers = "SELECT u.user_id, u.username, u.password, u.first_name, u.last_name, u.email, " +
+                "t.teacher_id, t.specialization " +
+                "FROM teacher_course_groups tcg " +
+                "INNER JOIN teachers t ON t.teacher_id = tcg.teacher_id " +
+                "INNER JOIN users u ON u.user_id = t.user_id " +
+                "WHERE tcg.group_id = ? ";
 
         try {
             con = db.getConnection();
@@ -228,12 +219,10 @@ public class CourseGroupDAO {
         Connection con = null;
 
         // Define the parameterized SELECT query.
-        String sql = """
-                SELECT 1
-                FROM teacher_course_groups
-                WHERE teacher_id = ? AND group_id = ?
-                LIMIT 1;
-        """;
+        String sql = "SELECT 1 " +
+                "FROM teacher_course_groups " +
+                "WHERE teacher_id = ? AND group_id = ? " +
+                "LIMIT 1; ";
 
         try {
              // Establish a database connection.
