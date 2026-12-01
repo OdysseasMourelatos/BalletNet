@@ -17,6 +17,7 @@ import balletnet.dao.StudentProgressDAO;
 import balletnet.models.CourseGroup;
 import balletnet.models.ExamSession;
 import balletnet.models.Secretary;
+import balletnet.models.StudentProgress;
 
 public class ExamSessionServlet extends SecretaryBaseServlet {
 
@@ -39,9 +40,16 @@ public class ExamSessionServlet extends SecretaryBaseServlet {
         Map<Integer, Integer> readyCountsByGroup = new HashMap<>();
         Map<Integer, Integer> totalCountsByGroup = new HashMap<>();
 
-        for (CourseGroup group : courseGroupDAO.getCourseGroups()) {
-            readyCountsByGroup.put(group.getGroupID(), studentProgressDAO.getNumberOfStudentsReadyForExam(group));
-            totalCountsByGroup.put(group.getGroupID(), group.getActiveEnrollmentsCount());
+        try {
+            for (CourseGroup group : courseGroupDAO.getCourseGroups()) {
+                Map<Integer, StudentProgress> latestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(
+                        studentProgressDAO.getStudentsHistoryProgressByCourseGroup(group)
+                );
+                readyCountsByGroup.put(group.getGroupID(), studentProgressDAO.getNumberOfStudentsReadyForExam(latestProgress));
+                totalCountsByGroup.put(group.getGroupID(), group.getActiveEnrollmentsCount());
+            }
+        } catch (Exception e) {
+            throw new ServletException(e);
         }
 
         request.setAttribute("exam_data", true);
