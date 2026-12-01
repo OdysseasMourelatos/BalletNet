@@ -90,19 +90,51 @@ public class CourseGroupDAO {
         return null;
     }
 
-    public boolean checkTeacherGroup(Teacher teacher, int groupID) {
-        if (teacher == null) {
+    public boolean checkTeacherGroup(Teacher teacher, int groupID) throws Exception {
+        if (teacher == null || groupID <= 0) {
             return false;
         }
-        List<CourseGroup> teacherGroups = getCourseGroupsByTeacher(teacher);
-        if (teacherGroups != null) {
-            for (CourseGroup g : teacherGroups) {
-                if (g.getGroupID() == groupID) {
-                    return true;
-                }
+
+        DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
+
+        // Define the parameterized SELECT query.
+        String sql = """
+                SELECT 1
+                FROM teacher_course_groups
+                WHERE teacher_id = ? AND group_id = ?
+                LIMIT 1
+        """;
+
+        try {
+             // Establish a database connection.
+            con = db.getConnection();
+
+            // Prepare the parameterized SQL query
+            PreparedStatement stmt = con.prepareStatement(sql);
+
+            // Set the parameter values.
+            stmt.setInt(1, teacher.getTeacherID());
+            stmt.setInt(2, groupID);
+
+            // Execute the SELECT query.
+            ResultSet rs = stmt.executeQuery();
+
+            boolean exists = rs.next();
+            rs.close();
+            stmt.close();
+            return exists;
+
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            // Close the connection
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        }
-        return false;
+        }        
     }
 
     public Student getStudentByStudentID(int studentID, CourseGroup courseGroup) {
