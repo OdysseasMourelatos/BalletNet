@@ -1,6 +1,7 @@
 package balletnet.controllers;
 
 import java.io.IOException;
+import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -11,7 +12,10 @@ import balletnet.dao.CourseGroupDAO;
 import balletnet.dao.ExamSessionDAO;
 import balletnet.dao.ScheduledSessionDAO;
 import balletnet.dao.UserDAO;
+import balletnet.models.CourseGroup;
 import balletnet.models.Secretary;
+import balletnet.models.Student;
+import balletnet.models.Teacher;
 
 public abstract class SecretaryBaseServlet extends HttpServlet {
 
@@ -33,18 +37,26 @@ public abstract class SecretaryBaseServlet extends HttpServlet {
         return (Secretary) session.getAttribute("user");
     }
 
-    protected void populateCommonSecretaryAttributes(HttpServletRequest request) {
+    protected void populateCommonSecretaryAttributes(HttpServletRequest request) throws ServletException {
         ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
         ExamSessionDAO examSessionDAO = new ExamSessionDAO();
         UserDAO userDAO = new UserDAO();
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
 
-        request.setAttribute("sessionsCount", scheduledSessionDAO.getAllSessions().size());
-        request.setAttribute("examsCount", examSessionDAO.getAllExamSessions().size());
-        request.setAttribute("studentsCount", userDAO.getStudents().size());
-        request.setAttribute("teachersCount", userDAO.getTeachers().size());
-        request.setAttribute("groupsCount", courseGroupDAO.getCourseGroups().size());
-        request.setAttribute("allGroups", courseGroupDAO.getCourseGroups());
-        request.setAttribute("allTeachers", userDAO.getTeachers());
+        try {
+            List<Student> students = userDAO.getStudents();
+            List<Teacher> teachers = userDAO.getTeachers();
+            List<CourseGroup> groups = courseGroupDAO.getCourseGroups();
+
+            request.setAttribute("sessionsCount", scheduledSessionDAO.getAllSessions().size());
+            request.setAttribute("examsCount", examSessionDAO.getAllExamSessions().size());
+            request.setAttribute("studentsCount", students.size());
+            request.setAttribute("teachersCount", teachers.size());
+            request.setAttribute("groupsCount", groups.size());
+            request.setAttribute("allGroups", groups);
+            request.setAttribute("allTeachers", teachers);
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
     }
 }
