@@ -80,7 +80,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
             <% } else { %>
             <div class="card-body p-4 p-md-5">
                 <!-- Tabs ανάμεσα στις δύο σελίδες της Δασκάλας -->
-                <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="teacherNav">
+                <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="teacherNav">
                     <li class="nav-item">
                         <a class="nav-link active" href="<%=request.getContextPath()%>/class-progress">
                             <i class="bi bi-journal-check me-1 me-md-2"></i>Πρόοδος ύλης τμήματος<span class="d-none d-md-inline"> (Update Class Progress)</span>

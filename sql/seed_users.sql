@@ -15,20 +15,20 @@ INSERT INTO users (username, password, email, first_name, last_name, role) VALUE
 ('coikonomou', '3335', 'christina.oik@balletarts.gr', 'Χριστίνα', 'Οικονόμου', 'STUDENT'),
 
 -- Υπόλοιπες 14 Μαθήτριες -> user_id 9-22
-('student4', '3333', 'student4@balletarts.gr', 'Άννα', 'Βασιλείου', 'STUDENT'),
-('student5', '3333', 'student5@balletarts.gr', 'Κατερίνα', 'Δημοπούλου', 'STUDENT'),
-('student6', '3333', 'student6@balletarts.gr', 'Ευαγγελία', 'Νικολάου', 'STUDENT'),
-('student7', '3333', 'student7@balletarts.gr', 'Δανάη', 'Σταματίου', 'STUDENT'),
-('student8', '3333', 'student8@balletarts.gr', 'Μελίνα', 'Μακρή', 'STUDENT'),
-('student9', '3333', 'student9@balletarts.gr', 'Νεφέλη', 'Αθανασιάδη', 'STUDENT'),
-('student10', '3333', 'student10@balletarts.gr', 'Αλεξάνδρα', 'Αντωνίου', 'STUDENT'),
-('student11', '3333', 'student11@balletarts.gr', 'Λυδία', 'Κωνσταντίνου', 'STUDENT'),
-('student12', '3333', 'student12@balletarts.gr', 'Ηλιάνα', 'Παναγοπούλου', 'STUDENT'),
-('student13', '3333', 'student13@balletarts.gr', 'Βασιλική', 'Μιχαηλίδη', 'STUDENT'),
-('student14', '3333', 'student14@balletarts.gr', 'Κωνσταντίνα', 'Θεοδώρου', 'STUDENT'),
-('student15', '3333', 'student15@balletarts.gr', 'Ζωή', 'Σπυροπούλου', 'STUDENT'),
-('student16', '3333', 'student16@balletarts.gr', 'Μαρίνα', 'Ράπτη', 'STUDENT'),
-('student17', '3333', 'student17@balletarts.gr', 'Άρτεμις', 'Καρρά', 'STUDENT');
+('avasileiou', '3336', 'anna.vasileiou@gmail.com', 'Άννα', 'Βασιλείου', 'STUDENT'),
+('kdimopoulou', '3337', 'katerina.dimopoulou@gmail.com', 'Κατερίνα', 'Δημοπούλου', 'STUDENT'),
+('enikolaou', '3338', 'evangelia.nikolaou@yahoo.gr', 'Ευαγγελία', 'Νικολάου', 'STUDENT'),
+('dstamatiou', '3339', 'danai.stamatiou@gmail.com', 'Δανάη', 'Σταματίου', 'STUDENT'),
+('mmakri', '3340', 'melina.makri@gmail.com', 'Μελίνα', 'Μακρή', 'STUDENT'),
+('nathanasiadi', '3341', 'nefeli.athanasiadi@hotmail.com', 'Νεφέλη', 'Αθανασιάδη', 'STUDENT'),
+('aantoniou', '3342', 'alexandra.antoniou@gmail.com', 'Αλεξάνδρα', 'Αντωνίου', 'STUDENT'),
+('lkonstantinou', '3343', 'lydia.konstantinou@gmail.com', 'Λυδία', 'Κωνσταντίνου', 'STUDENT'),
+('ipanagopoulou', '3344', 'iliana.panagopoulou@yahoo.gr', 'Ηλιάνα', 'Παναγοπούλου', 'STUDENT'),
+('vmichailidi', '3345', 'vasiliki.michailidi@gmail.com', 'Βασιλική', 'Μιχαηλίδη', 'STUDENT'),
+('ktheodorou', '3346', 'konstantina.theodorou@outlook.com', 'Κωνσταντίνα', 'Θεοδώρου', 'STUDENT'),
+('zspyropoulou', '3347', 'zoe.spyropoulou@hotmail.com', 'Ζωή', 'Σπυροπούλου', 'STUDENT'),
+('mrapti', '3348', 'marina.rapti@gmail.com', 'Μαρίνα', 'Ράπτη', 'STUDENT'),
+('akarra', '3349', 'artemis.karra@gmail.com', 'Άρτεμις', 'Καρρά', 'STUDENT');
 
 -- 2. ΓΡΑΜΜΑΤΕΙΑ (SECRETARIES) -> secretary_id 1-2
 INSERT INTO secretaries (user_id) VALUES
