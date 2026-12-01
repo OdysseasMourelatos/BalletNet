@@ -199,8 +199,8 @@
                 %>
 
                 <!-- Exam Sessions Table -->
-                <div class="table-responsive border rounded-3">
-                    <table class="table table-hover align-middle mb-0" id="examSessionsTable">
+                <div class="table-responsive border rounded-3 sec-table-wrap">
+                    <table class="table table-hover align-middle mb-0 sec-card-table sec-exams-table" id="examSessionsTable">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">Κωδικός</th>

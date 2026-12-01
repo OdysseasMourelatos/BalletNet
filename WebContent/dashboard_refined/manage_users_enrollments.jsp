@@ -240,8 +240,8 @@
                 </div>
 
                 <!-- Users & Enrollments Registry Table -->
-                <div class="table-responsive border rounded-3 mb-4">
-                    <table class="table table-hover align-middle mb-0" id="usersRegistryTable">
+                <div class="table-responsive border rounded-3 mb-4 sec-table-wrap">
+                    <table class="table table-hover align-middle mb-0 sec-card-table sec-users-table" id="usersRegistryTable">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">Κωδικός</th>
