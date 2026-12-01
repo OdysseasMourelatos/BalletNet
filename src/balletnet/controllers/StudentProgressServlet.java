@@ -26,8 +26,8 @@ public class StudentProgressServlet extends TeacherBaseServlet {
 
         StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
         Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
-        Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(currentGroup);
-        int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(currentGroup);
+        Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(studentsHistoryProgress);
+        int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(studentsLatestProgress);
 
         CompletedSessionDAO completedSessionDAO = new CompletedSessionDAO();
         Map<Integer, List<Integer>> attendedAndTotalSessions = completedSessionDAO.getAttendedAndTotalSessionsOfStudents(currentGroup);
