@@ -1,8 +1,12 @@
 package balletnet.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -27,19 +31,54 @@ public class CourseGroupDAO {
         return groups;
     }
 
-    public Set<Integer> getStudentsByTeacher(Teacher teacher) {
-        List<CourseGroup> groups = getCourseGroupsByTeacher(teacher);
-        Set<Integer> uniqueStudentIds = new java.util.HashSet<>();
-        if (groups != null && !groups.isEmpty()) {
-            for (CourseGroup g : groups) {
-                if (g.getStudents() != null) {
-                    for (Student s : g.getStudents()) {
-                        uniqueStudentIds.add(s.getStudentID());
-                    }
-                }
+    public Set<Integer> getStudentsByTeacher(Teacher teacher) throws Exception{
+        Set<Integer> uniqueStudentIds = new HashSet<>();
+        
+        if (teacher == null) return uniqueStudentIds;
+        
+        DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
+
+        // Define the parameterized SELECT query.
+        String sql = """
+                SELECT DISTINCT student_id
+                FROM teacher_course_groups
+                INNER JOIN student_enrollments 
+                    ON teacher_course_groups.group_id = student_enrollments.group_id
+                WHERE teacher_id = ?;
+        """;
+
+        try {
+             // Establish a database connection.
+            con = db.getConnection();
+
+            // Prepare the parameterized SQL query
+            PreparedStatement stmt = con.prepareStatement(sql);
+
+            // Set the parameter values.
+            stmt.setInt(1, teacher.getTeacherID());
+
+            // Execute the SELECT query.
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) { 
+                uniqueStudentIds.add(rs.getInt("student_id"));
             }
-        }
-        return uniqueStudentIds;
+            rs.close();
+            stmt.close();
+
+            return uniqueStudentIds;
+
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            // Close the connection
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }        
     }
 
     public CourseGroup getCourseGroupByGroupID(int groupID) {
