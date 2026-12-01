@@ -27,26 +27,117 @@ public class UserDAO {
     }
 
     /**
-	 * This method is used to authenticate a user.     
+	 * This method is used to authenticate a user.
 	 * 
-	 * @param username, String the username
-	 * @param password, String the password
-	 * @return User, the User Object 
-	 * @throws Exception, if the credentials are not valid or an error occurs.
+	 * @param username, String
+	 * @param password, String
+	 * @return User, the User object
+	 * @throws Exception, if the credentials are not valid
 	 */
-    public User authenticate(String username, String password) throws Exception {
+	public User authenticate(String username, String password) throws Exception {
 
-		for (User user: users) {
+		DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
 
-			if (user.getUsername().equals(username) && user.getPassword().equals(password)) {
-				return user; // credentials are valid, so return the User object
-			}
+        // Define the parameterized SELECT query.
+        String sql = "SELECT * FROM users WHERE username=? AND password=?;";
 
-		}
-		//credentials are Wrong, so throw an error
-		throw new Exception("Wrong username or password");
+        try {
+             // Establish a database connection.
+            con = db.getConnection();
 
-    } // End of authenticate
+            // Prepare the parameterized SQL query
+            PreparedStatement stmt = con.prepareStatement(sql);
+
+            // Set the parameter values.
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+
+            // Execute the SELECT query.
+            ResultSet rs = stmt.executeQuery();
+
+            // Verify that a matching user exists.
+            if (!rs.next()) {
+                // Close ResultSet and PreparedStatement
+                rs.close();
+                stmt.close(); 
+                throw new Exception("Wrong username or password");
+            }
+
+            // Create the authenticated User object.
+            int userId = rs.getInt("user_id");
+            String usernameSQL = rs.getString("username");
+            String passwordSQL = rs.getString("password");
+            String firstName = rs.getString("first_name");
+            String lastName = rs.getString("last_name");
+            String email = rs.getString("email");
+            Role userRole = Role.valueOf(rs.getString("role"));
+
+            rs.close();
+            stmt.close();
+
+            User authenticatedUser = null;
+
+            if (userRole == Role.SECRETARY) {
+                String sqlSec = "SELECT secretary_id FROM secretaries WHERE user_id = ?;";
+                PreparedStatement stmtSec = con.prepareStatement(sqlSec);
+                stmtSec.setInt(1, userId);
+                ResultSet rsSec = stmtSec.executeQuery();
+
+                if (rsSec.next()) {
+                    int secretaryId = rsSec.getInt("secretary_id");
+                    authenticatedUser = new Secretary(userId, usernameSQL, passwordSQL, firstName, lastName, email, secretaryId);
+                }
+                rsSec.close();
+                stmtSec.close();
+
+            } else if (userRole == Role.TEACHER) {
+                String sqlTeach = "SELECT teacher_id, specialization FROM teachers WHERE user_id = ?;";
+                PreparedStatement stmtTeach = con.prepareStatement(sqlTeach);
+                stmtTeach.setInt(1, userId);
+                ResultSet rsTeach = stmtTeach.executeQuery();
+
+                if (rsTeach.next()) {
+                    int teacherId = rsTeach.getInt("teacher_id");
+                    String specialization = rsTeach.getString("specialization");
+                    authenticatedUser = new Teacher(userId, usernameSQL, passwordSQL, firstName, lastName, email, teacherId, specialization);
+                }
+                rsTeach.close();
+                stmtTeach.close();
+
+            } else if (userRole == Role.STUDENT) {
+                String sqlStud = "SELECT student_id, age FROM students WHERE user_id = ?;";
+                PreparedStatement stmtStud = con.prepareStatement(sqlStud);
+                stmtStud.setInt(1, userId);
+                ResultSet rsStud = stmtStud.executeQuery();
+
+                if (rsStud.next()) {
+                    int studentId = rsStud.getInt("student_id");
+                    int age = rsStud.getInt("age");
+                    authenticatedUser = new Student(userId, usernameSQL, passwordSQL, firstName, lastName, email, studentId, age);
+                }
+                rsStud.close();
+                stmtStud.close();
+            }
+
+            if (authenticatedUser == null) {
+                throw new Exception("User role profile record not found");
+            }
+
+            return authenticatedUser;
+
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            // Close the connection
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }       
+	
+	} //End of authenticate
 
     /**
      * This method returns a List with all Secretaries
