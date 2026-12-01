@@ -36,24 +36,28 @@ public class UserManagementServlet extends SecretaryBaseServlet {
         EnrollmentDAO enrollmentDAO = new EnrollmentDAO();
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
 
-        List<Student> students = userDAO.getStudents();
-        List<Teacher> teachers = userDAO.getTeachers();
+        try {
+            List<Student> students = userDAO.getStudents();
+            List<Teacher> teachers = userDAO.getTeachers();
 
-        Map<Integer, List<Enrollment>> enrollmentsByStudent = new HashMap<>();
-        for (Student st : students) {
-            enrollmentsByStudent.put(st.getStudentID(), enrollmentDAO.getEnrollmentsByStudent(st.getStudentID()));
+            Map<Integer, List<Enrollment>> enrollmentsByStudent = new HashMap<>();
+            for (Student st : students) {
+                enrollmentsByStudent.put(st.getStudentID(), enrollmentDAO.getEnrollmentsByStudent(st.getStudentID()));
+            }
+
+            Map<Integer, List<CourseGroup>> groupsByTeacher = new HashMap<>();
+            for (Teacher t : teachers) {
+                groupsByTeacher.put(t.getTeacherID(), courseGroupDAO.getCourseGroupsByTeacher(t));
+            }
+
+            request.setAttribute("users_data", true);
+            request.setAttribute("students", students);
+            request.setAttribute("teachers", teachers);
+            request.setAttribute("enrollmentsByStudent", enrollmentsByStudent);
+            request.setAttribute("groupsByTeacher", groupsByTeacher);
+        } catch (Exception e) {
+            throw new ServletException(e);
         }
-
-        Map<Integer, List<CourseGroup>> groupsByTeacher = new HashMap<>();
-        for (Teacher t : teachers) {
-            groupsByTeacher.put(t.getTeacherID(), courseGroupDAO.getCourseGroupsByTeacher(t));
-        }
-
-        request.setAttribute("users_data", true);
-        request.setAttribute("students", students);
-        request.setAttribute("teachers", teachers);
-        request.setAttribute("enrollmentsByStudent", enrollmentsByStudent);
-        request.setAttribute("groupsByTeacher", groupsByTeacher);
 
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/manage_users_enrollments.jsp").forward(request, response);
     }
