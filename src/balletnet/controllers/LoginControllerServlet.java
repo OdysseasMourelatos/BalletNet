@@ -8,6 +8,7 @@ import balletnet.dao.UserDAO;
 import balletnet.models.*;
 
 public class LoginControllerServlet extends HttpServlet {
+
     private static final long serialVersionUID = 1L;
     private static final String APP_BASE = "/BalletNet/WebContent";
 
@@ -22,11 +23,11 @@ public class LoginControllerServlet extends HttpServlet {
 
         String username = request.getParameter("username");
         String password = request.getParameter("password");
-        
+
         try {
             UserDAO userDao = new UserDAO();
             User user = userDao.authenticate(username, password);
-            
+
             HttpSession session = request.getSession();
             session.setAttribute("user", user);
 
@@ -34,7 +35,7 @@ public class LoginControllerServlet extends HttpServlet {
             String contextPath = request.getContextPath();
 
             if (role == Role.SECRETARY) {
-                response.sendRedirect(contextPath + APP_BASE + "/dashboard_refined/manage_schedule.jsp");
+                response.sendRedirect(contextPath + "/schedule");
             } else if (role == Role.TEACHER) {
                 response.sendRedirect(contextPath + "/class-progress");
             } else if (role == Role.STUDENT) {
@@ -42,7 +43,7 @@ public class LoginControllerServlet extends HttpServlet {
             } else {
                 throw new Exception("Unknown role");
             }
-        
+
         } catch (Exception e) {
             request.setAttribute("message", "auth_failed");
             RequestDispatcher dispatcher = request.getRequestDispatcher(APP_BASE + "/login_form.jsp");

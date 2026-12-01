@@ -4,13 +4,24 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Arrays;
+import balletnet.models.CompletedSession;
+import balletnet.models.CourseGroup;
+import balletnet.models.ScheduledSession;
+import balletnet.models.Student;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import balletnet.models.CourseGroup;
-
 public class CompletedSessionDAO {
+
+    private static final List<CompletedSession> completedSessions = new ArrayList<>();
+    private static int nextCompletedSessionId = 2001;
+
+    public List<CompletedSession> getCompletedSessions() {
+        return completedSessions;
+    }
 
     public Map<Integer, List<Integer>> getAttendedAndTotalSessionsOfStudents(CourseGroup courseGroup) throws Exception{
         Map<Integer, List<Integer>> attendanceSummary = new HashMap<>();
@@ -60,5 +71,52 @@ public class CompletedSessionDAO {
                 e.printStackTrace();
             }
         }    
+    }
+
+    public List<CompletedSession> getCompletedSessionsByCourseGroup(int groupID) {
+        List<CompletedSession> result = new ArrayList<>();
+        for (CompletedSession cs : completedSessions) {
+            if (cs.getCourseGroup() != null && cs.getCourseGroup().getGroupID() == groupID) {
+                result.add(cs);
+            }
+        }
+        result.sort((a, b) -> b.getSessionDate().compareTo(a.getSessionDate()));
+        return result;
+    }
+
+    public boolean recordOrUpdateCompletedSession(CourseGroup group, ScheduledSession scheduledSession,
+            LocalDate sessionDate, boolean isSubstitution,
+            List<Student> presentStudents, Integer editCompletedSessionID) {
+        if (group == null || sessionDate == null) {
+            return false;
+        }
+
+        for (CompletedSession cs : completedSessions) {
+            if (cs.getCourseGroup() != null
+                    && cs.getCourseGroup().getGroupID() == group.getGroupID()
+                    && cs.getSessionDate().equals(sessionDate)) {
+                if (editCompletedSessionID == null || cs.getCompletedSessionID() != editCompletedSessionID) {
+                    return false;
+                }
+            }
+        }
+
+        if (editCompletedSessionID != null) {
+            for (CompletedSession cs : completedSessions) {
+                if (cs.getCompletedSessionID() == editCompletedSessionID) {
+                    cs.setSessionDate(sessionDate);
+                    cs.setSubstitution(isSubstitution);
+                    cs.setPresentStudents(presentStudents != null ? presentStudents : new ArrayList<>());
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        completedSessions.add(new CompletedSession(
+                nextCompletedSessionId++, sessionDate, isSubstitution, group, scheduledSession,
+                presentStudents != null ? presentStudents : new ArrayList<>()
+        ));
+        return true;
     }
 }

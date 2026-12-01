@@ -8,14 +8,14 @@ import balletnet.models.*;
 
 /**
  * UserService provides all the necessary methods related to users.
- *  
+ *
  * @version 1.0
  */
 public class UserDAO {
 
     /**
      * This method returns a List with all Users
-     * 
+     *
      * @return List<User>
      */
     public List<User> getUsers() throws Exception {
@@ -184,7 +184,7 @@ public class UserDAO {
 
     /**
      * This method returns a List with all Teachers
-     * 
+     *
      * @return List<Teacher>
      */
     public List<Teacher> getTeachers() throws Exception {
@@ -269,5 +269,80 @@ public class UserDAO {
             }
         }    
 	}
+
+    public boolean usernameOrEmailExists(String username, String email) {
+        if (username == null || email == null) {
+            return true;
+        }
+        try {
+            for (User u : getUsers()) {
+                if (u.getUsername().equalsIgnoreCase(username.trim())
+                        || u.getEmail().equalsIgnoreCase(email.trim())) {
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public Student createStudent(String firstName, String lastName, String username, String password, String email, int age) {
+        if (usernameOrEmailExists(username, email)) {
+            return null;
+        }
+        try {
+            List<User> existingUsers = getUsers();
+            List<Student> existingStudents = getStudents();
+            int nextUserId = existingUsers.stream().mapToInt(User::getUserID).max().orElse(0) + 1;
+            int nextStudentId = existingStudents.stream().mapToInt(Student::getStudentID).max().orElse(0) + 1;
+            return new Student(nextUserId, username.trim(), password, firstName.trim(), lastName.trim(), email.trim(), nextStudentId, age);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public Teacher createTeacher(String firstName, String lastName, String username, String password, String email, String specialization) {
+        if (usernameOrEmailExists(username, email)) {
+            return null;
+        }
+        try {
+            List<User> existingUsers = getUsers();
+            List<Teacher> existingTeachers = getTeachers();
+            int nextUserId = existingUsers.stream().mapToInt(User::getUserID).max().orElse(0) + 1;
+            int nextTeacherId = existingTeachers.stream().mapToInt(Teacher::getTeacherID).max().orElse(0) + 1;
+            return new Teacher(nextUserId, username.trim(), password, firstName.trim(), lastName.trim(), email.trim(), nextTeacherId, specialization.trim());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public Student getStudentById(int studentID) {
+        try {
+            for (Student s : getStudents()) {
+                if (s.getStudentID() == studentID) {
+                    return s;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public Teacher getTeacherById(int teacherID) {
+        try {
+            for (Teacher t : getTeachers()) {
+                if (t.getTeacherID() == teacherID) {
+                    return t;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 
 } //End of class
