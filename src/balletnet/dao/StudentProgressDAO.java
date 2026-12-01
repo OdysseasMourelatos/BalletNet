@@ -6,7 +6,6 @@ import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +13,6 @@ import java.util.Map;
 import balletnet.models.CourseGroup;
 import balletnet.models.Student;
 import balletnet.models.StudentProgress;
-import balletnet.models.SyllabusProgress;
 import balletnet.models.Teacher;
 
 public class StudentProgressDAO {
@@ -131,7 +129,7 @@ public class StudentProgressDAO {
     }
 
     public boolean addStudentProgress(String readinessLevel, String personalComments, boolean isExamReady,
-                                      Student student, CourseGroup courseGroup, Teacher teacher) {
+                                      Student student, CourseGroup courseGroup, Teacher teacher) throws Exception {
         if (student == null || courseGroup == null || teacher == null) {
             return false;
         }
@@ -143,33 +141,81 @@ public class StudentProgressDAO {
             return false;
         }
 
-        StudentProgress latest = getStudentsLatestProgressByCourseGroup(courseGroup)
-                .get(student.getStudentID());
+        DatabaseConnection db = new DatabaseConnection();
+        Connection con = null;
+        String sql = """
+            SELECT readiness_level, is_exam_ready, personal_comments
+            FROM student_progress
+            WHERE student_id = ?
+                AND group_id = ?
+            ORDER BY evaluated_at DESC
+            LIMIT 1;
+        """;
 
-        if (latest != null) {
-            String latestLevel = (latest.getReadinessLevel() != null) ? latest.getReadinessLevel().trim() : "";
-            String latestComments = (latest.getPersonalComments() != null) ? latest.getPersonalComments().trim() : "";
+        try {
+             // Establish a database connection.
+            con = db.getConnection();
 
-            boolean isUnchanged = latestLevel.equals(cleanLevel)
-                    && latest.isExamReady() == isExamReady
-                    && latestComments.equals(cleanComments);
+			// Prepare the parameterized SQL query
+            PreparedStatement stmt = con.prepareStatement(sql);
+			stmt.setInt(1, student.getStudentID());
+			stmt.setInt(2, courseGroup.getGroupID());
 
-            if (isUnchanged) {
-                return false;
+			// Execute the update.
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                String dbLatestLevel = rs.getString("readiness_level");
+                String dbLatestComments = rs.getString("personal_comments");
+                boolean dbIsExamReady = rs.getBoolean("is_exam_ready");
+
+                String latestLevel = (dbLatestLevel != null) ? dbLatestLevel.trim() : "";
+                String latestComments = (dbLatestComments != null) ? dbLatestComments.trim() : "";
+
+                boolean isUnchanged = latestLevel.equals(cleanLevel)
+                        && dbIsExamReady == isExamReady
+                        && latestComments.equals(cleanComments);
+
+                if (isUnchanged) {
+                    rs.close();
+                    stmt.close();
+                    return false;
+                }
+            }
+
+            rs.close();
+            stmt.close();
+
+            String sql_insert = "INSERT INTO student_progress (student_id, group_id, teacher_id, readiness_level, is_exam_ready, personal_comments, evaluated_at)"
+                            + " VALUES (?, ?, ?, ?, ?, ?, ?);";
+
+			// Prepare the parameterized SQL query
+            PreparedStatement stmt_insert = con.prepareStatement(sql_insert);
+			stmt_insert.setInt(1, student.getStudentID());
+			stmt_insert.setInt(2, courseGroup.getGroupID());
+			stmt_insert.setInt(3, teacher.getTeacherID());
+            stmt_insert.setString(4, cleanLevel);
+            stmt_insert.setBoolean(5, isExamReady);
+            stmt_insert.setString(6, cleanComments);
+            stmt_insert.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now()));
+
+			// Execute the update.
+            stmt_insert.executeUpdate();
+
+            // Close PreparedStatement 
+			stmt_insert.close();
+
+            return true;
+
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        } finally {
+            // Close the connection
+            try {
+                db.close();
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
-
-        StudentProgress progress = new StudentProgress(
-            progressCounter++,
-            LocalDateTime.now(),
-            cleanLevel,
-            isExamReady,
-            cleanComments,
-            student,
-            courseGroup,
-            teacher
-        );
-        studentsProgress.add(progress);
-        return true;
     }
 }
