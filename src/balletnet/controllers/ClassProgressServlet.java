@@ -21,19 +21,23 @@ public class ClassProgressServlet extends TeacherBaseServlet {
         Teacher teacher = requireTeacher(request, response, true);
         if (teacher == null) return;
 
-        CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
+        try {
+            CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
 
-        SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
-        List<SyllabusProgress> syllabusHistory = (currentGroup != null)
-                ? syllabusProgressDAO.getSyllabusHistoryByCourseGroup(currentGroup)
-                : Collections.emptyList();
-        SyllabusProgress latestSyllabusProgress = SyllabusProgress.getLatest(syllabusHistory);
+            SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
+            List<SyllabusProgress> syllabusHistory = (currentGroup != null)
+                    ? syllabusProgressDAO.getSyllabusHistoryByCourseGroup(currentGroup)
+                    : Collections.emptyList();
+            SyllabusProgress latestSyllabusProgress = SyllabusProgress.getLatest(syllabusHistory);
 
-        request.setAttribute("syllabusHistory", syllabusHistory);
-        request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
-        request.setAttribute("course_data", true);
+            request.setAttribute("syllabusHistory", syllabusHistory);
+            request.setAttribute("latestSyllabusProgress", latestSyllabusProgress);
+            request.setAttribute("course_data", true);
 
-        request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_class_progress.jsp").forward(request, response);
+            request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_class_progress.jsp").forward(request, response);
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
     }
 
     @Override
@@ -63,19 +67,22 @@ public class ClassProgressServlet extends TeacherBaseServlet {
             return;
         }
 
-        CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
-        CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
+        try {
+            CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
+            CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
 
-        if (courseGroup != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
-            boolean update = teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
-            if (update) {
-                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=true");
+            if (courseGroup != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
+                boolean update = teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
+                if (update) {
+                    response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=true");
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=false");
+                }
             } else {
-                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=false");
+                response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID);
             }
-            
-        } else {
-            response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID);
+        } catch (Exception e) {
+            throw new ServletException(e);
         }
     }
 }

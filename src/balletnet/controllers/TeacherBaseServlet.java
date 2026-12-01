@@ -47,7 +47,7 @@ public abstract class TeacherBaseServlet extends HttpServlet {
         return (Teacher) user;
     }
 
-    protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) {
+    protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) throws Exception {
         HttpSession session = request.getSession(true);
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
         ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
@@ -74,8 +74,8 @@ public abstract class TeacherBaseServlet extends HttpServlet {
             if (courseGroupDAO.checkTeacherGroup(teacher, groupID)) {
                 currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
             } else {
-                currentGroup = groups.get(0);
-                groupID = currentGroup.getGroupID();
+                groupID = groups.get(0).getGroupID();
+                currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
             }
 
             session.setAttribute("selectedGroupId", groupID);

@@ -22,23 +22,27 @@ public class StudentProgressServlet extends TeacherBaseServlet {
         Teacher teacher = requireTeacher(request, response, true);
         if (teacher == null) return;
 
-        CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
+        try {
+            CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
 
-        StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-        Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
-        Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(studentsHistoryProgress);
-        int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(studentsLatestProgress);
+            StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
+            Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);
+            Map<Integer, StudentProgress> studentsLatestProgress = studentProgressDAO.getStudentsLatestProgressByCourseGroup(studentsHistoryProgress);
+            int totalStudentsReady = studentProgressDAO.getNumberOfStudentsReadyForExam(studentsLatestProgress);
 
-        CompletedSessionDAO completedSessionDAO = new CompletedSessionDAO();
-        Map<Integer, List<Integer>> attendedAndTotalSessions = completedSessionDAO.getAttendedAndTotalSessionsOfStudents(currentGroup);
+            CompletedSessionDAO completedSessionDAO = new CompletedSessionDAO();
+            Map<Integer, List<Integer>> attendedAndTotalSessions = completedSessionDAO.getAttendedAndTotalSessionsOfStudents(currentGroup);
 
-        request.setAttribute("totalStudentsReady", totalStudentsReady);
-        request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
-        request.setAttribute("studentsLatestProgress", studentsLatestProgress);
-        request.setAttribute("attendedAndTotalSessions", attendedAndTotalSessions);
-        request.setAttribute("student_data", true);
+            request.setAttribute("totalStudentsReady", totalStudentsReady);
+            request.setAttribute("studentsHistoryProgress", studentsHistoryProgress);
+            request.setAttribute("studentsLatestProgress", studentsLatestProgress);
+            request.setAttribute("attendedAndTotalSessions", attendedAndTotalSessions);
+            request.setAttribute("student_data", true);
 
-        request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
+            request.getRequestDispatcher(APP_BASE + "/dashboard_refined/update_student_progress.jsp").forward(request, response);
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
     }
 
     @Override
@@ -66,20 +70,23 @@ public class StudentProgressServlet extends TeacherBaseServlet {
             return;
         }
 
-        CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
-        CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
-        Student student = courseGroupDAO.getStudentByStudentID(studentID, courseGroup);
+        try {
+            CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
+            CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
+            Student student = courseGroupDAO.getStudentByStudentID(studentID, courseGroup);
 
-        if (courseGroup != null && student != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
-            boolean update = teacher.updatePersonalStudentProgress(readinessLevel, personalComments, isExamReady, student, courseGroup);
-            if (update) {
-                response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=true");
+            if (courseGroup != null && student != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
+                boolean update = teacher.updatePersonalStudentProgress(readinessLevel, personalComments, isExamReady, student, courseGroup);
+                if (update) {
+                    response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=true");
+                } else {
+                    response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=false");
+                }
             } else {
-                response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=false");
+                response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID);
             }
-            
-        } else {
-            response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID);
+        } catch (Exception e) {
+            throw new ServletException(e);
         }
     }
 }
