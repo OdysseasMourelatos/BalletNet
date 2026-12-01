@@ -322,7 +322,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                     <label for="detailStudentLevelSelect" class="form-label fw-semibold">
                                         <i class="bi bi-award text-ballet me-1"></i>Τεχνική επάρκεια<span class="d-none d-md-inline"> (readinessLevel)</span>
                                     </label>
-                                    <select class="form-select rounded-3 fw-semibold" id="detailStudentLevelSelect" name="readinessLevel">
+                                    <select class="form-select rounded-3 fw-semibold" id="detailStudentLevelSelect" name="readinessLevel" required>
                                         <option value="" disabled <%= currentReadiness.isEmpty() ? "selected" : "" %>>Επιλέξτε επίπεδο...</option>
                                         <option value="Αρχάρια" <%= "Αρχάρια".equals(currentReadiness) ? "selected" : "" %>>Αρχάρια</option>
                                         <option value="Υπό εξέλιξη" <%= "Υπό εξέλιξη".equals(currentReadiness) ? "selected" : "" %>>Υπό εξέλιξη</option>

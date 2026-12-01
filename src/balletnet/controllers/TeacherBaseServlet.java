@@ -22,7 +22,9 @@ public abstract class TeacherBaseServlet extends HttpServlet {
     protected Teacher requireTeacher(HttpServletRequest request, HttpServletResponse response, boolean forwardOnFail)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Teacher)) {
+        Object user = (session != null) ? session.getAttribute("user") : null;
+
+        if (user == null) {
             if (forwardOnFail) {
                 request.setAttribute("message", "login_required");
                 request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
@@ -31,7 +33,18 @@ public abstract class TeacherBaseServlet extends HttpServlet {
             }
             return null;
         }
-        return (Teacher) session.getAttribute("user");
+
+        if (!(user instanceof Teacher)) {
+            if (forwardOnFail) {
+                request.setAttribute("message", "forbidden_role");
+                request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
+            } else {
+                response.sendRedirect(request.getContextPath() + APP_BASE + "/login_form.jsp?message=forbidden_role");
+            }
+            return null;
+        }
+
+        return (Teacher) user;
     }
 
     protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) {
