@@ -50,11 +50,15 @@ public class ExamSessionDAO {
     }
 
     public boolean checkExamRoomAvailability(String roomName, LocalDate examDate, LocalTime startTime, LocalTime endTime) {
-        if (roomName == null || examDate == null || startTime == null || endTime == null) {
+        if (roomName == null || roomName.trim().isEmpty() || examDate == null || startTime == null || endTime == null) {
             return false;
         }
+        String cleanRoom = roomName.trim();
         for (ExamSession ex : examSessions) {
-            if (ex.getRoomName().equalsIgnoreCase(roomName.trim()) && ex.getExamDate().equals(examDate)) {
+            if (ex != null && ex.getRoomName() != null && ex.getExamDate() != null
+                    && ex.getStartTime() != null && ex.getEndTime() != null
+                    && ex.getRoomName().trim().equalsIgnoreCase(cleanRoom)
+                    && ex.getExamDate().equals(examDate)) {
                 boolean overlaps = startTime.isBefore(ex.getEndTime()) && endTime.isAfter(ex.getStartTime());
                 if (overlaps) {
                     return false;
@@ -66,14 +70,19 @@ public class ExamSessionDAO {
 
     public boolean addExamSession(String examBody, LocalDate examDate, LocalTime startTime, LocalTime endTime,
             String roomName, CourseGroup courseGroup) {
-        if (courseGroup == null || !endTime.isAfter(startTime)) {
+        if (examBody == null || examBody.trim().isEmpty()
+                || roomName == null || roomName.trim().isEmpty()
+                || examDate == null || startTime == null || endTime == null
+                || courseGroup == null || !endTime.isAfter(startTime)) {
             return false;
         }
-        if (!checkExamRoomAvailability(roomName, examDate, startTime, endTime)) {
+        String cleanBody = examBody.trim();
+        String cleanRoom = roomName.trim();
+        if (!checkExamRoomAvailability(cleanRoom, examDate, startTime, endTime)) {
             return false;
         }
         examSessions.add(new ExamSession(
-                nextExamId++, examBody, examDate, startTime, endTime, roomName, "Προγραμματισμένη", courseGroup
+                nextExamId++, cleanBody, examDate, startTime, endTime, cleanRoom, "Προγραμματισμένη", courseGroup
         ));
         return true;
     }
