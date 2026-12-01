@@ -58,6 +58,10 @@ public class UserManagementServlet extends SecretaryBaseServlet {
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/manage_users_enrollments.jsp").forward(request, response);
     }
 
+    private static boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
@@ -82,6 +86,12 @@ public class UserManagementServlet extends SecretaryBaseServlet {
                 String password = request.getParameter("password");
                 String email = request.getParameter("email");
 
+                if (isBlank(role) || isBlank(firstName) || isBlank(lastName)
+                        || isBlank(username) || isBlank(password) || isBlank(email)) {
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                    return;
+                }
+
                 if (userDAO.usernameOrEmailExists(username, email)) {
                     response.sendRedirect(ctx + "/users-enrollments?error=duplicate_user");
                     return;
@@ -89,34 +99,67 @@ public class UserManagementServlet extends SecretaryBaseServlet {
 
                 if ("STUDENT".equals(role)) {
                     int age = Integer.parseInt(request.getParameter("age"));
+                    if (age <= 0 || age > 120) {
+                        response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                        return;
+                    }
                     userDAO.createStudent(firstName, lastName, username, password, email, age);
                 } else if ("TEACHER".equals(role)) {
                     String specialization = request.getParameter("specialization");
+                    if (isBlank(specialization)) {
+                        response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                        return;
+                    }
                     userDAO.createTeacher(firstName, lastName, username, password, email, specialization);
+                } else {
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                    return;
                 }
                 response.sendRedirect(ctx + "/users-enrollments?success=user_created");
                 return;
 
             } else if ("assignGroup".equals(action)) {
                 String userKey = request.getParameter("userKey"); // μορφή "STUDENT:1" ή "TEACHER:2"
+                if (isBlank(userKey) || !userKey.contains(":")) {
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                    return;
+                }
                 String[] parts = userKey.split(":");
+                if (parts.length != 2) {
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                    return;
+                }
                 String userType = parts[0];
                 int entityID = Integer.parseInt(parts[1]);
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
+                if (group == null) {
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                    return;
+                }
 
                 if ("STUDENT".equals(userType)) {
                     Student st = userDAO.getStudentById(entityID);
-                    if (group != null && !group.hasAvailableCapacity()) {
+                    if (st == null) {
+                        response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                        return;
+                    }
+                    if (!group.hasAvailableCapacity()) {
                         response.sendRedirect(ctx + "/users-enrollments?error=capacity_full");
                         return;
                     }
                     boolean ok = enrollmentDAO.enrollStudent(st, group, LocalDate.now());
                     response.sendRedirect(ctx + "/users-enrollments?" + (ok ? "success=student_enrolled" : "error=already_enrolled"));
-                } else {
+                } else if ("TEACHER".equals(userType)) {
                     Teacher t = userDAO.getTeacherById(entityID);
+                    if (t == null) {
+                        response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
+                        return;
+                    }
                     boolean ok = courseGroupDAO.assignTeacherToGroup(t, group);
                     response.sendRedirect(ctx + "/users-enrollments?" + (ok ? "success=teacher_assigned" : "error=already_assigned"));
+                } else {
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
                 }
                 return;
 
@@ -126,11 +169,13 @@ public class UserManagementServlet extends SecretaryBaseServlet {
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
 
                 if ("STUDENT".equals(userType)) {
-                    enrollmentDAO.unenrollStudent(entityID, groupID);
-                    response.sendRedirect(ctx + "/users-enrollments?success=student_unenrolled");
+                    boolean ok = enrollmentDAO.unenrollStudent(entityID, groupID);
+                    response.sendRedirect(ctx + "/users-enrollments?" + (ok ? "success=student_unenrolled" : "error=invalid_input"));
+                } else if ("TEACHER".equals(userType)) {
+                    boolean ok = courseGroupDAO.removeTeacherFromGroup(entityID, groupID);
+                    response.sendRedirect(ctx + "/users-enrollments?" + (ok ? "success=teacher_removed" : "error=invalid_input"));
                 } else {
-                    courseGroupDAO.removeTeacherFromGroup(entityID, groupID);
-                    response.sendRedirect(ctx + "/users-enrollments?success=teacher_removed");
+                    response.sendRedirect(ctx + "/users-enrollments?error=invalid_input");
                 }
                 return;
             }
