@@ -69,28 +69,48 @@ public class ExamSessionServlet extends SecretaryBaseServlet {
         try {
             if ("addExam".equals(action)) {
                 String examBody = request.getParameter("examBody");
+                String timeSlot = request.getParameter("timeSlot");
+                String roomName = request.getParameter("roomName");
+                if (examBody == null || examBody.trim().isEmpty()
+                        || roomName == null || roomName.trim().isEmpty()
+                        || timeSlot == null || !timeSlot.contains("-")) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+
+                String[] times = timeSlot.split("-");
+                if (times.length != 2) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
                 LocalDate examDate = LocalDate.parse(request.getParameter("examDate"));
-                String[] times = request.getParameter("timeSlot").split("-");
                 LocalTime startTime = LocalTime.parse(times[0].trim());
                 LocalTime endTime = LocalTime.parse(times[1].trim());
-                String roomName = request.getParameter("roomName");
-
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
-                boolean ok = examSessionDAO.addExamSession(examBody, examDate, startTime, endTime, roomName, group);
+
+                if (group == null || !endTime.isAfter(startTime)) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+
+                boolean ok = examSessionDAO.addExamSession(
+                        examBody.trim(), examDate, startTime, endTime, roomName.trim(), group
+                );
                 response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=exam_added" : "error=exam_conflict"));
                 return;
 
             } else if ("toggleStatus".equals(action)) {
                 int examID = Integer.parseInt(request.getParameter("examID"));
-                examSessionDAO.toggleExamStatus(examID);
-                response.sendRedirect(ctx + "/exam-sessions?success=status_updated");
+                boolean ok = examSessionDAO.toggleExamStatus(examID);
+                response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=status_updated" : "error=invalid_input"));
                 return;
 
             } else if ("deleteExam".equals(action)) {
                 int examID = Integer.parseInt(request.getParameter("examID"));
-                examSessionDAO.deleteExamSession(examID);
-                response.sendRedirect(ctx + "/exam-sessions?success=exam_deleted");
+                boolean ok = examSessionDAO.deleteExamSession(examID);
+                response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=exam_deleted" : "error=invalid_input"));
                 return;
             }
         } catch (Exception e) {
