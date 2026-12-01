@@ -173,7 +173,7 @@
                                             ? "bg-danger-subtle text-danger border-danger-subtle"
                                             : "bg-success-subtle text-success border-success-subtle";
 
-                                    List<String> tNames = new ArrayList<>();
+                                    List<String> tNames = new ArrayList<String>();
                                     if (g.getTeachers() != null) {
                                         for (Teacher t : g.getTeachers()) {
                                             if (t != null) tNames.add(t.getFullName());
