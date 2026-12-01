@@ -102,12 +102,12 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                 <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="teacherNav">
                     <li class="nav-item">
                         <a class="nav-link" href="<%=request.getContextPath()%>/class-progress">
-                            <i class="bi bi-journal-check me-1 me-md-2"></i>Πρόοδος ύλης τμήματος<span class="d-none d-md-inline"> (Update Class Progress)</span>
+                            <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" href="<%=request.getContextPath()%>/student-progress">
-                            <i class="bi bi-people-fill me-1 me-md-2"></i>Αξιολόγηση μαθητριών<span class="d-none d-md-inline"> (Update Personal Student Progress)</span>
+                            <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών
                         </a>
                     </li>
                 </ul>
