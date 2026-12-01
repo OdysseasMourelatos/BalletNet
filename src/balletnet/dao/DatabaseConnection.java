@@ -1,4 +1,4 @@
-package balletnet.dao; // προσαρμόζεις το package σου
+package balletnet.dao;
 
 import java.io.InputStream;
 import java.sql.Connection;

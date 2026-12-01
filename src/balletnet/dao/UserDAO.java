@@ -149,7 +149,6 @@ public class UserDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        // Define the query
         String sql = "SELECT * FROM users INNER JOIN secretaries ON users.user_id = secretaries.user_id;";
 
         try {
@@ -175,7 +174,6 @@ public class UserDAO {
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         } finally {
-            // Close the connection
             try {
                 db.close();
             } catch (Exception e) {
@@ -194,7 +192,6 @@ public class UserDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        // Define the query
         String sql = "SELECT * FROM users INNER JOIN teachers ON users.user_id = teachers.user_id;";
 
         try {
@@ -221,7 +218,6 @@ public class UserDAO {
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         } finally {
-            // Close the connection
             try {
                 db.close();
             } catch (Exception e) {
@@ -240,7 +236,6 @@ public class UserDAO {
 
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
-        // Define the query
         String sql = "SELECT * FROM users INNER JOIN students ON users.user_id = students.user_id;";
 
         try {
@@ -267,7 +262,6 @@ public class UserDAO {
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         } finally {
-            // Close the connection
             try {
                 db.close();
             } catch (Exception e) {
