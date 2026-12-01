@@ -3,22 +3,11 @@ package balletnet.dao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
-import balletnet.models.CourseGroup;
-import balletnet.models.ScheduledSession;
-import balletnet.models.SyllabusProgress;
 import balletnet.models.Teacher;
 
 public class ScheduledSessionDAO {
-
-    public List<ScheduledSession> getAllSessions() {
-        return sessions;
-    }
 
     public Set<String> getRoomsByTeacher(Teacher teacher) throws Exception {
         Set<String> rooms = new java.util.TreeSet<>();
