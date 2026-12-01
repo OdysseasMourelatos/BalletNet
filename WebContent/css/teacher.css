@@ -45,6 +45,25 @@
     width: 70px;
 }
 
+/* ---------- Desktop Full-Width Pill Tabs ---------- */
+@media (min-width: 768px) {
+    .pill-tabs .nav-link {
+        border: 1px solid rgba(139, 90, 131, 0.25);
+        background-color: #faf8fa;
+        padding: 0.65rem 1.25rem;
+    }
+
+    .pill-tabs .nav-link:hover:not(.active) {
+        background-color: rgba(139, 90, 131, 0.08);
+        border-color: rgba(139, 90, 131, 0.4);
+    }
+
+    .pill-tabs .nav-link.active {
+        border-color: var(--ballet);
+        background-color: var(--ballet);
+    }
+}
+
 @media (max-width: 767.98px) {
     /* Navbar & Header */
     .navbar { padding-top: 0.35rem; padding-bottom: 0.35rem; margin-bottom: 0.75rem !important; }
