@@ -180,24 +180,18 @@
                     <!-- Navigation Pills ανάμεσα στις 3 σελίδες της Γραμματείας -->
                     <ul class="nav nav-pills pill-tabs gap-2 mb-4" id="secretaryNav">
                         <li class="nav-item">
-                            <a class="nav-link <%= " schedule".equals(activeSecPage) ? "active" : "" %>" href="
-                                <%=request.getContextPath()%>/schedule">
-                                    <i class="bi bi-calendar3 me-2"></i>Διαχείριση ωρολογίου προγράμματος<span
-                                        class="d-none d-md-inline"> (Manage Schedule)</span>
+                            <a class="nav-link <%= "schedule".equals(activeSecPage) ? "active" : "" %>" href="<%=request.getContextPath()%>/schedule">
+                                <i class="bi bi-calendar3 me-2"></i>Διαχείριση ωρολογίου προγράμματος<span class="d-none d-md-inline"> (Manage Schedule)</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <%= " exams".equals(activeSecPage) ? "active" : "" %>" href="
-                                <%=request.getContextPath()%>/exam-sessions">
-                                    <i class="bi bi-award-fill me-2"></i>Διαχείριση εξεταστικών περιόδων<span
-                                        class="d-none d-md-inline"> (Manage Exam Sessions)</span>
+                            <a class="nav-link <%= "exams".equals(activeSecPage) ? "active" : "" %>" href="<%=request.getContextPath()%>/exam-sessions">
+                                <i class="bi bi-award-fill me-2"></i>Διαχείριση εξεταστικών περιόδων<span class="d-none d-md-inline"> (Manage Exam Sessions)</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <%= " users".equals(activeSecPage) ? "active" : "" %>" href="
-                                <%=request.getContextPath()%>/users-enrollments">
-                                    <i class="bi bi-people-fill me-2"></i>Διαχείριση χρηστών &amp; εγγραφών<span
-                                        class="d-none d-md-inline"> (Manage Users &amp; Enrollments)</span>
+                            <a class="nav-link <%= "users".equals(activeSecPage) ? "active" : "" %>" href="<%=request.getContextPath()%>/users-enrollments">
+                                <i class="bi bi-people-fill me-2"></i>Διαχείριση χρηστών &amp; εγγραφών<span class="d-none d-md-inline"> (Manage Users &amp; Enrollments)</span>
                             </a>
                         </li>
                     </ul>
