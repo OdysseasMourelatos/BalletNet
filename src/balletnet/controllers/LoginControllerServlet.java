@@ -24,6 +24,10 @@ public class LoginControllerServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
 
+        if (username != null) {
+            username = username.trim();
+        }
+
         try {
             UserDAO userDao = new UserDAO();
             User user = userDao.authenticate(username, password);
