@@ -23,7 +23,46 @@ public class CourseGroupDAO {
     }
 
     public List<CourseGroup> getCourseGroups() {
-        return courseGroups;
+        List<Integer> groupIds = new ArrayList<>();
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "SELECT group_id FROM course_groups ORDER BY group_id;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                groupIds.add(rs.getInt("group_id"));
+            }
+            rs.close();
+            stmt.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return courseGroups;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        List<CourseGroup> groups = new ArrayList<>();
+        for (Integer groupId : groupIds) {
+            try {
+                CourseGroup fullGroup = getCourseGroupByGroupID(groupId);
+                if (fullGroup != null) {
+                    groups.add(fullGroup);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return groups.isEmpty() ? courseGroups : groups;
     }
 
     public List<CourseGroup> getCourseGroupsByTeacher(Teacher teacher) throws Exception{
