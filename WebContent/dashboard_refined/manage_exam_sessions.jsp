@@ -68,6 +68,10 @@
         }
     }
     long initialRemainingSeconds = Math.max(0, Duration.between(LocalDateTime.now(), nextExamStart).getSeconds());
+    long totalWindowSeconds = Math.max(30L * 24L * 3600L, initialRemainingSeconds);
+    int initialPercent = (totalWindowSeconds > 0)
+            ? (int) Math.min(100, Math.max(0, Math.round(((totalWindowSeconds - initialRemainingSeconds) * 100.0) / totalWindowSeconds)))
+            : 100;
 
     String successParam = request.getParameter("success");
     String errorParam = request.getParameter("error");
@@ -105,7 +109,7 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-2">
-                            <span class="countdown-pct-badge" id="countdownPercentBadge">21%</span>
+                            <span class="countdown-pct-badge" id="countdownPercentBadge"><%= initialPercent %>%</span>
                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1"
                                 style="font-size: 0.75rem;" data-bs-toggle="modal"
                                 data-bs-target="#configCountdownModal" title="Ρύθμιση προεπισκόπησης countdown">
@@ -247,7 +251,7 @@
                                         String statusBadgeClass = "bg-primary-subtle text-primary border-primary-subtle";
                                         if ("Ολοκληρωμένη".equals(status)) {
                                             statusBadgeClass = "bg-success-subtle text-success border-success-subtle";
-                                        } else if (status.contains("Αναμονή")) {
+                                        } else if ("Εκκρεμεί".equals(status) || status.contains("Αναμονή")) {
                                             statusBadgeClass = "bg-warning-subtle text-warning-emphasis border-warning-subtle";
                                         }
 
@@ -406,11 +410,11 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label for="cdDaysInput" class="form-label small fw-semibold text-muted">Ημέρες μέχρι την εξέταση</label>
-                        <input type="number" class="form-control rounded-3" id="cdDaysInput" min="1" max="120" value="13">
+                        <input type="number" class="form-control rounded-3" id="cdDaysInput" min="0" max="120" value="<%= (int) (initialRemainingSeconds / 86400) %>">
                     </div>
                     <div class="mb-3">
                         <label for="cdPctInput" class="form-label small fw-semibold text-muted">Ποσοστό περιόδου (%)</label>
-                        <input type="number" class="form-control rounded-3" id="cdPctInput" min="5" max="100" value="21">
+                        <input type="number" class="form-control rounded-3" id="cdPctInput" min="1" max="100" value="<%= initialPercent %>">
                     </div>
                     <div class="d-grid">
                         <button type="button" class="btn btn-ballet rounded-pill fw-semibold" data-bs-dismiss="modal"
@@ -427,8 +431,10 @@
 
     <script>
         const TOTAL_TICKS = 44;
+        const TOTAL_WINDOW_SECONDS = <%= totalWindowSeconds %>;
         let remainingSeconds = <%= initialRemainingSeconds %>;
-        let currentPercentage = 21;
+        let currentPercentage = <%= initialPercent %>;
+        let customCountdownMode = false;
 
         function renderCountdownTicks(percent) {
             const container = document.getElementById('countdownTicksContainer');
@@ -443,6 +449,11 @@
             document.getElementById('countdownPercentBadge').innerText = percent + '%';
         }
 
+        function computeAutoPercent(remSec) {
+            if (TOTAL_WINDOW_SECONDS <= 0) return 100;
+            return Math.min(100, Math.max(0, Math.round(((TOTAL_WINDOW_SECONDS - remSec) / TOTAL_WINDOW_SECONDS) * 100)));
+        }
+
         function updateTimerDisplay() {
             if (remainingSeconds > 0) remainingSeconds--;
             const d = Math.floor(remainingSeconds / 86400);
@@ -454,13 +465,22 @@
             document.getElementById('cdHours').innerText = String(h).padStart(2, '0');
             document.getElementById('cdMinutes').innerText = String(m).padStart(2, '0');
             document.getElementById('cdSeconds').innerText = String(s).padStart(2, '0');
+
+            if (!customCountdownMode) {
+                const autoPct = computeAutoPercent(remainingSeconds);
+                if (autoPct !== currentPercentage) {
+                    currentPercentage = autoPct;
+                    renderCountdownTicks(currentPercentage);
+                }
+            }
         }
 
         function applyCustomCountdown() {
-            const daysVal = parseInt(document.getElementById('cdDaysInput').value, 10) || 10;
-            const pctVal = Math.min(100, Math.max(1, parseInt(document.getElementById('cdPctInput').value, 10) || 21));
+            const daysVal = Math.max(0, parseInt(document.getElementById('cdDaysInput').value, 10) || 0);
+            const pctVal = Math.min(100, Math.max(1, parseInt(document.getElementById('cdPctInput').value, 10) || <%= initialPercent %>));
             remainingSeconds = (daysVal * 86400) + (3 * 3600) + (11 * 60);
             currentPercentage = pctVal;
+            customCountdownMode = true;
             renderCountdownTicks(currentPercentage);
             updateTimerDisplay();
         }

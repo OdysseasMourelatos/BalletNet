@@ -37,7 +37,7 @@ public class ExamSessionDAO {
         examSessions.add(new ExamSession(
                 203, "RAD", LocalDate.of(2026, 12, 19),
                 LocalTime.of(14, 0), LocalTime.of(16, 0),
-                "Room 2 (Studio B)", "Αναμονή Εξεταστή", prePrimary
+                "Room 2 (Studio B)", "Εκκρεμεί", prePrimary
         ));
     }
 
@@ -90,10 +90,13 @@ public class ExamSessionDAO {
     public boolean toggleExamStatus(int examID) {
         for (ExamSession ex : examSessions) {
             if (ex.getExamID() == examID) {
-                if ("Ολοκληρωμένη".equals(ex.getStatus())) {
-                    ex.setStatus("Προγραμματισμένη");
-                } else {
+                String current = ex.getStatus();
+                if ("Προγραμματισμένη".equals(current)) {
+                    ex.setStatus("Εκκρεμεί");
+                } else if ("Εκκρεμεί".equals(current) || (current != null && current.contains("Αναμονή"))) {
                     ex.setStatus("Ολοκληρωμένη");
+                } else {
+                    ex.setStatus("Προγραμματισμένη");
                 }
                 return true;
             }
