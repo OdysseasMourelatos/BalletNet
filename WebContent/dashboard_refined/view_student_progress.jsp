@@ -56,9 +56,8 @@ if (!(user instanceof Student)) {
     return;
 }
 
-// ---- Η σελίδα ανοίγει ΜΟΝΟ μέσω του StudentOwnProgressServlet ----
 if (request.getAttribute("progress_data") == null) {
-    response.sendRedirect(request.getContextPath() + "/my-progress");
+    response.sendRedirect(request.getContextPath() + "/view-student-progress");
     return;
 }
 
@@ -98,7 +97,7 @@ int pctCentre = (latestSyllabus != null) ? latestSyllabus.getCentrePercentage() 
 int pctAllegro = (latestSyllabus != null) ? latestSyllabus.getAllegroPercentage() : 0;
 int pctPointe = (latestSyllabus != null) ? latestSyllabus.getPointePercentage() : 0;
 int pctTotal = (latestSyllabus != null) ? (int) Math.round(latestSyllabus.getCompletionPercentage()) : 0;
-String syllabusSubtitle = (currentGroup != null ? esc(currentGroup.getLevel()) : "")
+String syllabusSubtitle = (currentGroup != null ? escHtml(currentGroup.getLevel()) : "")
         + ((latestSyllabus != null && latestSyllabus.getLoggedAt() != null)
             ? " · Τελευταία ενημέρωση: " + greekDate(latestSyllabus.getLoggedAt().toLocalDate())
             : " · Δεν έχει καταγραφεί ακόμη πρόοδος ύλης");
@@ -167,12 +166,12 @@ if (showCountdown) {
                 <button type="button" class="profile-trigger d-flex align-items-center" data-bs-toggle="offcanvas"
                     data-bs-target="#profileOffcanvas" aria-controls="profileOffcanvas" title="Προβολή προφίλ">
                     <div class="d-none d-md-block text-end me-2">
-                        <span class="d-block fw-bold text-dark lh-sm"><%= esc(student.getFullName()) %></span>
+                        <span class="d-block fw-bold text-dark lh-sm"><%= escHtml(student.getFullName()) %></span>
                         <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Μαθήτρια · RAD</span>
                     </div>
                     <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
                         style="width: 44px; height: 44px; font-size: 1.1rem;">
-                        <%= esc(student.getInitials()) %>
+                        <%= escHtml(student.getInitials()) %>
                     </div>
                 </button>
 
@@ -194,10 +193,10 @@ if (showCountdown) {
         <div class="offcanvas-body">
             <div class="text-center mb-4">
                 <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg">
-                    <%= esc(student.getInitials()) %>
+                    <%= escHtml(student.getInitials()) %>
                 </div>
-                <h5 class="fw-bold mb-1"><%= esc(student.getFullName()) %></h5>
-                <p class="text-muted small mb-0"><%= esc(student.getEmail()) %></p>
+                <h5 class="fw-bold mb-1"><%= escHtml(student.getFullName()) %></h5>
+                <p class="text-muted small mb-0"><%= escHtml(student.getEmail()) %></p>
             </div>
 
             <ul class="list-group list-group-flush small">
@@ -210,7 +209,7 @@ if (showCountdown) {
                         <% } else {
                             int n = 1;
                             for (CourseGroup g : studentGroups) { %>
-                        <span class="fw-semibold d-block"><%= studentGroups.size() > 1 ? (n++ + ". ") : "" %><%= esc(g.getLevel()) %></span>
+                        <span class="fw-semibold d-block"><%= studentGroups.size() > 1 ? (n++ + ". ") : "" %><%= escHtml(g.getLevel()) %></span>
                         <%  }
                         } %>
                     </div>
@@ -250,10 +249,10 @@ if (showCountdown) {
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-4">
                     <div class="d-flex align-items-center gap-3 flex-grow-1">
                         <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0 avatar-lg">
-                            <%= esc(student.getInitials()) %>
+                            <%= escHtml(student.getInitials()) %>
                         </div>
                         <div>
-                            <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= esc(student.getFullName()) %></h4>
+                            <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= escHtml(student.getFullName()) %></h4>
                             <div class="d-flex flex-wrap gap-2 mt-2">
                                 <span class="stat-chip"><i class="bi bi-mortarboard me-1 text-ballet"></i>Ενεργά Τμήματα: <strong><%= studentGroups.size() %></strong></span>
                                 <% if (currentGroup != null) { %>
@@ -270,12 +269,12 @@ if (showCountdown) {
                 <!-- Navigation Tabs ανάμεσα σε Πρόγραμμα και Ύλη -->
                 <ul class="nav nav-pills pill-tabs gap-2 mb-4 d-print-none">
                     <li class="nav-item">
-                        <a class="nav-link" href="<%= ctx %>/student-schedule">
+                        <a class="nav-link" href="<%= ctx %>/view-student-schedule">
                             <i class="bi bi-calendar3 me-2"></i>Εβδομαδιαίο Πρόγραμμα (View Personal Schedule)
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="<%= ctx %>/my-progress">
+                        <a class="nav-link active" href="<%= ctx %>/view-student-progress">
                             <i class="bi bi-journal-check me-2"></i>Ύλη, Πρόοδος &amp; Εξετάσεις (View Syllabus &amp; Personal Progress)
                         </a>
                     </li>
@@ -302,7 +301,7 @@ if (showCountdown) {
                         <div class="col-md-7">
                             <select id="progressGroupSelect" class="form-select rounded-3 fw-semibold">
                                 <% for (CourseGroup g : studentGroups) { %>
-                                <option value="<%= g.getGroupID() %>"<%= (g.getGroupID() == currentGroup.getGroupID()) ? " selected" : "" %>><%= esc(g.getLevel()) %></option>
+                                <option value="<%= g.getGroupID() %>"<%= (g.getGroupID() == currentGroup.getGroupID()) ? " selected" : "" %>><%= escHtml(g.getLevel()) %></option>
                                 <% } %>
                             </select>
                         </div>
@@ -401,7 +400,7 @@ if (showCountdown) {
                         <div class="row g-3">
                             <div class="col-sm-6 col-md-3">
                                 <span class="text-muted small d-block">Τεχνική επάρκεια</span>
-                                <span class="badge rounded-pill bg-<%= rc %>-subtle text-<%= rc %> border border-<%= rc %>-subtle px-3 py-2 mt-1"><%= esc(latestProgress.getReadinessLevel()) %></span>
+                                <span class="badge rounded-pill bg-<%= rc %>-subtle text-<%= rc %> border border-<%= rc %>-subtle px-3 py-2 mt-1"><%= escHtml(latestProgress.getReadinessLevel()) %></span>
                             </div>
                             <div class="col-sm-6 col-md-3">
                                 <span class="text-muted small d-block">Παρουσίες Τμήματος</span>
@@ -409,7 +408,7 @@ if (showCountdown) {
                             </div>
                             <div class="col-sm-6 col-md-3">
                                 <span class="text-muted small d-block">Διδάσκουσα</span>
-                                <span class="fw-semibold"><%= (latestProgress.getTeacher() != null) ? esc(latestProgress.getTeacher().getFullName()) : "—" %></span>
+                                <span class="fw-semibold"><%= (latestProgress.getTeacher() != null) ? escHtml(latestProgress.getTeacher().getFullName()) : "—" %></span>
                             </div>
                             <div class="col-sm-6 col-md-3">
                                 <span class="text-muted small d-block">Ημερομηνία αξιολόγησης</span>
@@ -418,7 +417,7 @@ if (showCountdown) {
                             <div class="col-12 mt-3 pt-3 border-top">
                                 <span class="text-muted small d-block mb-1">Σχόλιο καθοδήγησης διδάσκουσας:</span>
                                 <% String lc = latestProgress.getPersonalComments(); %>
-                                <p class="mb-0 fw-semibold text-dark"><%= (lc != null && !lc.trim().isEmpty()) ? "«" + esc(lc) + "»" : "—" %></p>
+                                <p class="mb-0 fw-semibold text-dark"><%= (lc != null && !lc.trim().isEmpty()) ? "«" + escHtml(lc) + "»" : "—" %></p>
                             </div>
                         </div>
                         <% } %>
@@ -466,7 +465,7 @@ if (showCountdown) {
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <span style="font-size: 1.3rem;">📚</span>
                                             <h5 class="fw-bold mb-0 text-dark">
-                                                Εξέταση <%= esc(upcomingExam.getExamBody()) %> — Αντίστροφη Μέτρηση
+                                                Εξέταση <%= escHtml(upcomingExam.getExamBody()) %> — Αντίστροφη Μέτρηση
                                             </h5>
                                         </div>
                                         <div class="countdown-date-range">
@@ -503,7 +502,7 @@ if (showCountdown) {
                                 <div class="countdown-ticks" id="studentTicksContainer" aria-label="Πρόοδος προετοιμασίας εξεταστικής περιόδου"></div>
                             </div>
 
-                            <h4 class="fw-bold mb-1">Εξέταση <%= esc(upcomingExam.getExamBody()) %></h4>
+                            <h4 class="fw-bold mb-1">Εξέταση <%= escHtml(upcomingExam.getExamBody()) %></h4>
                             <p class="text-muted small mb-3">Συγχαρητήρια! Έχεις κριθεί έτοιμη να συμμετάσχεις στην εξεταστική περίοδο.</p>
 
                             <div class="row g-2 mb-3 small">
@@ -512,10 +511,10 @@ if (showCountdown) {
                                     if (upcomingExam.getStartTime() != null) { %> (<%= upcomingExam.getStartTime().format(timeFmt) %><%
                                         if (upcomingExam.getEndTime() != null) { %> – <%= upcomingExam.getEndTime().format(timeFmt) %><% } %>)<% } %>
                                 </div>
-                                <div class="col-sm-6"><strong>Επίπεδο:</strong> <%= esc(currentGroup.getLevel()) %></div>
-                                <div class="col-sm-6"><strong>Αίθουσα:</strong> <%= esc(upcomingExam.getRoomName()) %></div>
-                                <div class="col-sm-6"><strong>Κωδικός Μαθήτριας:</strong> <%= esc(student.getFormattedStudentCode()) %></div>
-                                <div class="col-sm-6"><strong>Κατάσταση:</strong> <%= esc(upcomingExam.getStatus()) %></div>
+                                <div class="col-sm-6"><strong>Επίπεδο:</strong> <%= escHtml(currentGroup.getLevel()) %></div>
+                                <div class="col-sm-6"><strong>Αίθουσα:</strong> <%= escHtml(upcomingExam.getRoomName()) %></div>
+                                <div class="col-sm-6"><strong>Κωδικός Μαθήτριας:</strong> <%= escHtml(student.getFormattedStudentCode()) %></div>
+                                <div class="col-sm-6"><strong>Κατάσταση:</strong> <%= escHtml(upcomingExam.getStatus()) %></div>
                             </div>
 
                             <div class="p-2 bg-white rounded-2 border small text-muted">
@@ -543,7 +542,7 @@ if (showCountdown) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <p class="small text-muted mb-3">Τμήμα: <%= (currentGroup != null) ? esc(currentGroup.getLevel()) : "—" %> · Ταξινόμηση: Πιο πρόσφατη πρώτα</p>
+                    <p class="small text-muted mb-3">Τμήμα: <%= (currentGroup != null) ? escHtml(currentGroup.getLevel()) : "—" %> · Ταξινόμηση: Πιο πρόσφατη πρώτα</p>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle small mb-0">
                             <thead class="table-light">
@@ -564,9 +563,9 @@ if (showCountdown) {
                                         String rc2 = readinessColor(sp.getReadinessLevel()); %>
                                 <tr>
                                     <td class="fw-semibold text-nowrap"><%= (sp.getEvaluatedAt() != null) ? greekDate(sp.getEvaluatedAt().toLocalDate()) : "—" %></td>
-                                    <td><%= (sp.getTeacher() != null) ? esc(sp.getTeacher().getFullName()) : "—" %></td>
-                                    <td><span class="badge rounded-pill bg-<%= rc2 %>-subtle text-<%= rc2 %> border border-<%= rc2 %>-subtle"><%= esc(sp.getReadinessLevel()) %></span></td>
-                                    <td><%= esc(sp.getPersonalComments()) %></td>
+                                    <td><%= (sp.getTeacher() != null) ? escHtml(sp.getTeacher().getFullName()) : "—" %></td>
+                                    <td><span class="badge rounded-pill bg-<%= rc2 %>-subtle text-<%= rc2 %> border border-<%= rc2 %>-subtle"><%= escHtml(sp.getReadinessLevel()) %></span></td>
+                                    <td><%= escHtml(sp.getPersonalComments()) %></td>
                                 </tr>
                                 <%  }
                                 } %>
@@ -589,7 +588,7 @@ if (showCountdown) {
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <p class="small text-muted mb-3">Τμήμα: <%= (currentGroup != null) ? esc(currentGroup.getLevel()) : "—" %> · Συνεδρίες από την ημερομηνία εγγραφής</p>
+                    <p class="small text-muted mb-3">Τμήμα: <%= (currentGroup != null) ? escHtml(currentGroup.getLevel()) : "—" %> · Συνεδρίες από την ημερομηνία εγγραφής</p>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle small mb-0">
                             <thead class="table-light">
@@ -642,7 +641,7 @@ if (showCountdown) {
         const groupSelect = document.getElementById('progressGroupSelect');
         if (groupSelect) {
             groupSelect.addEventListener('change', () => {
-                window.location.href = '<%= ctx %>/my-progress?groupID=' + encodeURIComponent(groupSelect.value);
+                window.location.href = '<%= ctx %>/view-student-progress?groupID=' + encodeURIComponent(groupSelect.value);
             });
         }
 

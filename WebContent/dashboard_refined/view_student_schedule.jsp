@@ -51,7 +51,6 @@ if (!(user instanceof Student)) {
     return;
 }
 
-// ---- Η σελίδα ανοίγει ΜΟΝΟ μέσω του StudentScheduleServlet ----
 if (request.getAttribute("schedule_data") == null) {
     response.sendRedirect(request.getContextPath() + "/student-schedule");
     return;
@@ -90,7 +89,7 @@ String attendanceText = (totalSessions > 0)
 
 String groupsLabel;
 if (studentGroups.size() == 1) {
-    groupsLabel = esc(studentGroups.get(0).getLevel());
+    groupsLabel = escHtml(studentGroups.get(0).getLevel());
 } else {
     groupsLabel = String.valueOf(studentGroups.size());
 }
@@ -134,12 +133,12 @@ if (studentGroups.size() == 1) {
                 <button type="button" class="profile-trigger d-flex align-items-center" data-bs-toggle="offcanvas"
                     data-bs-target="#profileOffcanvas" aria-controls="profileOffcanvas" title="Προβολή προφίλ">
                     <div class="d-none d-md-block text-end me-2">
-                        <span class="d-block fw-bold text-dark lh-sm"><%= esc(student.getFullName()) %></span>
+                        <span class="d-block fw-bold text-dark lh-sm"><%= escHtml(student.getFullName()) %></span>
                         <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Μαθήτρια · RAD</span>
                     </div>
                     <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
                         style="width: 44px; height: 44px; font-size: 1.1rem;">
-                        <%= esc(student.getInitials()) %>
+                        <%= escHtml(student.getInitials()) %>
                     </div>
                 </button>
 
@@ -161,10 +160,10 @@ if (studentGroups.size() == 1) {
         <div class="offcanvas-body">
             <div class="text-center mb-4">
                 <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg">
-                    <%= esc(student.getInitials()) %>
+                    <%= escHtml(student.getInitials()) %>
                 </div>
-                <h5 class="fw-bold mb-1"><%= esc(student.getFullName()) %></h5>
-                <p class="text-muted small mb-0"><%= esc(student.getEmail()) %></p>
+                <h5 class="fw-bold mb-1"><%= escHtml(student.getFullName()) %></h5>
+                <p class="text-muted small mb-0"><%= escHtml(student.getEmail()) %></p>
             </div>
 
             <ul class="list-group list-group-flush small">
@@ -177,7 +176,7 @@ if (studentGroups.size() == 1) {
                         <% } else {
                             int n = 1;
                             for (CourseGroup g : studentGroups) { %>
-                        <span class="fw-semibold d-block"><%= studentGroups.size() > 1 ? (n++ + ". ") : "" %><%= esc(g.getLevel()) %></span>
+                        <span class="fw-semibold d-block"><%= studentGroups.size() > 1 ? (n++ + ". ") : "" %><%= escHtml(g.getLevel()) %></span>
                         <%  }
                         } %>
                     </div>
@@ -199,7 +198,7 @@ if (studentGroups.size() == 1) {
                     <div>
                         <span class="text-muted d-block"><%= teacherNames.size() == 1 ? "Διδάσκουσα" : "Διδάσκουσες" %></span>
                         <% for (String tn : teacherNames) { %>
-                        <span class="fw-semibold d-block"><%= esc(tn) %></span>
+                        <span class="fw-semibold d-block"><%= escHtml(tn) %></span>
                         <% } %>
                     </div>
                 </li>
@@ -239,10 +238,10 @@ if (studentGroups.size() == 1) {
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-4">
                     <div class="d-flex align-items-center gap-3 flex-grow-1">
                         <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0 avatar-lg">
-                            <%= esc(student.getInitials()) %>
+                            <%= escHtml(student.getInitials()) %>
                         </div>
                         <div>
-                            <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= esc(student.getFullName()) %></h4>
+                            <h4 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;"><%= escHtml(student.getFullName()) %></h4>
                             <div class="d-flex flex-wrap gap-2 mt-2">
                                 <% if (studentGroups.size() == 1) { %>
                                 <span class="stat-chip"><i class="bi bi-mortarboard me-1 text-ballet"></i>Τμήμα: <strong><%= groupsLabel %></strong></span>
@@ -263,12 +262,12 @@ if (studentGroups.size() == 1) {
                 <!-- Navigation Tabs -->
                 <ul class="nav nav-pills pill-tabs gap-2 mb-4 d-print-none">
                     <li class="nav-item">
-                        <a class="nav-link active" href="<%= ctx %>/student-schedule">
+                        <a class="nav-link active" href="<%= ctx %>/view-student-schedule">
                             <i class="bi bi-calendar3 me-2"></i>Εβδομαδιαίο Πρόγραμμα (View Personal Schedule)
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="<%= ctx %>/my-progress">
+                        <a class="nav-link" href="<%= ctx %>/view-student-progress">
                             <i class="bi bi-journal-check me-2"></i>Ύλη, Πρόοδος &amp; Εξετάσεις (View Syllabus &amp; Personal Progress)
                         </a>
                     </li>
@@ -299,7 +298,7 @@ if (studentGroups.size() == 1) {
                         <label class="form-label small fw-semibold text-muted" for="classSelect">Το τμήμα μου</label>
                         <select id="classSelect" class="form-select rounded-3">
                             <% for (CourseGroup g : studentGroups) { %>
-                            <option value="<%= g.getGroupID() %>"><%= esc(g.getLevel()) %></option>
+                            <option value="<%= g.getGroupID() %>"><%= escHtml(g.getLevel()) %></option>
                             <% } %>
                         </select>
                     </div>
@@ -324,14 +323,14 @@ if (studentGroups.size() == 1) {
                 <div class="row g-3" id="scheduleWrapper">
                     <% for (ScheduledSession s : studentSessions) {
                         CourseGroup sg = s.getCourseGroup();
-                        String levelText = (sg != null) ? esc(sg.getLevel()) : "";
+                        String levelText = (sg != null) ? escHtml(sg.getLevel()) : "";
                         String timeText = ((s.getStartTime() != null) ? s.getStartTime().format(timeFmt) : "--:--")
                                 + " – " + ((s.getEndTime() != null) ? s.getEndTime().format(timeFmt) : "--:--");
                     %>
                     <article class="col-12 col-lg-4" data-day="<%= dayIndex(s.getDayOfWeek()) %>" data-class="<%= (sg != null) ? sg.getGroupID() : 0 %>">
                         <div class="card h-100 border rounded-4 shadow-sm">
                             <div class="card-header bg-light border-bottom p-3">
-                                <h5 class="text-ballet fw-bold mb-0"><%= esc(s.getDayOfWeek()) %></h5>
+                                <h5 class="text-ballet fw-bold mb-0"><%= escHtml(s.getDayOfWeek()) %></h5>
                             </div>
                             <div class="card-body p-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -349,8 +348,8 @@ if (studentGroups.size() == 1) {
                                 <h5 class="fw-bold mb-1">Classical Ballet Technique</h5>
                                 <span class="badge bg-ballet mb-3" style="font-size: 0.75rem;"><%= levelText %></span>
                                 <ul class="list-unstyled small text-muted mb-0">
-                                    <li class="mb-1"><strong>Αίθουσα:</strong> <%= esc(s.getRoomName()) %></li>
-                                    <li><strong>Διδάσκουσα:</strong> <%= (s.getTeacher() != null) ? esc(s.getTeacher().getFullName()) : "—" %></li>
+                                    <li class="mb-1"><strong>Αίθουσα:</strong> <%= escHtml(s.getRoomName()) %></li>
+                                    <li><strong>Διδάσκουσα:</strong> <%= (s.getTeacher() != null) ? escHtml(s.getTeacher().getFullName()) : "—" %></li>
                                 </ul>
                             </div>
                         </div>
