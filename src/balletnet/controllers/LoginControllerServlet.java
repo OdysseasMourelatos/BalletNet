@@ -43,11 +43,11 @@ public class LoginControllerServlet extends HttpServlet {
             } else if (role == Role.TEACHER) {
                 response.sendRedirect(contextPath + "/class-progress");
             } else if (role == Role.STUDENT) {
-                response.sendRedirect(contextPath + APP_BASE + "/dashboard_refined/view_student_schedule.jsp");
+                response.sendRedirect(contextPath + "/view-student-schedule");
             } else {
                 throw new Exception("Unknown role");
             }
-
+            
         } catch (Exception e) {
             request.setAttribute("message", "auth_failed");
             RequestDispatcher dispatcher = request.getRequestDispatcher(APP_BASE + "/login_form.jsp");

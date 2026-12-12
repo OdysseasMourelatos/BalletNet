@@ -23,7 +23,7 @@ import balletnet.models.Secretary;
 import balletnet.models.Student;
 import balletnet.models.Teacher;
 
-public class ScheduleServlet extends SecretaryBaseServlet {
+public class ManageScheduleServlet extends SecretaryBaseServlet {
 
     private static final long serialVersionUID = 1L;
 

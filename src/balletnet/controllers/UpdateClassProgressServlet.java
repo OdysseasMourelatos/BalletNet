@@ -13,7 +13,7 @@ import balletnet.models.CourseGroup;
 import balletnet.models.SyllabusProgress;
 import balletnet.models.Teacher;
 
-public class ClassProgressServlet extends TeacherBaseServlet {
+public class UpdateClassProgressServlet extends TeacherBaseServlet {
     private static final long serialVersionUID = 1L;
 
     @Override

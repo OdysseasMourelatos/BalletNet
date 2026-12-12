@@ -14,7 +14,7 @@ import balletnet.models.Student;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
 
-public class StudentProgressServlet extends TeacherBaseServlet {
+public class UpdateStudentProgressServlet extends TeacherBaseServlet {
     private static final long serialVersionUID = 1L;
 
     @Override

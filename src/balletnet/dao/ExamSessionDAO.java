@@ -90,13 +90,10 @@ public class ExamSessionDAO {
     public boolean toggleExamStatus(int examID) {
         for (ExamSession ex : examSessions) {
             if (ex.getExamID() == examID) {
-                String current = ex.getStatus();
-                if ("Προγραμματισμένη".equals(current)) {
-                    ex.setStatus("Αναμονή Εξεταστή");
-                } else if ("Αναμονή Εξεταστή".equals(current) || "Εκκρεμεί".equals(current)) {
-                    ex.setStatus("Ολοκληρωμένη");
-                } else {
+                if ("Ολοκληρωμένη".equals(ex.getStatus())) {
                     ex.setStatus("Προγραμματισμένη");
+                } else {
+                    ex.setStatus("Ολοκληρωμένη");
                 }
                 return true;
             }

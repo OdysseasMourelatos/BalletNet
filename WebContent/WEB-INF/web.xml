@@ -12,34 +12,48 @@
     </session-config>
 
     <!-- ==================== SERVLET DEFINITIONS ==================== -->
+    <!-- Authentication -->
     <servlet>
         <servlet-name>LoginController</servlet-name>
         <servlet-class>balletnet.controllers.LoginControllerServlet</servlet-class>
     </servlet>
 
+    <!-- Secretary Controllers (Full Management) -->
     <servlet>
-        <servlet-name>ClassProgress</servlet-name>
-        <servlet-class>balletnet.controllers.ClassProgressServlet</servlet-class>
+        <servlet-name>ManageScheduleServlet</servlet-name>
+        <servlet-class>balletnet.controllers.ManageScheduleServlet</servlet-class>
     </servlet>
 
     <servlet>
-        <servlet-name>StudentProgress</servlet-name>
-        <servlet-class>balletnet.controllers.StudentProgressServlet</servlet-class>
+        <servlet-name>ManageExamSessionsServlet</servlet-name>
+        <servlet-class>balletnet.controllers.ManageExamSessionsServlet</servlet-class>
     </servlet>
 
     <servlet>
-        <servlet-name>Schedule</servlet-name>
-        <servlet-class>balletnet.controllers.ScheduleServlet</servlet-class>
+        <servlet-name>ManageUsersEnrollmentsServlet</servlet-name>
+        <servlet-class>balletnet.controllers.ManageUsersEnrollmentsServlet</servlet-class>
+    </servlet>
+
+    <!-- Teacher Controllers (Progress Updates) -->
+    <servlet>
+        <servlet-name>UpdateClassProgressServlet</servlet-name>
+        <servlet-class>balletnet.controllers.UpdateClassProgressServlet</servlet-class>
     </servlet>
 
     <servlet>
-        <servlet-name>ExamSession</servlet-name>
-        <servlet-class>balletnet.controllers.ExamSessionServlet</servlet-class>
+        <servlet-name>UpdateStudentProgressServlet</servlet-name>
+        <servlet-class>balletnet.controllers.UpdateStudentProgressServlet</servlet-class>
+    </servlet>
+
+    <!-- Student Controllers (Read-Only Views) -->
+    <servlet>
+        <servlet-name>ViewStudentScheduleServlet</servlet-name>
+        <servlet-class>balletnet.controllers.ViewStudentScheduleServlet</servlet-class>
     </servlet>
 
     <servlet>
-        <servlet-name>UserManagement</servlet-name>
-        <servlet-class>balletnet.controllers.UserManagementServlet</servlet-class>
+        <servlet-name>ViewStudentProgressServlet</servlet-name>
+        <servlet-class>balletnet.controllers.ViewStudentProgressServlet</servlet-class>
     </servlet>
 
     <!-- ==================== SERVLET MAPPINGS ==================== -->
@@ -49,28 +63,38 @@
     </servlet-mapping>
 
     <servlet-mapping>
-        <servlet-name>ClassProgress</servlet-name>
-        <url-pattern>/class-progress</url-pattern>
-    </servlet-mapping>
-
-    <servlet-mapping>
-        <servlet-name>StudentProgress</servlet-name>
-        <url-pattern>/student-progress</url-pattern>
-    </servlet-mapping>
-
-    <servlet-mapping>
-        <servlet-name>Schedule</servlet-name>
+        <servlet-name>ManageScheduleServlet</servlet-name>
         <url-pattern>/schedule</url-pattern>
     </servlet-mapping>
 
     <servlet-mapping>
-        <servlet-name>ExamSession</servlet-name>
+        <servlet-name>ManageExamSessionsServlet</servlet-name>
         <url-pattern>/exam-sessions</url-pattern>
     </servlet-mapping>
 
     <servlet-mapping>
-        <servlet-name>UserManagement</servlet-name>
+        <servlet-name>ManageUsersEnrollmentsServlet</servlet-name>
         <url-pattern>/users-enrollments</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>UpdateClassProgressServlet</servlet-name>
+        <url-pattern>/class-progress</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>UpdateStudentProgressServlet</servlet-name>
+        <url-pattern>/student-progress</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ViewStudentScheduleServlet</servlet-name>
+        <url-pattern>/view-student-schedule</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ViewStudentProgressServlet</servlet-name>
+        <url-pattern>/view-student-progress</url-pattern>
     </servlet-mapping>
 
     <!-- ==================== WELCOME FILES & ERRORS ==================== -->

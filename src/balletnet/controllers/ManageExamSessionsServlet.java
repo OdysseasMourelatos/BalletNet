@@ -19,7 +19,7 @@ import balletnet.models.ExamSession;
 import balletnet.models.Secretary;
 import balletnet.models.StudentProgress;
 
-public class ExamSessionServlet extends SecretaryBaseServlet {
+public class ManageExamSessionsServlet extends SecretaryBaseServlet {
 
     private static final long serialVersionUID = 1L;
 
