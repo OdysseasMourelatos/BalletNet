@@ -52,7 +52,7 @@ if (!(user instanceof Student)) {
 }
 
 if (request.getAttribute("schedule_data") == null) {
-    response.sendRedirect(request.getContextPath() + "/student-schedule");
+    response.sendRedirect(request.getContextPath() + "/view-student-schedule");
     return;
 }
 
@@ -99,23 +99,9 @@ if (studentGroups.size() == 1) {
 <html lang="el">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%@ include file="../includes/header.jsp" %>
     <title>View Student Schedule - Ballet Net</title>
-
-    <link rel="icon" type="image/png" href="<%= assets %>/photos/BalletArts.png">
-
-    <!-- Bootstrap 5.3 CSS & Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-
-    <!-- Custom CSS -->
-    <link rel="stylesheet" type="text/css" href="<%= assets %>/css/background_style.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/BalletNet/WebContent/css/student.css">
 </head>
 
 <body>
@@ -260,18 +246,53 @@ if (studentGroups.size() == 1) {
             <div class="card-body p-4 p-md-5">
 
                 <!-- Navigation Tabs -->
-                <ul class="nav nav-pills pill-tabs gap-2 mb-4 d-print-none">
+                <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4 d-print-none">
                     <li class="nav-item">
                         <a class="nav-link active" href="<%= ctx %>/view-student-schedule">
-                            <i class="bi bi-calendar3 me-2"></i>Εβδομαδιαίο Πρόγραμμα (View Personal Schedule)
+                            <i class="bi bi-calendar3 me-1 me-md-2"></i>Εβδομαδιαίο Πρόγραμμα<span class="d-none d-md-inline"></span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="<%= ctx %>/view-student-progress">
-                            <i class="bi bi-journal-check me-2"></i>Ύλη, Πρόοδος &amp; Εξετάσεις (View Syllabus &amp; Personal Progress)
+                            <i class="bi bi-journal-check me-1 me-md-2"></i>Ύλη, Πρόοδος &amp; Εξετάσεις<span class="d-none d-md-inline"></span>
                         </a>
                     </li>
                 </ul>
+
+                <% if (studentGroups.isEmpty()) { %>
+                <!-- Καμία εγγραφή (ευθυγραμμισμένο με .empty-state) -->
+                <div class="empty-state text-center mx-auto py-4 py-md-5 px-3">
+                    <div class="es-badge mb-4">
+                        <i class="bi bi-calendar2-x"></i>
+                    </div>
+                    <h3 class="es-title fw-bold mb-2">Δεν είσαι εγγεγραμμένη σε κάποιο τμήμα</h3>
+                    <p class="es-text text-muted small mb-4">
+                        Μόλις η Γραμματεία ολοκληρώσει την εγγραφή σου σε τμήμα σπουδών RAD, θα ενεργοποιηθούν αυτόματα το ωρολόγιο πρόγραμμα και η παρακολούθηση προόδου σου.
+                    </p>
+                    <div class="row g-3 text-start mb-4">
+                        <div class="col-md-6">
+                            <div class="es-feature">
+                                <span class="es-ico"><i class="bi bi-calendar-week"></i></span>
+                                <div>
+                                    <div class="fw-semibold small text-dark">Εβδομαδιαίο Πρόγραμμα</div>
+                                    <div class="text-muted" style="font-size: 0.76rem;">Ημέρες, ώρες, αίθουσες &amp; αναπληρώσεις</div>
+                                </div>
+                                <i class="bi bi-lock-fill es-lock"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="es-feature">
+                                <span class="es-ico"><i class="bi bi-award"></i></span>
+                                <div>
+                                    <div class="fw-semibold small text-dark">Ύλη &amp; Εξετάσεις RAD</div>
+                                    <div class="text-muted" style="font-size: 0.76rem;">Κάλυψη ύλης, αξιολογήσεις &amp; ημερομηνίες εξετάσεων</div>
+                                </div>
+                                <i class="bi bi-lock-fill es-lock"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% } else { %>
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <div>
@@ -282,15 +303,6 @@ if (studentGroups.size() == 1) {
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>Εκτύπωση
                     </button>
                 </div>
-
-                <% if (studentGroups.isEmpty()) { %>
-                <!-- Καμία εγγραφή -->
-                <div class="text-center p-4 border rounded-3">
-                    <i class="bi bi-calendar2-x fs-2 text-ballet" aria-hidden="true"></i>
-                    <h5 class="mt-3">Δεν είσαι εγγεγραμμένη σε κάποιο τμήμα</h5>
-                    <p class="small text-muted mb-0">Για να εμφανιστεί το πρόγραμμά σου, επικοινώνησε με τη Γραμματεία.</p>
-                </div>
-                <% } else { %>
 
                 <!-- Filters -->
                 <div class="row g-3 align-items-end mb-4 d-print-none" id="scheduleFilters">
@@ -328,7 +340,7 @@ if (studentGroups.size() == 1) {
                                 + " – " + ((s.getEndTime() != null) ? s.getEndTime().format(timeFmt) : "--:--");
                     %>
                     <article class="col-12 col-lg-4" data-day="<%= dayIndex(s.getDayOfWeek()) %>" data-class="<%= (sg != null) ? sg.getGroupID() : 0 %>">
-                        <div class="card h-100 border rounded-4 shadow-sm">
+                        <div class="card schedule-card h-100 border rounded-4 shadow-sm">
                             <div class="card-header bg-light border-bottom p-3">
                                 <h5 class="text-ballet fw-bold mb-0"><%= escHtml(s.getDayOfWeek()) %></h5>
                             </div>
@@ -357,12 +369,14 @@ if (studentGroups.size() == 1) {
                     <% } %>
                 </div>
 
-                <!-- Empty State -->
-                <div id="emptySchedule" class="text-center p-4 border rounded-3 d-none">
-                    <i class="bi bi-calendar2-check fs-2 text-ballet" aria-hidden="true"></i>
-                    <h5 class="mt-3">Δεν υπάρχει προγραμματισμένο μάθημα</h5>
+                <!-- Empty State (Filter Result) -->
+                <div id="emptySchedule" class="empty-state text-center mx-auto p-4 border rounded-4 d-none">
+                    <div class="es-badge mb-3" style="width: 76px; height: 76px;">
+                        <i class="bi bi-calendar2-check" style="font-size: 2rem;" aria-hidden="true"></i>
+                    </div>
+                    <h5 class="es-title fw-bold mt-2">Δεν υπάρχει προγραμματισμένο μάθημα</h5>
                     <p class="small text-muted mb-3">Για την ημέρα που επέλεξες δεν εμφανίζονται μαθήματα του τμήματός σου.</p>
-                    <button type="button" class="btn btn-outline-ballet rounded-pill" id="resetFilters">
+                    <button type="button" class="btn btn-outline-ballet rounded-pill px-4" id="resetFilters">
                         Προβολή όλων των ημερών
                     </button>
                 </div>
@@ -384,7 +398,10 @@ if (studentGroups.size() == 1) {
     <script>
         'use strict';
 
-        document.getElementById('printSchedule').addEventListener('click', () => window.print());
+        const printBtn = document.getElementById('printSchedule');
+        if (printBtn) {
+            printBtn.addEventListener('click', () => window.print());
+        }
 
         const daySelect = document.getElementById('daySelect');
         const classSelect = document.getElementById('classSelect');

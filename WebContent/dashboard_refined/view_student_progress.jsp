@@ -132,23 +132,9 @@ if (showCountdown) {
 <html lang="el">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%@ include file="../includes/header.jsp" %>
     <title>View Student Progress - Ballet Net</title>
-
-    <link rel="icon" type="image/png" href="<%= assets %>/photos/BalletArts.png">
-
-    <!-- Bootstrap 5.3 CSS & Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-
-    <!-- Custom CSS -->
-    <link rel="stylesheet" type="text/css" href="<%= assets %>/css/background_style.css">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/BalletNet/WebContent/css/student.css">
 </head>
 
 <body>
@@ -267,30 +253,56 @@ if (showCountdown) {
             <div class="card-body p-4 p-md-5">
 
                 <!-- Navigation Tabs ανάμεσα σε Πρόγραμμα και Ύλη -->
-                <ul class="nav nav-pills pill-tabs gap-2 mb-4 d-print-none">
+                <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4 d-print-none">
                     <li class="nav-item">
                         <a class="nav-link" href="<%= ctx %>/view-student-schedule">
-                            <i class="bi bi-calendar3 me-2"></i>Εβδομαδιαίο Πρόγραμμα (View Personal Schedule)
+                            <i class="bi bi-calendar3 me-1 me-md-2"></i>Εβδομαδιαίο Πρόγραμμα<span class="d-none d-md-inline"></span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" href="<%= ctx %>/view-student-progress">
-                            <i class="bi bi-journal-check me-2"></i>Ύλη, Πρόοδος &amp; Εξετάσεις (View Syllabus &amp; Personal Progress)
+                            <i class="bi bi-journal-check me-1 me-md-2"></i>Ύλη, Πρόοδος &amp; Εξετάσεις<span class="d-none d-md-inline"></span>
                         </a>
                     </li>
                 </ul>
 
                 <% if (currentGroup == null) { %>
                 <!-- Καμία εγγραφή -->
-                <div class="text-center p-4 border rounded-3">
-                    <i class="bi bi-journal-x fs-2 text-ballet" aria-hidden="true"></i>
-                    <h5 class="mt-3">Δεν είσαι εγγεγραμμένη σε κάποιο τμήμα</h5>
-                    <p class="small text-muted mb-0">Για να εμφανιστεί η πρόοδός σου, επικοινώνησε με τη Γραμματεία.</p>
+                <div class="empty-state text-center mx-auto py-4 py-md-5 px-3">
+                    <div class="es-badge mb-4">
+                        <i class="bi bi-journal-x"></i>
+                    </div>
+                    <h3 class="es-title fw-bold mb-2">Δεν είσαι εγγεγραμμένη σε κάποιο τμήμα</h3>
+                    <p class="es-text text-muted small mb-4">
+                        Μόλις η Γραμματεία ολοκληρώσει την εγγραφή σου σε τμήμα σπουδών RAD, θα ενεργοποιηθούν αυτόματα η παρακολούθηση ύλης, οι αξιολογήσεις και οι εξετάσεις σου.
+                    </p>
+                    <div class="row g-3 text-start mb-4">
+                        <div class="col-md-6">
+                            <div class="es-feature">
+                                <span class="es-ico"><i class="bi bi-bar-chart-steps"></i></span>
+                                <div>
+                                    <div class="fw-semibold small text-dark">Πρόοδος Ύλης RAD</div>
+                                    <div class="text-muted" style="font-size: 0.76rem;">Barre, Centre, Allegro &amp; Pointe Work</div>
+                                </div>
+                                <i class="bi bi-lock-fill es-lock"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="es-feature">
+                                <span class="es-ico"><i class="bi bi-award"></i></span>
+                                <div>
+                                    <div class="fw-semibold small text-dark">Αξιολογήσεις &amp; Εξετάσεις</div>
+                                    <div class="text-muted" style="font-size: 0.76rem;">Σχόλια διδάσκουσας, παρουσίες &amp; εξεταστική</div>
+                                </div>
+                                <i class="bi bi-lock-fill es-lock"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <% } else { %>
 
                 <!-- Επιλογέας Ενεργού Τμήματος (M:N CourseGroup Selector) -->
-                <div class="bg-light border rounded-3 p-3 mb-4 d-print-none">
+                <div class="group-selector-card rounded-4 p-3 mb-4 d-print-none">
                     <div class="row align-items-center g-2">
                         <div class="col-md-5">
                             <label for="progressGroupSelect" class="form-label fw-bold text-ballet mb-0">
@@ -315,9 +327,11 @@ if (showCountdown) {
                             <h4 class="fw-bold mb-1 text-ballet">Πρόοδος Ύλης Τμήματος</h4>
                             <p class="text-muted small mb-0"><%= syllabusSubtitle %></p>
                         </div>
-                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
-                            Συνολική κάλυψη: <strong class="text-ballet ms-1"><%= pctTotal %>%</strong>
-                        </span>
+                        <div class="syllabus-summary-bar">
+                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fs-6 shadow-sm">
+                                Συνολική κάλυψη: <strong class="text-ballet ms-1"><%= pctTotal %>%</strong>
+                            </span>
+                        </div>
                     </div>
 
                     <div class="row g-3">
@@ -328,8 +342,8 @@ if (showCountdown) {
                                     <span class="text-ballet fw-bold"><%= pctBarre %>%</span>
                                 </div>
                                 <p class="small text-muted mb-2">Pliés, Battements</p>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar bg-ballet" style="width: <%= pctBarre %>%"></div>
+                                <div class="progress syllabus-progress-bar">
+                                    <div class="progress-bar" style="width: <%= pctBarre %>%"></div>
                                 </div>
                             </div>
                         </div>
@@ -341,8 +355,8 @@ if (showCountdown) {
                                     <span class="text-ballet fw-bold"><%= pctCentre %>%</span>
                                 </div>
                                 <p class="small text-muted mb-2">Port de Bras, κέντρο &amp; ισορροπίες</p>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar bg-ballet" style="width: <%= pctCentre %>%"></div>
+                                <div class="progress syllabus-progress-bar">
+                                    <div class="progress-bar" style="width: <%= pctCentre %>%"></div>
                                 </div>
                             </div>
                         </div>
@@ -354,8 +368,8 @@ if (showCountdown) {
                                     <span class="text-ballet fw-bold"><%= pctAllegro %>%</span>
                                 </div>
                                 <p class="small text-muted mb-2">Άλματα, στροφές &amp; enchaînements</p>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar bg-ballet" style="width: <%= pctAllegro %>%"></div>
+                                <div class="progress syllabus-progress-bar">
+                                    <div class="progress-bar" style="width: <%= pctAllegro %>%"></div>
                                 </div>
                             </div>
                         </div>
@@ -367,8 +381,8 @@ if (showCountdown) {
                                     <span class="text-ballet fw-bold"><%= pctPointe %>%</span>
                                 </div>
                                 <p class="small text-muted mb-2">Εισαγωγή στις πουέντ</p>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar bg-ballet" style="width: <%= pctPointe %>%"></div>
+                                <div class="progress syllabus-progress-bar">
+                                    <div class="progress-bar" style="width: <%= pctPointe %>%"></div>
                                 </div>
                             </div>
                         </div>
@@ -379,7 +393,7 @@ if (showCountdown) {
                 <section class="mb-5">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <h4 class="fw-bold mb-0 text-ballet">Η Προσωπική μου Πρόοδος</h4>
-                        <div class="d-flex flex-wrap gap-2 d-print-none">
+                        <div class="d-flex flex-wrap gap-2 d-print-none history-action-btns">
                             <button type="button" class="btn btn-sm btn-outline-ballet rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#evaluationHistoryModal">
                                 <i class="bi bi-clock-history me-1"></i>Ιστορικό Αξιολογήσεων
                             </button>
@@ -389,28 +403,28 @@ if (showCountdown) {
                         </div>
                     </div>
 
-                    <div class="bg-light border rounded-3 p-4">
+                    <div class="eval-summary-box rounded-4 p-3 p-md-4">
                         <% if (latestProgress == null) { %>
-                        <p class="mb-0 text-muted">
+                        <p class="mb-0 text-muted small">
                             <i class="bi bi-info-circle text-ballet me-2"></i>Δεν έχει καταγραφεί ακόμη αξιολόγηση από τη διδάσκουσα για αυτό το τμήμα.
                         </p>
                         <% } else {
                             String rc = readinessColor(latestProgress.getReadinessLevel());
                         %>
                         <div class="row g-3">
-                            <div class="col-sm-6 col-md-3">
+                            <div class="col-6 col-md-3">
                                 <span class="text-muted small d-block">Τεχνική επάρκεια</span>
                                 <span class="badge rounded-pill bg-<%= rc %>-subtle text-<%= rc %> border border-<%= rc %>-subtle px-3 py-2 mt-1"><%= escHtml(latestProgress.getReadinessLevel()) %></span>
                             </div>
-                            <div class="col-sm-6 col-md-3">
+                            <div class="col-6 col-md-3">
                                 <span class="text-muted small d-block">Παρουσίες Τμήματος</span>
                                 <strong class="fs-5 <%= attendanceClass %>"><%= attendanceText %></strong>
                             </div>
-                            <div class="col-sm-6 col-md-3">
+                            <div class="col-6 col-md-3">
                                 <span class="text-muted small d-block">Διδάσκουσα</span>
                                 <span class="fw-semibold"><%= (latestProgress.getTeacher() != null) ? escHtml(latestProgress.getTeacher().getFullName()) : "—" %></span>
                             </div>
-                            <div class="col-sm-6 col-md-3">
+                            <div class="col-6 col-md-3">
                                 <span class="text-muted small d-block">Ημερομηνία αξιολόγησης</span>
                                 <span class="text-muted"><%= (latestProgress.getEvaluatedAt() != null) ? greekDate(latestProgress.getEvaluatedAt().toLocalDate()) : "—" %></span>
                             </div>
@@ -433,7 +447,7 @@ if (showCountdown) {
                     <div id="examStatus" aria-live="polite">
                         <% if (!examReady) { %>
                         <!-- Pending state (isExamReady == false) -->
-                        <div class="bg-light border rounded-3 p-4">
+                        <div class="bg-light border rounded-4 p-4">
                             <h5 class="fw-bold mb-1">Σε εκπαιδευτική προετοιμασία</h5>
                             <p class="text-muted small mb-0">
                                 Οι πληροφορίες για την επόμενη εξεταστική περίοδο του επιλεγμένου τμήματος θα ενεργοποιηθούν κατόπιν ολοκλήρωσης της αξιολόγησης ετοιμότητας από τη διδάσκουσα.
@@ -441,7 +455,7 @@ if (showCountdown) {
                         </div>
                         <% } else if (upcomingExam == null) { %>
                         <!-- Έτοιμη, αλλά δεν υπάρχει ακόμη προγραμματισμένη εξέταση -->
-                        <div class="exam-alert-card border rounded-3 p-4">
+                        <div class="exam-alert-card border rounded-4 p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="badge bg-ballet px-3 py-2 rounded-pill">Exam Ready</span>
                             </div>
@@ -452,7 +466,7 @@ if (showCountdown) {
                         </div>
                         <% } else { %>
                         <!-- Ready state με Countdown Widget (isExamReady == true) -->
-                        <div class="exam-alert-card border rounded-3 p-4">
+                        <div class="exam-alert-card border rounded-4 p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="badge bg-ballet px-3 py-2 rounded-pill">Exam Ready</span>
                                 <span class="text-muted small fw-semibold">Κωδ. Εξέτασης: <strong>#EX-<%= upcomingExam.getExamID() %></strong></span>
@@ -517,7 +531,7 @@ if (showCountdown) {
                                 <div class="col-sm-6"><strong>Κατάσταση:</strong> <%= escHtml(upcomingExam.getStatus()) %></div>
                             </div>
 
-                            <div class="p-2 bg-white rounded-2 border small text-muted">
+                            <div class="p-2 bg-white rounded-3 border small text-muted">
                                 <i class="bi bi-info-circle me-1 text-ballet"></i>
                                 <strong>Οδηγίες:</strong> Προσέλευση 30' νωρίτερα με επίσημο ballet uniform και μαλλιά σε αυστηρό κότσο.
                             </div>
@@ -535,37 +549,45 @@ if (showCountdown) {
     <div class="modal fade" id="evaluationHistoryModal" tabindex="-1" aria-labelledby="evaluationHistoryModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header bg-light">
-                    <h5 class="modal-title fw-bold text-ballet" id="evaluationHistoryModalLabel">
-                        <i class="bi bi-clock-history me-2"></i>Διαχρονικό Ιστορικό Αξιολογήσεων
-                    </h5>
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title fw-bold text-ballet" id="evaluationHistoryModalLabel">
+                            <i class="bi bi-clock-history me-2"></i>Διαχρονικό Ιστορικό Αξιολογήσεων
+                        </h5>
+                        <p class="text-muted small mb-0">Τμήμα: <%= (currentGroup != null) ? escHtml(currentGroup.getLevel()) : "—" %> · Πιο πρόσφατη πρώτα</p>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <p class="small text-muted mb-3">Τμήμα: <%= (currentGroup != null) ? escHtml(currentGroup.getLevel()) : "—" %> · Ταξινόμηση: Πιο πρόσφατη πρώτα</p>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle small mb-0">
+                    <div class="table-responsive border rounded-3 history-table-wrap">
+                        <table class="table table-hover align-middle small mb-0 history-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Ημερομηνία</th>
+                                    <th class="ps-3">Ημερομηνία</th>
                                     <th>Διδάσκουσα</th>
-                                    <th>Επίπεδο Επάρκειας</th>
+                                    <th class="text-center">Επίπεδο Επάρκειας</th>
                                     <th>Παρατηρήσεις Τεχνικής</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <% if (progressHistory.isEmpty()) { %>
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted py-3">Δεν έχουν καταγραφεί ακόμη αξιολογήσεις.</td>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        <i class="bi bi-clock-history me-1"></i> Δεν έχουν καταγραφεί ακόμη αξιολογήσεις.
+                                    </td>
                                 </tr>
                                 <% } else {
                                     for (StudentProgress sp : progressHistory) {
-                                        String rc2 = readinessColor(sp.getReadinessLevel()); %>
+                                        String rc2 = readinessColor(sp.getReadinessLevel());
+                                        String spComments = (sp.getPersonalComments() != null && !sp.getPersonalComments().trim().isEmpty())
+                                                ? sp.getPersonalComments()
+                                                : "—";
+                                %>
                                 <tr>
-                                    <td class="fw-semibold text-nowrap"><%= (sp.getEvaluatedAt() != null) ? greekDate(sp.getEvaluatedAt().toLocalDate()) : "—" %></td>
+                                    <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getEvaluatedAt() != null) ? greekDate(sp.getEvaluatedAt().toLocalDate()) : "—" %></td>
                                     <td><%= (sp.getTeacher() != null) ? escHtml(sp.getTeacher().getFullName()) : "—" %></td>
-                                    <td><span class="badge rounded-pill bg-<%= rc2 %>-subtle text-<%= rc2 %> border border-<%= rc2 %>-subtle"><%= escHtml(sp.getReadinessLevel()) %></span></td>
-                                    <td><%= escHtml(sp.getPersonalComments()) %></td>
+                                    <td class="text-center"><span class="badge rounded-pill bg-<%= rc2 %>-subtle text-<%= rc2 %> border border-<%= rc2 %>-subtle"><%= escHtml(sp.getReadinessLevel()) %></span></td>
+                                    <td class="text-muted"><%= escHtml(spComments) %></td>
                                 </tr>
                                 <%  }
                                 } %>
@@ -581,40 +603,44 @@ if (showCountdown) {
     <div class="modal fade" id="attendanceHistoryModal" tabindex="-1" aria-labelledby="attendanceHistoryModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header bg-light">
-                    <h5 class="modal-title fw-bold text-ballet" id="attendanceHistoryModalLabel">
-                        <i class="bi bi-calendar2-week me-2"></i>Αναλυτικό Ημερολόγιο Παρουσιών
-                    </h5>
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title fw-bold text-ballet" id="attendanceHistoryModalLabel">
+                            <i class="bi bi-calendar2-week me-2"></i>Αναλυτικό Ημερολόγιο Παρουσιών
+                        </h5>
+                        <p class="text-muted small mb-0">Τμήμα: <%= (currentGroup != null) ? escHtml(currentGroup.getLevel()) : "—" %> · Συνεδρίες από την ημερομηνία εγγραφής</p>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <p class="small text-muted mb-3">Τμήμα: <%= (currentGroup != null) ? escHtml(currentGroup.getLevel()) : "—" %> · Συνεδρίες από την ημερομηνία εγγραφής</p>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle small mb-0">
+                    <div class="table-responsive border rounded-3 history-table-wrap">
+                        <table class="table table-hover align-middle small mb-0 history-table attendance-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Ημερομηνία Συνεδρίας</th>
-                                    <th>Τύπος Μαθήματος</th>
-                                    <th>Κατάσταση Παρουσίας</th>
+                                    <th class="ps-3">Ημερομηνία Συνεδρίας</th>
+                                    <th class="text-center">Τύπος Μαθήματος</th>
+                                    <th class="text-end pe-3">Κατάσταση Παρουσίας</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <% if (attendanceHistory.isEmpty()) { %>
                                 <tr>
-                                    <td colspan="3" class="text-center text-muted py-3">Δεν έχουν καταγραφεί ακόμη πραγματοποιηθείσες συνεδρίες μετά την ημερομηνία εγγραφής.</td>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        <i class="bi bi-calendar2-week me-1"></i> Δεν έχουν καταγραφεί ακόμη πραγματοποιηθείσες συνεδρίες μετά την ημερομηνία εγγραφής.
+                                    </td>
                                 </tr>
                                 <% } else {
                                     for (StudentProgressViewDAO.AttendanceRecord ar : attendanceHistory) { %>
                                 <tr>
-                                    <td class="fw-semibold"><%= greekDate(ar.getSessionDate()) %></td>
-                                    <td>
+                                    <td class="ps-3 fw-semibold"><%= greekDate(ar.getSessionDate()) %></td>
+                                    <td class="text-center">
                                         <% if (ar.isSubstitution()) { %>
                                         <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">Αναπλήρωση</span>
                                         <% } else { %>
                                         <span class="badge rounded-pill bg-light text-dark border">Τακτικό</span>
                                         <% } %>
                                     </td>
-                                    <td>
+                                    <td class="text-end pe-3">
                                         <% if (ar.isPresent()) { %>
                                         <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Παρούσα</span>
                                         <% } else { %>
