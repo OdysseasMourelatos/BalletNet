@@ -4,6 +4,16 @@
 <%@ page errorPage="../error.jsp" %>
 
 <%!
+
+    private static String escHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
     private String getAttendanceColorClass(int rate, boolean isBackground) {
         if (rate <= 50) return isBackground ? "bg-danger" : "text-danger";
         if (rate <= 75) return isBackground ? "bg-warning" : "text-warning-emphasis";
@@ -32,6 +42,7 @@ if (!(user instanceof Teacher)) {
 %>
 	<jsp:forward page="../login_form.jsp"/>
 <%
+    return;
 }
 
 Teacher teacher = (Teacher) user;
@@ -348,7 +359,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                 <label for="detailStudentNotes" class="form-label fw-semibold">
                                     <i class="bi bi-chat-left-text text-ballet me-1"></i>Προσωπικές παρατηρήσεις διδάσκουσας<span class="d-none d-md-inline"> (personalComments)</span>
                                 </label>
-                                <textarea class="form-control rounded-3" id="detailStudentNotes" name="personalComments" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."><%= currentComments %></textarea>
+                                <textarea class="form-control rounded-3" id="detailStudentNotes" name="personalComments" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."><%= escHtml(currentComments) %></textarea>
                             </div>
                             <%
                             String successParam = request.getParameter("success");
@@ -439,7 +450,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                                         <i class="bi <%= spReadyIcon %>"></i><%= spReadyText %>
                                                     </span>
                                                 </td>
-                                                <td class="text-muted comments-col"><%= spPersonalComments %></td>
+                                                <td class="text-muted comments-col"><%= escHtml(spPersonalComments) %></td>
                                             </tr>
                                         <%
                                             }

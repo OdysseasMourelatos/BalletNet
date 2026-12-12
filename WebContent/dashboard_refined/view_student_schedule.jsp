@@ -4,11 +4,13 @@
 <%@ page errorPage="../error.jsp" %>
 
 <%!
-    // Προστασία από HTML injection στα δεδομένα που έρχονται από τη βάση
-    private String esc(String s) {
+    private static String escHtml(String s) {
         if (s == null) return "";
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\"", "&quot;").replace("'", "&#39;");
+        return s.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
     // Ημέρα (όπως είναι αποθηκευμένη στη βάση) -> αριθμός ημέρας της JavaScript (Κυριακή = 0)

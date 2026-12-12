@@ -9,14 +9,15 @@
         "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"
     };
 
-    // Προστασία από HTML injection στα δεδομένα που έρχονται από τη βάση (π.χ. σχόλια διδάσκουσας)
-    private String esc(String s) {
+    private static String escHtml(String s) {
         if (s == null) return "";
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\"", "&quot;").replace("'", "&#39;");
+        return s.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
-    // π.χ. 18 Νοεμβρίου 2026
     private String greekDate(LocalDate d) {
         if (d == null) return "—";
         return d.getDayOfMonth() + " " + GREEK_MONTHS[d.getMonthValue() - 1] + " " + d.getYear();

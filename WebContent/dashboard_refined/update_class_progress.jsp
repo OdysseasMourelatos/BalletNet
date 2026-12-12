@@ -3,6 +3,17 @@
 <%@ page import="balletnet.models.User, balletnet.models.Teacher, balletnet.models.SyllabusProgress, balletnet.models.CourseGroup, java.util.List, java.util.Set" %>
 <%@ page errorPage="../error.jsp" %>
 
+<%!
+    private static String escHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+%>
+
 <%
 if (session.getAttribute("user") == null) {
 	request.setAttribute("message", "login_required");
@@ -18,6 +29,7 @@ if (!(user instanceof Teacher)) {
 %>
 	<jsp:forward page="../login_form.jsp"/>
 <%
+    return;
 }
 
 Teacher teacher = (Teacher) user;
@@ -168,7 +180,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                             <label for="classNotes" class="form-label fw-semibold">
                                 <i class="bi bi-journal-text text-ballet me-1"></i>Ημερολόγιο διδασκαλίας / παρατηρήσεις τμήματος
                             </label>
-                            <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name="dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= latestDailyLog %></textarea>
+                            <textarea <%= disabledAttr %> class="form-control rounded-3" id="classNotes" name="dailyLog" rows="3" placeholder="π.χ. Ιδιαίτερη έμφαση στο échappé sur les pointes και στις ισορροπίες στο fondu."><%= escHtml(latestDailyLog) %></textarea>
                         </div>
 
                         <%
@@ -248,7 +260,7 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                                         <td class="ps-3 fw-semibold text-nowrap"><%= (sp.getLoggedAt() != null) ? sp.getLoggedAt().format(dtf) : "-" %></td>
                                         <td class="text-center"><%= spTeacher %></td>
                                         <td class="text-center"><span class="badge bg-ballet rounded-pill"><%= Math.round(sp.getCompletionPercentage()) %>%</span></td>
-                                        <td class="text-muted comments-col"><%= spNotes %></td>
+                                        <td class="text-muted comments-col"><%= escHtml(spNotes) %></td>
                                     </tr>
                                 <%
                                     }
