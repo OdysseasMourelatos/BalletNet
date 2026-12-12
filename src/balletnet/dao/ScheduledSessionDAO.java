@@ -3,6 +3,7 @@ package balletnet.dao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Time;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,70 @@ public class ScheduledSessionDAO {
     private static int nextSessionId = 106;
 
     public List<ScheduledSession> getAllSessions() {
+        List<ScheduledSession> result = new ArrayList<>();
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "SELECT ss.session_id, ss.day_of_week, ss.start_time, ss.end_time, ss.room_name, ss.is_substitution, " +
+                "cg.group_id, cg.level, cg.capacity, " +
+                "t.teacher_id, t.specialization, " +
+                "u.user_id, u.username, u.password, u.first_name, u.last_name, u.email " +
+                "FROM scheduled_sessions ss " +
+                "INNER JOIN course_groups cg ON cg.group_id = ss.group_id " +
+                "INNER JOIN teachers t ON t.teacher_id = ss.teacher_id " +
+                "INNER JOIN users u ON u.user_id = t.user_id " +
+                "ORDER BY FIELD(ss.day_of_week, 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο', 'Κυριακή'), ss.start_time;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                CourseGroup group = new CourseGroup(
+                        rs.getInt("group_id"),
+                        rs.getString("level"),
+                        rs.getInt("capacity"),
+                        null,
+                        null
+                );
+                Teacher teacher = new Teacher(
+                        rs.getInt("user_id"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("first_name"),
+                        rs.getString("last_name"),
+                        rs.getString("email"),
+                        rs.getInt("teacher_id"),
+                        rs.getString("specialization")
+                );
+                Time stTime = rs.getTime("start_time");
+                Time enTime = rs.getTime("end_time");
+                result.add(new ScheduledSession(
+                        rs.getInt("session_id"),
+                        rs.getString("day_of_week"),
+                        (stTime != null) ? stTime.toLocalTime() : null,
+                        (enTime != null) ? enTime.toLocalTime() : null,
+                        rs.getString("room_name"),
+                        rs.getBoolean("is_substitution"),
+                        group,
+                        teacher
+                ));
+            }
+            rs.close();
+            stmt.close();
+            return result;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
         return sessions;
     }
 
@@ -79,7 +144,7 @@ public class ScheduledSessionDAO {
 	}
 
     public ScheduledSession getSessionById(int sessionID) {
-        for (ScheduledSession s : sessions) {
+        for (ScheduledSession s : getAllSessions()) {
             if (s.getSessionID() == sessionID) {
                 return s;
             }

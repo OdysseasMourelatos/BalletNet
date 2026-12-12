@@ -1,6 +1,7 @@
 package balletnet.dao;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Arrays;
@@ -75,6 +76,88 @@ public class CompletedSessionDAO {
 
     public List<CompletedSession> getCompletedSessionsByCourseGroup(int groupID) {
         List<CompletedSession> result = new ArrayList<>();
+        DatabaseConnection db = null;
+        Connection con = null;
+
+        String sqlSessions = "SELECT cs.completed_session_id, cs.session_date, cs.is_substitution, " +
+                "cg.group_id, cg.level, cg.capacity " +
+                "FROM completed_sessions cs " +
+                "INNER JOIN course_groups cg ON cg.group_id = cs.group_id " +
+                "WHERE cs.group_id = ? " +
+                "ORDER BY cs.session_date DESC;";
+
+        String sqlAttendance = "SELECT sa.completed_session_id, " +
+                "s.student_id, s.age, u.user_id, u.username, u.password, u.first_name, u.last_name, u.email " +
+                "FROM session_attendance sa " +
+                "INNER JOIN completed_sessions cs ON cs.completed_session_id = sa.completed_session_id " +
+                "INNER JOIN students s ON s.student_id = sa.student_id " +
+                "INNER JOIN users u ON u.user_id = s.user_id " +
+                "WHERE cs.group_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+
+            Map<Integer, List<Student>> presentBySession = new HashMap<>();
+            PreparedStatement stmtAtt = con.prepareStatement(sqlAttendance);
+            stmtAtt.setInt(1, groupID);
+            ResultSet rsAtt = stmtAtt.executeQuery();
+            while (rsAtt.next()) {
+                int csId = rsAtt.getInt("completed_session_id");
+                Student st = new Student(
+                        rsAtt.getInt("user_id"),
+                        rsAtt.getString("username"),
+                        rsAtt.getString("password"),
+                        rsAtt.getString("first_name"),
+                        rsAtt.getString("last_name"),
+                        rsAtt.getString("email"),
+                        rsAtt.getInt("student_id"),
+                        rsAtt.getInt("age")
+                );
+                presentBySession.computeIfAbsent(csId, k -> new ArrayList<>()).add(st);
+            }
+            rsAtt.close();
+            stmtAtt.close();
+
+            PreparedStatement stmtSess = con.prepareStatement(sqlSessions);
+            stmtSess.setInt(1, groupID);
+            ResultSet rsSess = stmtSess.executeQuery();
+            while (rsSess.next()) {
+                int csId = rsSess.getInt("completed_session_id");
+                CourseGroup group = new CourseGroup(
+                        rsSess.getInt("group_id"),
+                        rsSess.getString("level"),
+                        rsSess.getInt("capacity"),
+                        null,
+                        null
+                );
+                Date sqlDate = rsSess.getDate("session_date");
+                LocalDate sessionDate = (sqlDate != null) ? sqlDate.toLocalDate() : null;
+                result.add(new CompletedSession(
+                        csId,
+                        sessionDate,
+                        rsSess.getBoolean("is_substitution"),
+                        group,
+                        null,
+                        presentBySession.get(csId)
+                ));
+            }
+            rsSess.close();
+            stmtSess.close();
+
+            return result;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
         for (CompletedSession cs : completedSessions) {
             if (cs.getCourseGroup() != null && cs.getCourseGroup().getGroupID() == groupID) {
                 result.add(cs);

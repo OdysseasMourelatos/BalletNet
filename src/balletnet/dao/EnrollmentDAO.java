@@ -70,6 +70,48 @@ public class EnrollmentDAO {
 
     public List<Enrollment> getEnrollmentsByStudent(int studentID) {
         List<Enrollment> result = new ArrayList<>();
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "SELECT cg.group_id, cg.level, cg.capacity, se.enrollment_date " +
+                "FROM student_enrollments se " +
+                "INNER JOIN course_groups cg ON cg.group_id = se.group_id " +
+                "WHERE se.student_id = ? " +
+                "ORDER BY cg.group_id;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, studentID);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                CourseGroup group = new CourseGroup(
+                        rs.getInt("group_id"),
+                        rs.getString("level"),
+                        rs.getInt("capacity"),
+                        null,
+                        null
+                );
+                Date sqlDate = rs.getDate("enrollment_date");
+                LocalDate enrollmentDate = (sqlDate != null) ? sqlDate.toLocalDate() : null;
+                result.add(new Enrollment(null, group, enrollmentDate));
+            }
+            rs.close();
+            stmt.close();
+            return result;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
         for (Enrollment e : enrollments) {
             if (e.getStudent() != null && e.getStudent().getStudentID() == studentID) {
                 result.add(e);
