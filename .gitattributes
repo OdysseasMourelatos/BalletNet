@@ -1,0 +1,3 @@
+# Εξαίρεση αρχικών mockups/παλιών dashboards & obsolete CSS από τα language stats του GitHub
+BalletNet/WebContent/dashboard/** linguist-vendored
+BalletNet/WebContent/css/background_style.css linguist-vendored
