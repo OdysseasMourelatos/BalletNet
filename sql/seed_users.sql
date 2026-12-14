@@ -1,4 +1,4 @@
--- 1. ΧΡΗΣΤΕΣ (USERS) - Σύνολο 22 εγγραφές
+-- 1. ΧΡΗΣΤΕΣ (USERS) - Σύνολο 23 εγγραφές
 INSERT INTO users (username, password, email, first_name, last_name, role) VALUES
 -- Γραμματεία (2) -> user_id 1-2
 ('salexiou', '1111', 'secretariat@balletarts.gr', 'Σοφία', 'Αλεξίου', 'SECRETARY'),
@@ -14,7 +14,7 @@ INSERT INTO users (username, password, email, first_name, last_name, role) VALUE
 ('ipapadopoulou', '3334', 'ioanna.pap@balletarts.gr', 'Ιωάννα', 'Παπαδοπούλου', 'STUDENT'),
 ('coikonomou', '3335', 'christina.oik@balletarts.gr', 'Χριστίνα', 'Οικονόμου', 'STUDENT'),
 
--- Υπόλοιπες 14 Μαθήτριες -> user_id 9-22
+-- Υπόλοιπες 15 Μαθήτριες -> user_id 9-23
 ('avasileiou', '3336', 'anna.vasileiou@gmail.com', 'Άννα', 'Βασιλείου', 'STUDENT'),
 ('kdimopoulou', '3337', 'katerina.dimopoulou@gmail.com', 'Κατερίνα', 'Δημοπούλου', 'STUDENT'),
 ('enikolaou', '3338', 'evangelia.nikolaou@yahoo.gr', 'Ευαγγελία', 'Νικολάου', 'STUDENT'),
@@ -28,7 +28,8 @@ INSERT INTO users (username, password, email, first_name, last_name, role) VALUE
 ('ktheodorou', '3346', 'konstantina.theodorou@outlook.com', 'Κωνσταντίνα', 'Θεοδώρου', 'STUDENT'),
 ('zspyropoulou', '3347', 'zoe.spyropoulou@hotmail.com', 'Ζωή', 'Σπυροπούλου', 'STUDENT'),
 ('mrapti', '3348', 'marina.rapti@gmail.com', 'Μαρίνα', 'Ράπτη', 'STUDENT'),
-('akarra', '3349', 'artemis.karra@gmail.com', 'Άρτεμις', 'Καρρά', 'STUDENT');
+('akarra', '3349', 'artemis.karra@gmail.com', 'Άρτεμις', 'Καρρά', 'STUDENT'),
+('esavvidou', '3350', 'eleni.savvidou@gmail.com', 'Ελένη', 'Σαββίδου', 'STUDENT');
 
 -- 2. ΓΡΑΜΜΑΤΕΙΑ (SECRETARIES) -> secretary_id 1-2
 INSERT INTO secretaries (user_id) VALUES
@@ -41,7 +42,7 @@ INSERT INTO teachers (user_id, specialization) VALUES
 (4, 'Vaganova & Contemporary Ballet'),
 (5, 'RAD Repertoire & Pointe Work');
 
--- 4. ΜΑΘΗΤΡΙΕΣ (STUDENTS) -> student_id 1-17
+-- 4. ΜΑΘΗΤΡΙΕΣ (STUDENTS) -> student_id 1-18
 INSERT INTO students (user_id, age) VALUES
 (6, 17),
 (7, 16),
@@ -59,4 +60,5 @@ INSERT INTO students (user_id, age) VALUES
 (19, 16),
 (20, 17),
 (21, 15),
-(22, 16);
+(22, 16),
+(23, 16);
