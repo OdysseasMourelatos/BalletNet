@@ -1,6 +1,13 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%-- Unhandled JSP exceptions are forwarded internally to the common error page. --%>
+<%-- Unhandled JSP exceptions are forwarded internally to this common error page. --%>
 <%@ page errorPage="error.jsp" %>
+<%
+    String ctx = request.getContextPath();
+    if (request.getRequestURI().endsWith("login_form.jsp")) {
+        response.sendRedirect(ctx + "/login-form");
+        return;
+    }
+%>
 
 <!DOCTYPE html>
 <html lang="el">
@@ -8,7 +15,7 @@
 <head>
     <%@ include file="includes/header.jsp" %>
     <title>Σύνδεση - Ballet Net</title>
-    <link rel="stylesheet" href="<%=request.getContextPath()%>/BalletNet/WebContent/css/auth.css">
+    <link rel="stylesheet" href="<%= ctx %>/BalletNet/WebContent/css/auth.css">
 </head>
 
 <body>
@@ -16,11 +23,11 @@
     <!-- Minimal Navbar -->
     <nav class="navbar navbar-light bg-light mb-3 mb-md-4 shadow-sm py-2">
         <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center flex-nowrap">
-            <a class="navbar-brand fs-3 fw-bold d-flex align-items-center text-ballet m-0" href="<%=request.getContextPath()%>/BalletNet/WebContent/home.jsp">
-                <img src="<%=request.getContextPath()%>/BalletNet/WebContent/photos/BalletArts.png" alt="Ballet Arts Logo" height="48" class="me-2 me-md-3">
+            <a class="navbar-brand fs-3 fw-bold d-flex align-items-center text-ballet m-0" href="<%= ctx %>/home">
+                <img src="<%= ctx %>/BalletNet/WebContent/photos/BalletArts.png" alt="Ballet Arts Logo" height="48" class="me-2 me-md-3">
                 Ballet Net
             </a>
-            <a href="<%=request.getContextPath()%>/BalletNet/WebContent/home.jsp" class="btn btn-outline-ballet rounded-pill px-3 py-1 fw-semibold">
+            <a href="<%= ctx %>/home" class="btn btn-outline-ballet rounded-pill px-3 py-1 fw-semibold">
                 <i class="bi bi-house-door me-1"></i><span data-el="Αρχική" data-en="Home">Αρχική</span><span class="d-none d-sm-inline" data-el=" Σελίδα" data-en=""> Σελίδα</span>
             </a>
         </div>
@@ -74,7 +81,7 @@
                     <% } %>
 
                     <!-- Login Form -->
-                    <form method="post" action="<%=request.getContextPath()%>/login">
+                    <form method="post" action="<%= ctx %>/login">
                         <div class="mb-3">
                             <label for="inputusername" class="form-label fw-semibold small" data-el="Όνομα χρήστη" data-en="Username">Όνομα χρήστη</label>
                             <div class="input-group auth-input">
