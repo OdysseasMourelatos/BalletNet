@@ -297,7 +297,9 @@ if (studentGroups.size() == 1) {
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <div>
                         <h4 class="fw-bold mb-1 text-ballet">Εβδομαδιαίο Ωρολόγιο Πρόγραμμα</h4>
-                        <p class="small text-muted mb-0">Σταθερές ώρες μαθημάτων · Ακαδημαϊκό έτος 2026–2027</p>
+                        <p class="small text-muted mb-0">
+                            <%= studentGroups.size() > 1 ? "Συγκεντρωτικό πρόγραμμα όλων των ενεργών τμημάτων" : "Σταθερές ώρες μαθημάτων" %> · Ακαδημαϊκό έτος 2026–2027
+                        </p>
                     </div>
                     <button type="button" id="printSchedule" class="d-print-none btn btn-outline-ballet rounded-pill px-3">
                         <i class="bi bi-printer me-2" aria-hidden="true"></i>Εκτύπωση
@@ -307,13 +309,18 @@ if (studentGroups.size() == 1) {
                 <!-- Filters -->
                 <div class="row g-3 align-items-end mb-4 d-print-none" id="scheduleFilters">
                     <div class="col-md-7">
-                        <label class="form-label small fw-semibold text-muted" for="classSelect">Το τμήμα μου</label>
-                        <select id="classSelect" class="form-select rounded-3">
-                            <% for (CourseGroup g : studentGroups) { %>
-                            <option value="<%= g.getGroupID() %>"><%= escHtml(g.getLevel()) %></option>
-                            <% } %>
-                        </select>
-                    </div>
+                    <label class="form-label small fw-semibold text-muted" for="classSelect">
+                        <%= studentGroups.size() > 1 ? "Τμήμα" : "Το τμήμα μου" %>
+                    </label>
+                    <select id="classSelect" class="form-select rounded-3">
+                        <% if (studentGroups.size() > 1) { %>
+                        <option value="all" selected>Όλα τα τμήματά μου</option>
+                        <% } %>
+                        <% for (CourseGroup g : studentGroups) { %>
+                        <option value="<%= g.getGroupID() %>"><%= escHtml(g.getLevel()) %></option>
+                        <% } %>
+                    </select>
+                </div>
                     <div class="col-md-5">
                         <label class="form-label small fw-semibold text-muted" for="daySelect">Ημέρα</label>
                         <select id="daySelect" class="form-select rounded-3">
@@ -414,15 +421,30 @@ if (studentGroups.size() == 1) {
                 let count = 0;
 
                 scheduleRows.forEach(row => {
-                    const visible = row.dataset.class === classSelect.value &&
-                        (daySelect.value === 'all' || row.dataset.day === daySelect.value);
+                    const classMatch = classSelect.value === 'all' || row.dataset.class === classSelect.value;
+                    const dayMatch = daySelect.value === 'all' || row.dataset.day === daySelect.value;
+                    const visible = classMatch && dayMatch;
                     row.classList.toggle('d-none', !visible);
                     if (visible) count++;
                 });
 
+                const useTwoCols = (count === 2 || count === 4);
+                scheduleRows.forEach(row => {
+                    const classMatch = classSelect.value === 'all' || row.dataset.class === classSelect.value;
+                    const dayMatch = daySelect.value === 'all' || row.dataset.day === daySelect.value;
+                    const visible = classMatch && dayMatch;
+                    row.classList.toggle('d-none', !visible);
+                    if (visible) {
+                        row.classList.toggle('col-lg-6', useTwoCols);
+                        row.classList.toggle('col-lg-4', !useTwoCols);
+                        count++;
+                    }
+                });
+
+
                 document.getElementById('scheduleWrapper').classList.toggle('d-none', count === 0);
                 document.getElementById('emptySchedule').classList.toggle('d-none', count !== 0);
-                document.getElementById('scheduleCount').textContent = count === 1 ? '1 μάθημα' : `${count} μαθήματα`;
+                document.getElementById('scheduleCount').textContent = count === 1 ? '1 μάθημα' : (count + ' μαθήματα');
             }
 
             daySelect.addEventListener('change', filterSchedule);
