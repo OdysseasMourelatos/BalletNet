@@ -331,7 +331,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                             <div class="row g-4 mb-3">
                                 <div class="col-md-6">
                                     <label for="detailStudentLevelSelect" class="form-label fw-semibold">
-                                        <i class="bi bi-award text-ballet me-1"></i>Τεχνική επάρκεια<span class="d-none d-md-inline"> (readinessLevel)</span>
+                                        <i class="bi bi-award text-ballet me-1"></i>Τεχνική επάρκεια<span class="d-none d-md-inline"></span>
                                     </label>
                                     <select class="form-select rounded-3 fw-semibold" id="detailStudentLevelSelect" name="readinessLevel" required>
                                         <option value="" disabled <%= currentReadiness.isEmpty() ? "selected" : "" %>>Επιλέξτε επίπεδο...</option>
@@ -343,7 +343,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
 
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold d-block">
-                                        <i class="bi bi-patch-check text-ballet me-1"></i>Ετοιμότητα εξετάσεων RAD<span class="d-none d-md-inline"> (isExamReady)</span>
+                                        <i class="bi bi-patch-check text-ballet me-1"></i>Ετοιμότητα εξετάσεων RAD<span class="d-none d-md-inline"></span>
                                     </label>
                                     <div class="form-check form-switch mt-2">
                                         <input class="form-check-input" type="checkbox" role="switch" id="detailExamReadySwitch" name="isExamReady"
@@ -357,7 +357,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
 
                             <div class="mb-4">
                                 <label for="detailStudentNotes" class="form-label fw-semibold">
-                                    <i class="bi bi-chat-left-text text-ballet me-1"></i>Προσωπικές παρατηρήσεις διδάσκουσας<span class="d-none d-md-inline"> (personalComments)</span>
+                                    <i class="bi bi-chat-left-text text-ballet me-1"></i>Προσωπικές παρατηρήσεις διδάσκουσας<span class="d-none d-md-inline"></span>
                                 </label>
                                 <textarea class="form-control rounded-3" id="detailStudentNotes" name="personalComments" rows="3" placeholder="Καταγράψτε παρατηρήσεις τεχνικής, μουσικότητας ή σημεία προς βελτίωση..."><%= escHtml(currentComments) %></textarea>
                             </div>
@@ -399,11 +399,11 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                                 <table class="table table-hover align-middle mb-0 small history-table">
                                     <thead class="table-light">
                                         <tr>
-                                            <th class="ps-3">Ημερομηνία (evaluatedAt)</th>
+                                            <th class="ps-3">Ημερομηνία</th>
                                             <th class="text-center">Διδάσκουσα</th>
                                             <th class="text-center">Επάρκεια</th>
                                             <th class="text-center">Ετοιμότητα</th>
-                                            <th>Σχόλια (personalComments)</th>
+                                            <th>Σχόλια</th>
                                         </tr>
                                     </thead>
                                     <tbody id="detailHistoryTableBody">
