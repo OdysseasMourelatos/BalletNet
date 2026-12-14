@@ -10,7 +10,7 @@ The project includes a pilot instance based on real-world domain data from the *
 
 ## 🌐 Pilot Deployment & Credentials
 
-- **Dynamic Application URL (2nd Deliverable):** [https://ism.dmst.aueb.gr/ismgroup1/BalletNet/WebContent/home.jsp](https://ism.dmst.aueb.gr/ismgroup1/BalletNet/WebContent/home.jsp)
+- **Dynamic Application URL (2nd Deliverable):** [https://ism.dmst.aueb.gr/ismgroup1/home](https://ism.dmst.aueb.gr/ismgroup1/home)
 - **Refined UI Prototype URL (Static):** [https://ism.dmst.aueb.gr/ismgroup1/BalletNet/WebContent/home.html](https://ism.dmst.aueb.gr/ismgroup1/BalletNet/WebContent/home.html)
 - **Initial UI Prototype URL (1st Deliverable MVP):** [https://ism.dmst.aueb.gr/ismgroup1/BalletNet/WebContent/index.html](https://ism.dmst.aueb.gr/ismgroup1/BalletNet/WebContent/index.html)
 
