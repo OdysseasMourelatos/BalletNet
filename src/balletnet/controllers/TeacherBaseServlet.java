@@ -47,8 +47,7 @@ public abstract class TeacherBaseServlet extends HttpServlet {
         return (Teacher) user;
     }
 
-    protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) throws Exception {
-        HttpSession session = request.getSession(true);
+        protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) throws Exception {
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
         ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
 
@@ -56,29 +55,26 @@ public abstract class TeacherBaseServlet extends HttpServlet {
         Set<Integer> teacherStudents = courseGroupDAO.getStudentsByTeacher(teacher);
         Set<String> rooms = scheduledSessionDAO.getRoomsByTeacher(teacher);
 
-        int groupID = -1;
-        String groupParam = request.getParameter("groupID");
         CourseGroup currentGroup = null;
 
         if (groups != null && !groups.isEmpty()) {
+            int groupID = -1;
+            String groupParam = request.getParameter("groupID");
+
             if (groupParam != null && !groupParam.trim().isEmpty()) {
                 try {
                     groupID = Integer.parseInt(groupParam.trim());
                 } catch (NumberFormatException e) {
                     groupID = -1;
                 }
-            } else if (session.getAttribute("selectedGroupId") instanceof Integer) {
-                groupID = (Integer) session.getAttribute("selectedGroupId");
             }
 
-            if (courseGroupDAO.checkTeacherGroup(teacher, groupID)) {
+            if (groupID != -1 && courseGroupDAO.checkTeacherGroup(teacher, groupID)) {
                 currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
             } else {
-                groupID = groups.get(0).getGroupID();
-                currentGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
+                currentGroup = courseGroupDAO.getCourseGroupByGroupID(groups.get(0).getGroupID());
             }
 
-            session.setAttribute("selectedGroupId", groupID);
             request.setAttribute("currentGroup", currentGroup);
         }
 
@@ -91,4 +87,21 @@ public abstract class TeacherBaseServlet extends HttpServlet {
 
         return currentGroup;
     }
+
+
+    protected boolean redirectIfMissingGroupID(HttpServletRequest request, HttpServletResponse response, CourseGroup currentGroup)
+        throws IOException {
+        if (currentGroup == null) return false;
+
+        String groupParam = request.getParameter("groupID");
+        if (groupParam == null || groupParam.trim().isEmpty()) {
+            String existingQuery = request.getQueryString();
+            String targetUrl = request.getRequestURI() + "?groupID=" + currentGroup.getGroupID()
+                    + (existingQuery != null && !existingQuery.isEmpty() ? "&" + existingQuery : "");
+            response.sendRedirect(targetUrl);
+            return true;
+        }
+        return false;
+    }
+
 }

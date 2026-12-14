@@ -93,10 +93,9 @@
                         </div>
                     </div>
                 </div>
-                <%
+                                <%
                 if (teacherGroupsSize != 0) {
-                    Integer selectedGroupID = (Integer) session.getAttribute("selectedGroupId");
-                    
+                    Integer selectedGroupID = (currentGroup != null) ? currentGroup.getGroupID() : null;
                     String targetEndpoint = (request.getAttribute("student_data") != null) ? "student-progress" : "class-progress";
                 %>
                 <!-- Επιλογή τμήματος -->
@@ -115,13 +114,9 @@
                                 i++;
                                 boolean isSelected = (selectedGroupID != null && selectedGroupID == group.getGroupID()) 
                                     || (selectedGroupID == null && i == 1);
-                                if (isSelected) {
-                                %>
-                                    <option value="<%= group.getGroupID() %>" selected><%=group.getLevel()%></option>        
-                                <% } else { %>
-                                    <option value="<%= group.getGroupID() %>"><%=group.getLevel()%></option>
-                                <%
-                                }
+                            %>
+                                <option value="<%= group.getGroupID() %>" <%= isSelected ? "selected" : "" %>><%= group.getLevel() %></option>
+                            <%
                             }
                             %>
                         </select>

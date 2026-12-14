@@ -91,15 +91,18 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
 
             <% } else { %>
             <div class="card-body p-4 p-md-5">
+                <%
+                    String groupQuery = (currentGroup != null) ? ("?groupID=" + currentGroup.getGroupID()) : "";
+                %>
                 <!-- Tabs ανάμεσα στις δύο σελίδες της Δασκάλας -->
                 <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="teacherNav">
                     <li class="nav-item">
-                        <a class="nav-link active" href="<%=request.getContextPath()%>/class-progress">
+                        <a class="nav-link active" href="<%=request.getContextPath()%>/class-progress<%= groupQuery %>">
                             <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="<%=request.getContextPath()%>/student-progress">
+                        <a class="nav-link" href="<%=request.getContextPath()%>/student-progress<%= groupQuery %>">
                             <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών
                         </a>
                     </li>

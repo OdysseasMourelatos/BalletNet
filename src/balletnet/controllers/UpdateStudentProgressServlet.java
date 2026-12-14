@@ -24,6 +24,7 @@ public class UpdateStudentProgressServlet extends TeacherBaseServlet {
 
         try {
             CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
+            if (redirectIfMissingGroupID(request, response, currentGroup)) return;
 
             StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
             Map<Integer, List<StudentProgress>> studentsHistoryProgress = studentProgressDAO.getStudentsHistoryProgressByCourseGroup(currentGroup);

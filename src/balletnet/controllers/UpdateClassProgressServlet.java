@@ -23,7 +23,8 @@ public class UpdateClassProgressServlet extends TeacherBaseServlet {
 
         try {
             CourseGroup currentGroup = populateCommonTeacherAttributes(request, teacher);
-
+            if (redirectIfMissingGroupID(request, response, currentGroup)) return;
+            
             SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
             List<SyllabusProgress> syllabusHistory = (currentGroup != null)
                     ? syllabusProgressDAO.getSyllabusHistoryByCourseGroup(currentGroup)

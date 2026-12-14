@@ -109,15 +109,18 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
             <% } else { %>
             <div class="card-body p-4 p-md-5">
 
+                <%
+                    String groupQuery = (currentGroup != null) ? ("?groupID=" + currentGroup.getGroupID()) : "";
+                %>
                 <!-- Tabs ανάμεσα στις δύο σελίδες της Δασκάλας -->
                 <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="teacherNav">
                     <li class="nav-item">
-                        <a class="nav-link" href="<%=request.getContextPath()%>/class-progress">
+                        <a class="nav-link" href="<%=request.getContextPath()%>/class-progress<%= groupQuery %>">
                             <i class="bi bi-journal-check me-2"></i>Πρόοδος ύλης τμήματος
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="<%=request.getContextPath()%>/student-progress">
+                        <a class="nav-link active" href="<%=request.getContextPath()%>/student-progress<%= groupQuery %>">
                             <i class="bi bi-people-fill me-2"></i>Αξιολόγηση μαθητριών
                         </a>
                     </li>
@@ -393,7 +396,7 @@ java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPa
                         <!-- Ιστορικό Ατομικών Αξιολογήσεων Μαθήτριας -->
                         <div class="border-top pt-4">
                             <h6 class="fw-bold text-ballet mb-3">
-                                <i class="bi bi-clock-history me-2"></i>Ιστορικό Ατομικών Αξιολογήσεων<span class="d-none d-md-inline"> (StudentProgress)</span>
+                                <i class="bi bi-clock-history me-2"></i>Ιστορικό Ατομικών Αξιολογήσεων<span class="d-none d-md-inline"></span>
                             </h6>
                             <div class="table-responsive border rounded-3 history-table-wrap">
                                 <table class="table table-hover align-middle mb-0 small history-table">
