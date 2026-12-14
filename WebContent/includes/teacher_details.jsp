@@ -22,7 +22,7 @@
             </button>
 
             <!-- Κουμπί Εξόδου -->
-            <%=request.getContextPath()%>/logout" class="btn btn-outline-danger rounded-pill px-3 py-1 fw-semibold ms-1" title="Αποσύνδεση">
+            <a href="<%=request.getContextPath()%>/logout" class="btn btn-outline-danger rounded-pill px-3 py-1 fw-semibold ms-1" title="Αποσύνδεση">
                 <i class="bi bi-box-arrow-right me-md-1"></i> <span class="d-none d-sm-inline">Έξοδος</span>
             </a>
         </div>
