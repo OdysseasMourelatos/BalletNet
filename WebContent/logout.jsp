@@ -1,6 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page errorPage="error.jsp" %>
 <%
+    String ctx = request.getContextPath();
+    if (request.getRequestURI().endsWith("logout.jsp")) {
+        response.sendRedirect(ctx + "/logout");
+        return;
+    }
     if (session != null) {
         session.invalidate();
     }
@@ -11,18 +16,18 @@
 <head>
     <%@ include file="includes/header.jsp" %>
     <title>Αποσύνδεση - Ballet Net</title>
-    <link rel="stylesheet" href="<%=request.getContextPath()%>/BalletNet/WebContent/css/auth.css">
+    <link rel="stylesheet" href="<%= ctx %>/BalletNet/WebContent/css/auth.css">
 </head>
 <body>
 
     <!-- Minimal Navbar -->
     <nav class="navbar navbar-light bg-light mb-4 shadow-sm py-2">
         <div class="container-fluid px-3 px-md-5 d-flex justify-content-between align-items-center">
-            <a class="navbar-brand fs-3 fw-bold d-flex align-items-center text-ballet m-0" href="home.jsp">
-                <img src="photos/BalletArts.png" alt="Ballet Arts Logo" height="48" class="me-2 me-md-3">
+            <a class="navbar-brand fs-3 fw-bold d-flex align-items-center text-ballet m-0" href="<%= ctx %>/home">
+                <img src="<%= ctx %>/BalletNet/WebContent/photos/BalletArts.png" alt="Ballet Arts Logo" height="48" class="me-2 me-md-3">
                 Ballet Net
             </a>
-            <a href="home.jsp" class="btn btn-outline-ballet rounded-pill px-3 py-1 fw-semibold">
+            <a href="<%= ctx %>/home" class="btn btn-outline-ballet rounded-pill px-3 py-1 fw-semibold">
                 <i class="bi bi-house-door me-1"></i> <span data-el="Αρχική Σελίδα" data-en="Home">Αρχική Σελίδα</span>
             </a>
         </div>
@@ -46,11 +51,11 @@
                     </p>
 
                     <div class="d-grid gap-2">
-                        <a href="login_form.jsp" class="btn btn-ballet btn-lg rounded-pill fw-semibold shadow-sm">
+                        <a href="<%= ctx %>/login-form" class="btn btn-ballet btn-lg rounded-pill fw-semibold shadow-sm">
                             <i class="bi bi-box-arrow-in-right me-2"></i>
                             <span data-el="Επανασύνδεση" data-en="Sign in again">Επανασύνδεση</span>
                         </a>
-                        <a href="home.jsp" class="btn btn-outline-secondary rounded-pill fw-semibold">
+                        <a href="<%= ctx %>/home" class="btn btn-outline-secondary rounded-pill fw-semibold">
                             <span data-el="Επιστροφή στην Αρχική" data-en="Back to Home">Επιστροφή στην Αρχική</span>
                         </a>
                     </div>
@@ -74,7 +79,7 @@
             if (countdownEl) countdownEl.textContent = seconds;
             if (seconds <= 0) {
                 clearInterval(timer);
-                window.location.href = "login_form.jsp";
+                window.location.href = "<%= ctx %>/login-form";
             }
         }, 1000);
     </script>
