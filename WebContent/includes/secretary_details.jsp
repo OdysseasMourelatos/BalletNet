@@ -27,8 +27,7 @@
                             <span class="d-block fw-bold text-dark lh-sm">
                                 <%= secFullName %>
                             </span>
-                            <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Secretary &amp;
-                                Operations</span>
+                            <span class="badge bg-ballet px-2 py-1" style="font-size: 0.75rem;">Secretary &amp; Operations</span>
                         </div>
                         <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm"
                             style="width: 44px; height: 44px; font-size: 1.1rem;">
@@ -54,8 +53,7 @@
             </div>
             <div class="offcanvas-body">
                 <div class="text-center mb-4">
-                    <div
-                        class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg">
+                    <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold avatar-lg">
                         <%= secInitials %>
                     </div>
                     <h5 class="fw-bold mb-1">
@@ -110,8 +108,7 @@
                     <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-4">
 
                         <div class="d-flex align-items-center gap-3 flex-grow-1">
-                            <div
-                                class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0 avatar-lg">
+                            <div class="bg-ballet rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0 avatar-lg">
                                 <%= secInitials %>
                             </div>
                             <div>
@@ -123,33 +120,28 @@
                                         <span class="stat-chip"><i class="bi bi-people me-1 text-ballet"></i><strong>
                                                 <%= displayStudents %>
                                             </strong> Μαθήτριες</span>
-                                        <span class="stat-chip"><i
-                                                class="bi bi-person-badge me-1 text-ballet"></i><strong>
+                                        <span class="stat-chip"><i class="bi bi-person-badge me-1 text-ballet"></i><strong>
                                                 <%= displayTeachers %>
                                             </strong> Διδάσκουσες</span>
-                                        <span class="stat-chip"><i
-                                                class="bi bi-collection me-1 text-ballet"></i><strong>
+                                        <span class="stat-chip"><i class="bi bi-collection me-1 text-ballet"></i><strong>
                                                 <%= displayGroups %>
                                             </strong> Ενεργά Τμήματα</span>
-                                        <% } else { %>
-                                            <span class="stat-chip"><i
-                                                    class="bi bi-door-open me-1 text-ballet"></i><strong>2</strong>
-                                                Αίθουσες (Studio A &amp; B)</span>
-                                            <span class="stat-chip"><i
-                                                    class="bi bi-calendar-week me-1 text-ballet"></i><strong>
-                                                    <%= displaySessions %>
-                                                </strong> Ενεργές ώρες</span>
-                                            <span class="stat-chip"><i
-                                                    class="bi bi-patch-check me-1 text-ballet"></i><strong>
-                                                    <%= displayExams %>
-                                                </strong> Εξεταστικές συνεδρίες</span>
-                                            <% } %>
+                                    <% } else { %>
+                                        <span class="stat-chip"><i class="bi bi-door-open me-1 text-ballet"></i><strong>2</strong>
+                                            Αίθουσες (Studio A &amp; B)</span>
+                                        <span class="stat-chip"><i class="bi bi-calendar-week me-1 text-ballet"></i><strong>
+                                                <%= displaySessions %>
+                                            </strong> Ενεργές ώρες</span>
+                                        <span class="stat-chip"><i class="bi bi-patch-check me-1 text-ballet"></i><strong>
+                                                <%= displayExams %>
+                                            </strong> Εξεταστικές συνεδρίες</span>
+                                    <% } %>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Φίλτρο (Αίθουσα ή Ρόλος) -->
-                        <div class="flex-shrink-0" style="min-width: 260px;">
+                        <div class="flex-shrink-0 group-selector-wrap" style="min-width: 260px;">
                             <% if ("users".equals(activeSecPage)) { %>
                                 <label for="roleFilterSelect" class="form-label small fw-semibold text-muted mb-1">
                                     <i class="bi bi-funnel me-1 text-ballet"></i>Προβολή ρόλου
@@ -160,17 +152,17 @@
                                     <option value="STUDENT">Μαθήτριες (Student)</option>
                                     <option value="TEACHER">Διδακτικό Προσωπικό (Teacher)</option>
                                 </select>
-                                <% } else { %>
-                                    <label for="studioRoomSelect" class="form-label small fw-semibold text-muted mb-1">
-                                        <i class="bi bi-funnel me-1 text-ballet"></i>Προβολή αίθουσας
-                                    </label>
-                                    <select class="form-select rounded-pill fw-semibold border-secondary-subtle"
-                                        id="studioRoomSelect" onchange="filterByRoom()">
-                                        <option value="ALL" selected>Όλες οι αίθουσες (Room 1 &amp; Room 2)</option>
-                                        <option value="Room 1">Room 1 (Studio A - Classical)</option>
-                                        <option value="Room 2">Room 2 (Studio B - Contemporary/ISTD)</option>
-                                    </select>
-                                    <% } %>
+                            <% } else { %>
+                                <label for="studioRoomSelect" class="form-label small fw-semibold text-muted mb-1">
+                                    <i class="bi bi-funnel me-1 text-ballet"></i>Προβολή αίθουσας
+                                </label>
+                                <select class="form-select rounded-pill fw-semibold border-secondary-subtle"
+                                    id="studioRoomSelect" onchange="filterByRoom()">
+                                    <option value="ALL" selected>Όλες οι αίθουσες (Room 1 &amp; Room 2)</option>
+                                    <option value="Room 1">Room 1 (Studio A - Classical)</option>
+                                    <option value="Room 2">Room 2 (Studio B - Contemporary/ISTD)</option>
+                                </select>
+                            <% } %>
                         </div>
                     </div>
                 </div>
@@ -178,20 +170,41 @@
                 <div class="card-body p-4 p-md-5">
 
                     <!-- Navigation Pills ανάμεσα στις 3 σελίδες της Γραμματείας -->
-                    <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="secretaryNav">
-                        <li class="nav-item">
-                            <a class="nav-link rounded-pill <%= "schedule".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/schedule">
-                                <i class="bi bi-calendar3 me-2"></i>Διαχείριση ωρολογίου προγράμματος
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link rounded-pill <%= "exams".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/exam-sessions">
-                                <i class="bi bi-award me-2"></i>Διαχείριση εξεταστικών περιόδων
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link rounded-pill <%= "users".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/users-enrollments">
-                                <i class="bi bi-people-fill me-2"></i>Διαχείριση χρηστών &amp; εγγραφών
-                            </a>
-                        </li>
-                    </ul>
+                    <div class="pill-tabs-carousel d-print-none" id="secretaryNavWrapper">
+                        <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="secretaryNav">
+                            <li class="nav-item">
+                                <a class="nav-link rounded-pill <%= "schedule".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/schedule">
+                                    <i class="bi bi-calendar3 me-2"></i>Διαχείριση ωρολογίου προγράμματος
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link rounded-pill <%= "exams".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/exam-sessions">
+                                    <i class="bi bi-award me-2"></i>Διαχείριση εξεταστικών περιόδων
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link rounded-pill <%= "users".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/users-enrollments">
+                                    <i class="bi bi-people-fill me-2"></i>Διαχείριση χρηστών &amp; εγγραφών
+                                </a>
+                            </li>
+                        </ul>
+                        <button type="button" class="btn pill-tab-toggle d-md-none" id="toggleSecretaryTabsBtn"
+                            aria-expanded="false" aria-controls="secretaryNav"
+                            title="Εμφάνιση όλων των ενοτήτων" aria-label="Εμφάνιση όλων των ενοτήτων">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </div>
+
+                    <script>
+                        (function () {
+                            const wrapper = document.getElementById('secretaryNavWrapper');
+                            const toggleBtn = document.getElementById('toggleSecretaryTabsBtn');
+                            if (!wrapper || !toggleBtn) return;
+
+                            toggleBtn.addEventListener('click', function () {
+                                const expanded = wrapper.classList.toggle('is-expanded');
+                                toggleBtn.setAttribute('aria-expanded', String(expanded));
+                            });
+                        })();
+                    </script>
+

@@ -236,7 +236,7 @@
     }
 }
 
-/* ---------- Mobile Responsive Layout (< 768px, aligned with teacher.css) ---------- */
+/* ---------- Mobile Responsive Layout ---------- */
 @media (max-width: 767.98px) {
     /* Container & Balanced Student Profile Band */
     .container.mb-5 {
@@ -245,20 +245,25 @@
         margin-bottom: 2rem !important;
     }
     .profile-band {
-        padding: 0.85rem 0.95rem !important;
+        padding: 0.8rem 0.95rem !important;
+    }
+    .profile-band > .d-flex {
+        gap: 0.65rem !important;
+    }
+    .profile-band > .d-flex > .d-flex {
+        gap: 0.6rem !important;
     }
     .profile-band .avatar-lg {
-        width: 38px !important;
-        height: 38px !important;
-        font-size: 0.88rem !important;
-    }
-    .profile-band h4 {
-        font-size: 1rem;
-        margin-bottom: 0.2rem !important;
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.82rem !important;
     }
     .profile-band .stat-chip {
-        font-size: 0.72rem;
-        padding: 0.22rem 0.55rem;
+        display: none !important;
+    }
+    .profile-band h4 {
+        font-size: 0.98rem;
+        margin-bottom: 0 !important;
     }
 
     /* Main Card & Clear 2-Column Pill Tabs */
