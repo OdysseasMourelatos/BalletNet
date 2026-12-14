@@ -45,13 +45,13 @@
     <!-- Ενέργειες -->
     <div class="d-flex flex-wrap justify-content-center gap-3 pt-1">
         <a href="mailto:secretariat@balletarts.gr?subject=Ανάθεση%20Τμημάτων%20Διδασκαλίας%20-%20BalletNet"
-        class="btn btn-ballet rounded-pill px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+           class="btn btn-ballet rounded-pill px-4 py-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
             <i class="bi bi-envelope"></i>
             <span>Επικοινωνία με Γραμματεία</span>
         </a>
 
-        <a href="<%=request.getContextPath()%>/servlet/balletnet.controllers.ClassProgressServlet"
-        class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2">
+        <a href="<%=request.getContextPath()%>/class-progress"
+           class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2">
             <i class="bi bi-arrow-clockwise"></i>
             <span>Ανανέωση δεδομένων</span>
         </a>
