@@ -52,6 +52,7 @@
     /* Υπολογισμός αντίστροφης μέτρησης μέχρι την πλησιέστερη επερχόμενη εξέταση */
     LocalDateTime now = LocalDateTime.now();
     LocalDateTime nextExamStart = null;
+    boolean hasActiveExams = false;
     String rangeText = "Δεν υπάρχουν προγραμματισμένες εξετάσεις";
     if (examSessions != null && !examSessions.isEmpty()) {
         ExamSession first = examSessions.get(0);
@@ -62,6 +63,7 @@
         for (ExamSession ex : examSessions) {
             if (ex != null && ex.getExamDate() != null && ex.getStartTime() != null
                     && !"Ολοκληρωμένη".equals(ex.getStatus())) {
+                hasActiveExams = true;
                 LocalDateTime candidate = LocalDateTime.of(ex.getExamDate(), ex.getStartTime());
                 if (candidate.isAfter(now)) {
                     nextExamStart = candidate;
@@ -74,9 +76,14 @@
             ? Math.max(0, Duration.between(now, nextExamStart).getSeconds())
             : 0;
     long totalWindowSeconds = Math.max(30L * 24L * 3600L, initialRemainingSeconds);
-    int initialPercent = (initialRemainingSeconds == 0)
-            ? 100
-            : (int) Math.min(100, Math.max(0, Math.round(((totalWindowSeconds - initialRemainingSeconds) * 100.0) / totalWindowSeconds)));
+    int initialPercent;
+    if (!hasActiveExams) {
+        initialPercent = 0;
+    } else if (initialRemainingSeconds == 0) {
+        initialPercent = 100;
+    } else {
+        initialPercent = (int) Math.min(100, Math.max(0, Math.round(((totalWindowSeconds - initialRemainingSeconds) * 100.0) / totalWindowSeconds)));
+    }
 
     String successParam = request.getParameter("success");
     String errorParam = request.getParameter("error");
@@ -146,11 +153,18 @@
                         </div>
                     </div>
 
-                    <!-- Exam Day Banner (when countdown reaches 00) -->
+                    <!-- Exam Day Banner (when an active exam countdown reaches 00) -->
                     <div id="countdownZeroBanner"
                         class="d-none align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-success-subtle text-success border border-success-subtle fw-semibold">
                         <i class="bi bi-stars fs-5"></i>
                         <span>Η εξέταση είναι εδώ! Καλή επιτυχία στις υποψήφιες!</span>
+                    </div>
+
+                    <!-- Empty State Banner (when no active exams are scheduled) -->
+                    <div id="countdownEmptyBanner"
+                        class="d-none align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-light text-muted border fw-medium small">
+                        <i class="bi bi-calendar-x fs-5 text-ballet"></i>
+                        <span>Δεν υπάρχουν ενεργές προγραμματισμένες εξετάσεις. Προγραμματίστε μια νέα εξεταστική συνεδρία για να ξεκινήσει η αντίστροφη μέτρηση.</span>
                     </div>
 
                     <!-- Segmented Vertical Tick Bar -->
@@ -178,7 +192,7 @@
                     if (errorParam != null) {
                         String errMsg = "Μη έγκυρα στοιχεία εξεταστικής συνεδρίας.";
                         if ("exam_conflict".equals(errorParam)) {
-                            errMsg = "<strong>Σύγκρουση Αίθουσας Εξετάσεων:</strong> Υπάρχει ήδη προγραμματισμένη εξέταση στην ίδια αίθουσα την ίδια ημερομηνία και ώρα!";
+                            errMsg = "<strong>Σύγκρουση Αίθουσας:</strong> Υπάρχει ήδη τακτικό μάθημα ή άλλη προγραμματισμένη εξεταστική στην ίδια αίθουσα την ίδια ημέρα και ώρα! Μεταφέρετε το μάθημα ή επιλέξτε άλλο στούντιο.";
                         }
                 %>
                     <div class="alert alert-danger d-flex align-items-center justify-content-between rounded-3 py-2 px-3 mb-3 border-0 shadow-sm"
@@ -288,9 +302,16 @@
                                         <span class="badge rounded-pill <%= roomBadgeClass %> px-3 py-2"><%= escHtml(roomName) %></span>
                                     </td>
                                     <td>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
-                                            <i class="bi bi-people-fill me-1"></i><%= readyCnt %> / <%= totalCnt %> Έτοιμες
-                                        </span>
+                                        <% if (readyCnt == 0) { %>
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1"
+                                                title="Δεν υπάρχουν ακόμη επιλέξιμες υποψήφιες (isExamReady = true) για αυτό το τμήμα">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i>0 / <%= totalCnt %> (Χωρίς επιλέξιμες)
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                                                <i class="bi bi-people-fill me-1"></i><%= readyCnt %> / <%= totalCnt %> Έτοιμες
+                                            </span>
+                                        <% } %>
                                     </td>
                                     <td>
                                         <span class="badge rounded-pill border <%= statusBadgeClass %> px-3 py-2">
@@ -441,110 +462,15 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script>
-        const TOTAL_TICKS = 44;
-        const TOTAL_WINDOW_SECONDS = <%= totalWindowSeconds %>;
-        let remainingSeconds = <%= initialRemainingSeconds %>;
-        let currentPercentage = <%= initialPercent %>;
-        let customCountdownMode = false;
-
-        function renderCountdownTicks(percent) {
-            const container = document.getElementById('countdownTicksContainer');
-            if (!container) return;
-            container.innerHTML = '';
-            const filledCount = Math.round((percent / 100) * TOTAL_TICKS);
-            for (let i = 0; i < TOTAL_TICKS; i++) {
-                const tick = document.createElement('div');
-                tick.className = 'countdown-tick' + (i < filledCount ? ' filled' : '');
-                container.appendChild(tick);
-            }
-            document.getElementById('countdownPercentBadge').innerText = percent + '%';
+    <script id="examPageData" type="application/json">
+        {
+            "totalWindowSeconds": <%= totalWindowSeconds %>,
+            "initialRemainingSeconds": <%= initialRemainingSeconds %>,
+            "initialPercent": <%= initialPercent %>,
+            "hasActiveExams": <%= hasActiveExams %>
         }
-
-        function computeAutoPercent(remSec) {
-            if (TOTAL_WINDOW_SECONDS <= 0) return 100;
-            return Math.min(100, Math.max(0, Math.round(((TOTAL_WINDOW_SECONDS - remSec) / TOTAL_WINDOW_SECONDS) * 100)));
-        }
-
-        function updateTimerDisplay() {
-            const digitsRow = document.getElementById('countdownDigitsRow');
-            const zeroBanner = document.getElementById('countdownZeroBanner');
-
-            if (remainingSeconds <= 0) {
-                if (digitsRow) digitsRow.classList.add('d-none');
-                if (zeroBanner) {
-                    zeroBanner.classList.remove('d-none');
-                    zeroBanner.classList.add('d-flex');
-                }
-                if (currentPercentage !== 100) {
-                    currentPercentage = 100;
-                    renderCountdownTicks(100);
-                }
-                return;
-            }
-
-            if (digitsRow) digitsRow.classList.remove('d-none');
-            if (zeroBanner) {
-                zeroBanner.classList.add('d-none');
-                zeroBanner.classList.remove('d-flex');
-            }
-
-            const d = Math.floor(remainingSeconds / 86400);
-            const h = Math.floor((remainingSeconds % 86400) / 3600);
-            const m = Math.floor((remainingSeconds % 3600) / 60);
-            const s = remainingSeconds % 60;
-
-            document.getElementById('cdDays').innerText = String(d).padStart(2, '0');
-            document.getElementById('cdHours').innerText = String(h).padStart(2, '0');
-            document.getElementById('cdMinutes').innerText = String(m).padStart(2, '0');
-            document.getElementById('cdSeconds').innerText = String(s).padStart(2, '0');
-
-            remainingSeconds--;
-
-            if (!customCountdownMode) {
-                const autoPct = computeAutoPercent(remainingSeconds);
-                if (autoPct !== currentPercentage) {
-                    currentPercentage = autoPct;
-                    renderCountdownTicks(currentPercentage);
-                }
-            }
-        }
-
-        function applyCustomCountdown() {
-            const parsedDays = parseInt(document.getElementById('cdDaysInput').value, 10);
-            const daysVal = isNaN(parsedDays) ? 0 : Math.max(0, parsedDays);
-            const pctVal = Math.min(100, Math.max(1, parseInt(document.getElementById('cdPctInput').value, 10) || <%= initialPercent %>));
-            remainingSeconds = (daysVal === 0) ? 0 : (daysVal * 86400) + (3 * 3600) + (11 * 60);
-            currentPercentage = (daysVal === 0) ? 100 : pctVal;
-            customCountdownMode = true;
-            renderCountdownTicks(currentPercentage);
-            updateTimerDisplay();
-        }
-
-        function filterByRoom() {
-            const selectEl = document.getElementById('studioRoomSelect');
-            if (!selectEl) return;
-            const selectedRoom = selectEl.value;
-            document.querySelectorAll('#examTableBody tr[data-room]').forEach(row => {
-                row.style.display = (selectedRoom === 'ALL' || row.getAttribute('data-room') === selectedRoom) ? '' : 'none';
-            });
-        }
-
-        renderCountdownTicks(currentPercentage);
-        updateTimerDisplay();
-        setInterval(updateTimerDisplay, 1000);
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const okBox = document.getElementById('serverSuccessAlert');
-            if (okBox) {
-                setTimeout(() => {
-                    okBox.style.transition = 'opacity 0.6s ease';
-                    okBox.style.opacity = '0';
-                    setTimeout(() => okBox.remove(), 600);
-                }, 4500);
-            }
-        });
     </script>
+    <script src="<%= ctx %>/BalletNet/WebContent/js/secretary-exam-sessions.js"></script>
 </body>
 
 </html>
