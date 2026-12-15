@@ -4,7 +4,11 @@ import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
+import java.sql.Types;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import balletnet.models.CompletedSession;
 import balletnet.models.CourseGroup;
 import balletnet.models.ScheduledSession;
@@ -170,36 +174,127 @@ public class CompletedSessionDAO {
     public boolean recordOrUpdateCompletedSession(CourseGroup group, ScheduledSession scheduledSession,
             LocalDate sessionDate, boolean isSubstitution,
             List<Student> presentStudents, Integer editCompletedSessionID) {
-        if (group == null || sessionDate == null) {
+        if (group == null || sessionDate == null || sessionDate.isAfter(LocalDate.now())) {
             return false;
         }
 
-        for (CompletedSession cs : completedSessions) {
-            if (cs.getCourseGroup() != null
-                    && cs.getCourseGroup().getGroupID() == group.getGroupID()
-                    && cs.getSessionDate().equals(sessionDate)) {
-                if (editCompletedSessionID == null || cs.getCompletedSessionID() != editCompletedSessionID) {
+        DatabaseConnection db = null;
+        Connection con = null;
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            con.setAutoCommit(false);
+
+            String dupSql = (editCompletedSessionID == null)
+                    ? "SELECT completed_session_id FROM completed_sessions WHERE group_id = ? AND session_date = ?;"
+                    : "SELECT completed_session_id FROM completed_sessions WHERE group_id = ? AND session_date = ? AND completed_session_id <> ?;";
+            PreparedStatement dupStmt = con.prepareStatement(dupSql);
+            dupStmt.setInt(1, group.getGroupID());
+            dupStmt.setDate(2, Date.valueOf(sessionDate));
+            if (editCompletedSessionID != null) {
+                dupStmt.setInt(3, editCompletedSessionID);
+            }
+            ResultSet dupRs = dupStmt.executeQuery();
+            boolean duplicate = dupRs.next();
+            dupRs.close();
+            dupStmt.close();
+
+            if (duplicate) {
+                con.rollback();
+                return false;
+            }
+
+            int targetId;
+            if (editCompletedSessionID != null) {
+                String updateSql = "UPDATE completed_sessions SET session_date = ?, is_substitution = ? WHERE completed_session_id = ? AND group_id = ?;";
+                PreparedStatement updateStmt = con.prepareStatement(updateSql);
+                updateStmt.setDate(1, Date.valueOf(sessionDate));
+                updateStmt.setBoolean(2, isSubstitution);
+                updateStmt.setInt(3, editCompletedSessionID);
+                updateStmt.setInt(4, group.getGroupID());
+                int updated = updateStmt.executeUpdate();
+                updateStmt.close();
+
+                if (updated == 0) {
+                    con.rollback();
                     return false;
                 }
-            }
-        }
 
-        if (editCompletedSessionID != null) {
-            for (CompletedSession cs : completedSessions) {
-                if (cs.getCompletedSessionID() == editCompletedSessionID) {
-                    cs.setSessionDate(sessionDate);
-                    cs.setSubstitution(isSubstitution);
-                    cs.setPresentStudents(presentStudents != null ? presentStudents : new ArrayList<>());
-                    return true;
+                String delAttSql = "DELETE FROM session_attendance WHERE completed_session_id = ?;";
+                PreparedStatement delAttStmt = con.prepareStatement(delAttSql);
+                delAttStmt.setInt(1, editCompletedSessionID);
+                delAttStmt.executeUpdate();
+                delAttStmt.close();
+
+                targetId = editCompletedSessionID;
+            } else {
+                String insertSql = "INSERT INTO completed_sessions (group_id, session_id, session_date, is_substitution) VALUES (?, ?, ?, ?);";
+                PreparedStatement insertStmt = con.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS);
+                insertStmt.setInt(1, group.getGroupID());
+                if (scheduledSession != null) {
+                    insertStmt.setInt(2, scheduledSession.getSessionID());
+                } else {
+                    insertStmt.setNull(2, Types.INTEGER);
+                }
+                insertStmt.setDate(3, Date.valueOf(sessionDate));
+                insertStmt.setBoolean(4, isSubstitution);
+                insertStmt.executeUpdate();
+
+                ResultSet keys = insertStmt.getGeneratedKeys();
+                if (!keys.next()) {
+                    keys.close();
+                    insertStmt.close();
+                    con.rollback();
+                    return false;
+                }
+                targetId = keys.getInt(1);
+                keys.close();
+                insertStmt.close();
+            }
+
+            if (presentStudents != null && !presentStudents.isEmpty()) {
+                String attSql = "INSERT INTO session_attendance (completed_session_id, student_id) VALUES (?, ?);";
+                PreparedStatement attStmt = con.prepareStatement(attSql);
+                Set<Integer> seenStudentIds = new HashSet<>();
+                for (Student st : presentStudents) {
+                    if (st != null && seenStudentIds.add(st.getStudentID())) {
+                        attStmt.setInt(1, targetId);
+                        attStmt.setInt(2, st.getStudentID());
+                        attStmt.addBatch();
+                    }
+                }
+                attStmt.executeBatch();
+                attStmt.close();
+            }
+
+            con.commit();
+            return true;
+        } catch (Exception e) {
+            if (con != null) {
+                try {
+                    con.rollback();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
                 }
             }
+            e.printStackTrace();
             return false;
+        } finally {
+            if (con != null) {
+                try {
+                    con.setAutoCommit(true);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
         }
-
-        completedSessions.add(new CompletedSession(
-                nextCompletedSessionId++, sessionDate, isSubstitution, group, scheduledSession,
-                presentStudents != null ? presentStudents : new ArrayList<>()
-        ));
-        return true;
     }
 }
