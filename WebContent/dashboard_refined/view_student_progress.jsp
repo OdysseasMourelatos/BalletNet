@@ -406,7 +406,7 @@ if (showCountdown) {
                     <div class="eval-summary-box rounded-4 p-3 p-md-4">
                         <% if (latestProgress == null) { %>
                         <p class="mb-0 text-muted small">
-                            <i class="bi bi-info-circle text-ballet me-2"></i>Δεν έχει καταγραφεί ακόμη αξιολόγηση από τη διδάσκουσα για αυτό το τμήμα.
+                            <i class="bi bi-info-circle text-ballet me-2"></i>Δεν έχει καταγραφεί ακόμη ατομική αξιολόγηση για αυτό το τμήμα. Εδώ θα προβάλλονται τα σχόλια προόδου και η ετοιμότητά σου για τις εξετάσεις RAD.
                         </p>
                         <% } else {
                             String rc = readinessColor(latestProgress.getReadinessLevel());
@@ -441,7 +441,7 @@ if (showCountdown) {
                 <!-- Upcoming Exams & Status Section («extend») -->
                 <section>
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="fw-bold mb-0 text-ballet">Επερχόμενες Εξετάσεις &amp; Κατάσταση (View Upcoming Exams &amp; Status)</h4>
+                        <h4 class="fw-bold mb-0 text-ballet">Επερχόμενες Εξετάσεις &amp; Κατάσταση</h4>
                     </div>
 
                     <div id="examStatus" aria-live="polite">
