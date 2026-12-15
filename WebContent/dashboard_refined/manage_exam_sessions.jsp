@@ -50,8 +50,9 @@
     DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm");
 
     /* Υπολογισμός αντίστροφης μέτρησης μέχρι την πλησιέστερη επερχόμενη εξέταση */
-    LocalDateTime nextExamStart = LocalDateTime.of(2026, 12, 14, 10, 0);
-    String rangeText = "14/12/2026 → 19/12/2026";
+    LocalDateTime now = LocalDateTime.now();
+    LocalDateTime nextExamStart = null;
+    String rangeText = "Δεν υπάρχουν προγραμματισμένες εξετάσεις";
     if (examSessions != null && !examSessions.isEmpty()) {
         ExamSession first = examSessions.get(0);
         ExamSession last = examSessions.get(examSessions.size() - 1);
@@ -60,18 +61,22 @@
         }
         for (ExamSession ex : examSessions) {
             if (ex != null && ex.getExamDate() != null && ex.getStartTime() != null
-                    && !"Ολοκληρωμένη".equals(ex.getStatus())
-                    && !ex.getExamDate().isBefore(LocalDate.now())) {
-                nextExamStart = LocalDateTime.of(ex.getExamDate(), ex.getStartTime());
-                break;
+                    && !"Ολοκληρωμένη".equals(ex.getStatus())) {
+                LocalDateTime candidate = LocalDateTime.of(ex.getExamDate(), ex.getStartTime());
+                if (candidate.isAfter(now)) {
+                    nextExamStart = candidate;
+                    break;
+                }
             }
         }
     }
-    long initialRemainingSeconds = Math.max(0, Duration.between(LocalDateTime.now(), nextExamStart).getSeconds());
+    long initialRemainingSeconds = (nextExamStart != null)
+            ? Math.max(0, Duration.between(now, nextExamStart).getSeconds())
+            : 0;
     long totalWindowSeconds = Math.max(30L * 24L * 3600L, initialRemainingSeconds);
-    int initialPercent = (totalWindowSeconds > 0)
-            ? (int) Math.min(100, Math.max(0, Math.round(((totalWindowSeconds - initialRemainingSeconds) * 100.0) / totalWindowSeconds)))
-            : 100;
+    int initialPercent = (initialRemainingSeconds == 0)
+            ? 100
+            : (int) Math.min(100, Math.max(0, Math.round(((totalWindowSeconds - initialRemainingSeconds) * 100.0) / totalWindowSeconds)));
 
     String successParam = request.getParameter("success");
     String errorParam = request.getParameter("error");
@@ -119,7 +124,7 @@
                     </div>
 
                     <!-- Live Digital Timer -->
-                    <div class="countdown-digits-row">
+                    <div class="countdown-digits-row" id="countdownDigitsRow">
                         <div class="countdown-unit">
                             <span class="countdown-num" id="cdDays">00</span>
                             <span class="countdown-lbl">D</span>
@@ -139,6 +144,13 @@
                             <span class="countdown-num" id="cdSeconds">00</span>
                             <span class="countdown-lbl">S</span>
                         </div>
+                    </div>
+
+                    <!-- Exam Day Banner (when countdown reaches 00) -->
+                    <div id="countdownZeroBanner"
+                        class="d-none align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-success-subtle text-success border border-success-subtle fw-semibold">
+                        <i class="bi bi-stars fs-5"></i>
+                        <span>Η εξέταση είναι εδώ! Καλή επιτυχία στις υποψήφιες!</span>
                     </div>
 
                     <!-- Segmented Vertical Tick Bar -->
@@ -455,7 +467,28 @@
         }
 
         function updateTimerDisplay() {
-            if (remainingSeconds > 0) remainingSeconds--;
+            const digitsRow = document.getElementById('countdownDigitsRow');
+            const zeroBanner = document.getElementById('countdownZeroBanner');
+
+            if (remainingSeconds <= 0) {
+                if (digitsRow) digitsRow.classList.add('d-none');
+                if (zeroBanner) {
+                    zeroBanner.classList.remove('d-none');
+                    zeroBanner.classList.add('d-flex');
+                }
+                if (currentPercentage !== 100) {
+                    currentPercentage = 100;
+                    renderCountdownTicks(100);
+                }
+                return;
+            }
+
+            if (digitsRow) digitsRow.classList.remove('d-none');
+            if (zeroBanner) {
+                zeroBanner.classList.add('d-none');
+                zeroBanner.classList.remove('d-flex');
+            }
+
             const d = Math.floor(remainingSeconds / 86400);
             const h = Math.floor((remainingSeconds % 86400) / 3600);
             const m = Math.floor((remainingSeconds % 3600) / 60);
@@ -465,6 +498,8 @@
             document.getElementById('cdHours').innerText = String(h).padStart(2, '0');
             document.getElementById('cdMinutes').innerText = String(m).padStart(2, '0');
             document.getElementById('cdSeconds').innerText = String(s).padStart(2, '0');
+
+            remainingSeconds--;
 
             if (!customCountdownMode) {
                 const autoPct = computeAutoPercent(remainingSeconds);
@@ -476,10 +511,11 @@
         }
 
         function applyCustomCountdown() {
-            const daysVal = Math.max(0, parseInt(document.getElementById('cdDaysInput').value, 10) || 0);
+            const parsedDays = parseInt(document.getElementById('cdDaysInput').value, 10);
+            const daysVal = isNaN(parsedDays) ? 0 : Math.max(0, parsedDays);
             const pctVal = Math.min(100, Math.max(1, parseInt(document.getElementById('cdPctInput').value, 10) || <%= initialPercent %>));
-            remainingSeconds = (daysVal * 86400) + (3 * 3600) + (11 * 60);
-            currentPercentage = pctVal;
+            remainingSeconds = (daysVal === 0) ? 0 : (daysVal * 86400) + (3 * 3600) + (11 * 60);
+            currentPercentage = (daysVal === 0) ? 100 : pctVal;
             customCountdownMode = true;
             renderCountdownTicks(currentPercentage);
             updateTimerDisplay();
