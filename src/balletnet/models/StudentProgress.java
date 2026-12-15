@@ -3,6 +3,10 @@ package balletnet.models;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Domain model representing a timestamped individual technical evaluation for a student
+ * within a course group (mapped to the append-only {@code student_progress} table).
+ */
 public class StudentProgress {
     private int progressID;
     private LocalDateTime evaluatedAt;
@@ -14,6 +18,18 @@ public class StudentProgress {
     private CourseGroup courseGroup;
     private Teacher teacher;
 
+    /**
+     * Constructs a {@code StudentProgress} evaluation record.
+     *
+     * @param progressID       the unique evaluation identifier
+     * @param evaluatedAt      the timestamp when the evaluation was submitted
+     * @param readinessLevel   technical readiness label (e.g. {@code Προχωρημένη}, {@code Υπό εξέλιξη})
+     * @param isExamReady      {@code true} if the student is certified ready for certification exams
+     * @param personalComments personalized instructor feedback
+     * @param student          the evaluated {@link Student}
+     * @param courseGroup      the {@link CourseGroup} context
+     * @param teacher          the evaluating {@link Teacher}
+     */
     public StudentProgress(int progressID, LocalDateTime evaluatedAt, String readinessLevel,
                            boolean isExamReady, String personalComments,
                            Student student, CourseGroup courseGroup, Teacher teacher) {
@@ -91,7 +107,12 @@ public class StudentProgress {
         this.teacher = teacher;
     }
 
-    // StudentProgress Methods defined in Class Diagram
+    /**
+     * Selects the most recent {@code StudentProgress} entry from a list based on {@link #evaluatedAt}.
+     *
+     * @param history list of student evaluation records
+     * @return the latest evaluation record, or {@code null} if {@code history} is {@code null} or empty
+     */
     public static StudentProgress getLatest(List<StudentProgress> history) {
         if (history == null || history.isEmpty()) {
             return null;

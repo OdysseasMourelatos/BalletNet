@@ -4,6 +4,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Domain model representing an actual conducted class session and its attendance roster
+ * (mapped to the {@code completed_sessions} and {@code session_attendance} tables).
+ */
 public class CompletedSession {
     private int completedSessionID;
     private LocalDate sessionDate;
@@ -13,6 +17,16 @@ public class CompletedSession {
     private ScheduledSession scheduledSession;
     private List<Student> presentStudents;
 
+    /**
+     * Constructs a {@code CompletedSession} record.
+     *
+     * @param completedSessionID the unique completed session identifier
+     * @param sessionDate        the date on which the class was held
+     * @param isSubstitution     {@code true} if taught by a substitute instructor
+     * @param courseGroup        the associated {@link CourseGroup}
+     * @param scheduledSession   the optional originating {@link ScheduledSession}
+     * @param presentStudents    the list of students marked present (initialized empty if {@code null})
+     */
     public CompletedSession(int completedSessionID, LocalDate sessionDate, boolean isSubstitution,
                             CourseGroup courseGroup, ScheduledSession scheduledSession,
                             List<Student> presentStudents) {
@@ -72,7 +86,11 @@ public class CompletedSession {
         this.presentStudents = presentStudents;
     }
 
-    // CompletedSession Methods defined in Class Diagram
+    /**
+     * Returns the total number of students marked present in this session.
+     *
+     * @return count of present students
+     */
     public int getPresentCount() {
         return (this.presentStudents != null) ? this.presentStudents.size() : 0;
     }

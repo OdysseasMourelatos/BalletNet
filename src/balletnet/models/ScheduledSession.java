@@ -2,6 +2,10 @@ package balletnet.models;
 
 import java.time.LocalTime;
 
+/**
+ * Domain model representing a weekly scheduled class session
+ * (mapped to the {@code scheduled_sessions} table).
+ */
 public class ScheduledSession {
     private int sessionID;
     private String dayOfWeek;
@@ -13,6 +17,18 @@ public class ScheduledSession {
     private CourseGroup courseGroup;
     private Teacher teacher;
 
+    /**
+     * Constructs a {@code ScheduledSession} instance.
+     *
+     * @param sessionID      the unique scheduled session identifier
+     * @param dayOfWeek      the Greek day of week (e.g. {@code Δευτέρα})
+     * @param startTime      the session start time
+     * @param endTime        the session end time
+     * @param roomName       the assigned studio room name
+     * @param isSubstitution {@code true} if the session is covered by a substitute teacher
+     * @param courseGroup    the associated {@link CourseGroup}
+     * @param teacher        the assigned {@link Teacher}
+     */
     public ScheduledSession(int sessionID, String dayOfWeek, LocalTime startTime, LocalTime endTime,
                             String roomName, boolean isSubstitution, CourseGroup courseGroup, Teacher teacher) {
         this.sessionID = sessionID;

@@ -3,6 +3,10 @@ package balletnet.models;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Domain model representing an instructional dance course group
+ * (mapped to the {@code course_groups} table).
+ */
 public class CourseGroup {
     private int groupID;
     private String level;
@@ -11,6 +15,15 @@ public class CourseGroup {
     private List<Student> students;
     private List<Teacher> teachers;
 
+    /**
+     * Constructs a {@code CourseGroup} with optional student and teacher rosters.
+     *
+     * @param groupID  the unique course group identifier
+     * @param level    the syllabus level / title (e.g. RAD Intermediate Foundation)
+     * @param capacity the maximum number of students allowed in the group
+     * @param students the list of enrolled students (initialized empty if {@code null})
+     * @param teachers the list of assigned teachers (initialized empty if {@code null})
+     */
     public CourseGroup(int groupID, String level, int capacity, List<Student> students, List<Teacher> teachers) {
         this.groupID = groupID;
         this.level = level;
@@ -59,11 +72,20 @@ public class CourseGroup {
         this.teachers = teachers;
     }
 
-    // CourseGroup Methods defined in Class Diagram
+    /**
+     * Returns the number of currently enrolled students in this course group.
+     *
+     * @return count of active enrollments
+     */
     public int getActiveEnrollmentsCount() {
         return (this.students != null) ? this.students.size() : 0;
     }
 
+    /**
+     * Checks whether the group still has open capacity for another student.
+     *
+     * @return {@code true} if active enrollments are below {@link #capacity}
+     */
     public boolean hasAvailableCapacity() {
         return getActiveEnrollmentsCount() < this.capacity;
     }
