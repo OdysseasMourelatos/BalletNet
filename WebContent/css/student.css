@@ -458,3 +458,57 @@
         border: 1px solid #dee2e6 !important;
     }
 }
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    main.container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Διάταξη 2 στηλών στην εκτύπωση ώστε να χωράνε στην 1η σελίδα */
+    #scheduleWrapper {
+        display: flex !important;
+        flex-wrap: wrap !important;
+    }
+
+    #scheduleWrapper > article {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Αποτροπή κοψίματος καρτών στη μέση σε αλλαγή σελίδας */
+    .schedule-card,
+    .profile-band {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    /* Πιο συμμαζεμένα περιθώρια για A4 */
+    .card-body {
+        padding: 1rem !important;
+    }
+
+    .schedule-card .card-header {
+        padding: 0.6rem 1rem !important;
+    }
+
+    .schedule-card .card-body {
+        padding: 0.85rem 1rem !important;
+    }
+}

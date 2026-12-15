@@ -377,6 +377,50 @@
 .empty-state .btn-ballet, .empty-state .btn-outline-secondary { transition: transform .15s ease, box-shadow .15s ease; }
 .empty-state .btn-ballet:hover, .empty-state .btn-outline-secondary:hover { transform: translateY(-2px); }
 
+@media (max-width: 767.98px) {
+    .empty-state {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+        padding-left: 0.25rem !important;
+        padding-right: 0.25rem !important;
+    }
+
+    .empty-state .es-badge {
+        width: 68px;
+        height: 68px;
+        margin-bottom: 1.15rem !important;
+        box-shadow: 0 0 0 9px rgba(139, 90, 131, 0.05), 0 0 0 18px rgba(139, 90, 131, 0.025);
+    }
+
+    .empty-state .es-badge i { font-size: 1.85rem; }
+    .empty-state .es-title { font-size: 1.25rem; margin-bottom: 0.6rem !important; }
+    .empty-state .es-text { font-size: 0.84rem; line-height: 1.5; margin-bottom: 1.15rem !important; }
+
+    .empty-state .es-feature { padding: 0.7rem 0.85rem; border-radius: 0.85rem; }
+    .empty-state .es-feature .es-ico { width: 34px; height: 34px; font-size: 1rem; border-radius: 10px; }
+
+    .empty-state .rounded-pill.bg-light {
+        border-radius: 0.8rem !important;
+        font-size: 0.74rem;
+        padding: 0.45rem 0.75rem !important;
+        margin-bottom: 1.15rem !important;
+        text-align: left;
+    }
+
+    .empty-state .d-flex.flex-wrap {
+        flex-direction: column;
+        gap: 0.55rem !important;
+    }
+
+    .empty-state .d-flex.flex-wrap .btn {
+        width: 100%;
+        justify-content: center;
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
+        font-size: 0.85rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .empty-state .btn-ballet:hover, .empty-state .btn-outline-secondary:hover { transform: none; }
 }

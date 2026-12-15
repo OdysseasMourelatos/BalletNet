@@ -430,17 +430,11 @@ if (studentGroups.size() == 1) {
 
                 const useTwoCols = (count === 2 || count === 4);
                 scheduleRows.forEach(row => {
-                    const classMatch = classSelect.value === 'all' || row.dataset.class === classSelect.value;
-                    const dayMatch = daySelect.value === 'all' || row.dataset.day === daySelect.value;
-                    const visible = classMatch && dayMatch;
-                    row.classList.toggle('d-none', !visible);
-                    if (visible) {
+                    if (!row.classList.contains('d-none')) {
                         row.classList.toggle('col-lg-6', useTwoCols);
                         row.classList.toggle('col-lg-4', !useTwoCols);
-                        count++;
                     }
                 });
-
 
                 document.getElementById('scheduleWrapper').classList.toggle('d-none', count === 0);
                 document.getElementById('emptySchedule').classList.toggle('d-none', count !== 0);
