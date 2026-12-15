@@ -260,38 +260,9 @@ if (studentGroups.size() == 1) {
                 </ul>
 
                 <% if (studentGroups.isEmpty()) { %>
-                <!-- Καμία εγγραφή (ευθυγραμμισμένο με .empty-state) -->
-                <div class="empty-state text-center mx-auto py-4 py-md-5 px-3">
-                    <div class="es-badge mb-4">
-                        <i class="bi bi-calendar2-x"></i>
-                    </div>
-                    <h3 class="es-title fw-bold mb-2">Δεν είσαι εγγεγραμμένη σε κάποιο τμήμα</h3>
-                    <p class="es-text text-muted small mb-4">
-                        Μόλις η Γραμματεία ολοκληρώσει την εγγραφή σου σε τμήμα σπουδών RAD, θα ενεργοποιηθούν αυτόματα το ωρολόγιο πρόγραμμα και η παρακολούθηση προόδου σου.
-                    </p>
-                    <div class="row g-3 text-start mb-4">
-                        <div class="col-md-6">
-                            <div class="es-feature">
-                                <span class="es-ico"><i class="bi bi-calendar-week"></i></span>
-                                <div>
-                                    <div class="fw-semibold small text-dark">Εβδομαδιαίο Πρόγραμμα</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Ημέρες, ώρες, αίθουσες &amp; αναπληρώσεις</div>
-                                </div>
-                                <i class="bi bi-lock-fill es-lock"></i>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="es-feature">
-                                <span class="es-ico"><i class="bi bi-award"></i></span>
-                                <div>
-                                    <div class="fw-semibold small text-dark">Ύλη &amp; Εξετάσεις RAD</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Κάλυψη ύλης, αξιολογήσεις &amp; ημερομηνίες εξετάσεων</div>
-                                </div>
-                                <i class="bi bi-lock-fill es-lock"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                String emptyStateRefreshPath = "/view-student-schedule";
+                %>
+                    <%@ include file="../includes/student_empty_state.jsp" %>
                 <% } else { %>
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
