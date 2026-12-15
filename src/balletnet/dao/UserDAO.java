@@ -7,16 +7,17 @@ import java.util.List;
 import balletnet.models.*;
 
 /**
- * UserService provides all the necessary methods related to users.
+ * UserDAO provides all the necessary database access methods related to users.
  *
  * @version 1.0
  */
 public class UserDAO {
 
     /**
-     * This method returns a List with all Users
+     * This method returns a List with all Users.
      *
-     * @return List<User>
+     * @return List&lt;User&gt;
+     * @throws Exception if a database access error occurs
      */
     public List<User> getUsers() throws Exception {
         List<User> users = new ArrayList<>();
@@ -27,16 +28,16 @@ public class UserDAO {
     }
 
     /**
-	 * This method is used to authenticate a user.
-	 * 
-	 * @param username, String
-	 * @param password, String
-	 * @return User, the User object
-	 * @throws Exception, if the credentials are not valid
-	 */
-	public User authenticate(String username, String password) throws Exception {
+     * This method is used to authenticate a user.
+     *
+     * @param username the user's username
+     * @param password the user's password
+     * @return User the authenticated User object (Secretary, Teacher, or Student)
+     * @throws Exception if the credentials are not valid
+     */
+    public User authenticate(String username, String password) throws Exception {
 
-		DatabaseConnection db = new DatabaseConnection();
+        DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
 
         // Define the parameterized SELECT query.
@@ -60,7 +61,7 @@ public class UserDAO {
             if (!rs.next()) {
                 // Close ResultSet and PreparedStatement
                 rs.close();
-                stmt.close(); 
+                stmt.close();
                 throw new Exception("Wrong username or password");
             }
 
@@ -135,14 +136,15 @@ public class UserDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }       
-	
-	} //End of authenticate
+        }
+
+    } //End of authenticate
 
     /**
-     * This method returns a List with all Secretaries
-     * 
-     * @return List<Secretary>
+     * This method returns a List with all Secretaries.
+     *
+     * @return List&lt;Secretary&gt;
+     * @throws Exception if a database access error occurs
      */
     public List<Secretary> getSecretaries() throws Exception {
         List<Secretary> secretaries = new ArrayList<>();
@@ -156,12 +158,12 @@ public class UserDAO {
             PreparedStatement stmt = con.prepareStatement(sql);
             ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) {                               
-                secretaries.add(new Secretary(rs.getInt("user_id"), 
-									rs.getString("username"), 
-									rs.getString("password"), 
-									rs.getString("first_name"), 
-									rs.getString("last_name"),
+            while (rs.next()) {
+                secretaries.add(new Secretary(rs.getInt("user_id"),
+                                    rs.getString("username"),
+                                    null,
+                                    rs.getString("first_name"),
+                                    rs.getString("last_name"),
                                     rs.getString("email"),
                                     rs.getInt("secretary_id")));
             }
@@ -179,13 +181,14 @@ public class UserDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }    
-	}
+        }
+    }
 
     /**
-     * This method returns a List with all Teachers
+     * This method returns a List with all Teachers.
      *
-     * @return List<Teacher>
+     * @return List&lt;Teacher&gt;
+     * @throws Exception if a database access error occurs
      */
     public List<Teacher> getTeachers() throws Exception {
         List<Teacher> teachers = new ArrayList<>();
@@ -199,12 +202,12 @@ public class UserDAO {
             PreparedStatement stmt = con.prepareStatement(sql);
             ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) {                               
-                teachers.add(new Teacher(rs.getInt("user_id"), 
-									rs.getString("username"), 
-									rs.getString("password"), 
-									rs.getString("first_name"), 
-									rs.getString("last_name"),
+            while (rs.next()) {
+                teachers.add(new Teacher(rs.getInt("user_id"),
+                                    rs.getString("username"),
+                                    null,
+                                    rs.getString("first_name"),
+                                    rs.getString("last_name"),
                                     rs.getString("email"),
                                     rs.getInt("teacher_id"),
                                     rs.getString("specialization")));
@@ -223,13 +226,14 @@ public class UserDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }    
-	}
+        }
+    }
 
     /**
-     * This method returns a List with all Students
-     * 
-     * @return List<Student>
+     * This method returns a List with all Students.
+     *
+     * @return List&lt;Student&gt;
+     * @throws Exception if a database access error occurs
      */
     public List<Student> getStudents() throws Exception {
         List<Student> students = new ArrayList<>();
@@ -243,12 +247,12 @@ public class UserDAO {
             PreparedStatement stmt = con.prepareStatement(sql);
             ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) {                               
-                students.add(new Student(rs.getInt("user_id"), 
-									rs.getString("username"), 
-									rs.getString("password"), 
-									rs.getString("first_name"), 
-									rs.getString("last_name"),
+            while (rs.next()) {
+                students.add(new Student(rs.getInt("user_id"),
+                                    rs.getString("username"),
+                                    null,
+                                    rs.getString("first_name"),
+                                    rs.getString("last_name"),
                                     rs.getString("email"),
                                     rs.getInt("student_id"),
                                     rs.getInt("age")));
@@ -267,9 +271,16 @@ public class UserDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }    
-	}
+        }
+    }
 
+    /**
+     * Checks whether a given username or email is already registered (case-insensitive).
+     *
+     * @param username the username to check
+     * @param email    the email address to check
+     * @return {@code true} if either value exists or is {@code null}; {@code false} otherwise
+     */
     public boolean usernameOrEmailExists(String username, String email) {
         if (username == null || email == null) {
             return true;
@@ -287,6 +298,18 @@ public class UserDAO {
         return false;
     }
 
+    /**
+     * Creates a new student account across the {@code users} and {@code students} tables
+     * within a single database transaction.
+     *
+     * @param firstName the student's first name
+     * @param lastName  the student's last name
+     * @param username  the desired unique username
+     * @param password  the account password
+     * @param email     the desired unique email address
+     * @param age       the student's age
+     * @return the newly created {@link Student} object, or {@code null} if creation fails or duplicates exist
+     */
     public Student createStudent(String firstName, String lastName, String username, String password, String email, int age) {
         if (usernameOrEmailExists(username, email)) {
             return null;
@@ -366,6 +389,18 @@ public class UserDAO {
         }
     }
 
+    /**
+     * Creates a new teacher account across the {@code users} and {@code teachers} tables
+     * within a single database transaction.
+     *
+     * @param firstName      the teacher's first name
+     * @param lastName       the teacher's last name
+     * @param username       the desired unique username
+     * @param password       the account password
+     * @param email          the desired unique email address
+     * @param specialization the teacher's dance specialization
+     * @return the newly created {@link Teacher} object, or {@code null} if creation fails or duplicates exist
+     */
     public Teacher createTeacher(String firstName, String lastName, String username, String password, String email, String specialization) {
         if (usernameOrEmailExists(username, email)) {
             return null;
@@ -445,6 +480,12 @@ public class UserDAO {
         }
     }
 
+    /**
+     * Finds a student by their {@code studentID}.
+     *
+     * @param studentID the student's ID
+     * @return the matching {@link Student}, or {@code null} if not found
+     */
     public Student getStudentById(int studentID) {
         try {
             for (Student s : getStudents()) {
@@ -458,6 +499,12 @@ public class UserDAO {
         return null;
     }
 
+    /**
+     * Finds a teacher by their {@code teacherID}.
+     *
+     * @param teacherID the teacher's ID
+     * @return the matching {@link Teacher}, or {@code null} if not found
+     */
     public Teacher getTeacherById(int teacherID) {
         try {
             for (Teacher t : getTeachers()) {

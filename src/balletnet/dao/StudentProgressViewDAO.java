@@ -16,13 +16,15 @@ import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
 
 /**
- * DAO για τη σελίδα "View Syllabus & Personal Progress" της μαθήτριας.
- * Όλα τα queries είναι ανά μαθήτρια (studentID) και ανά τμήμα (groupID).
- * Η πρόοδος της ύλης του τμήματος διαβάζεται από το υπάρχον SyllabusProgressDAO.
+ * Data Access Object (DAO) for the student's "View Syllabus & Personal Progress" page.
+ * All queries are scoped per student ({@code studentID}) and course group ({@code groupID}).
+ * Group-level syllabus coverage is retrieved separately via {@link SyllabusProgressDAO}.
  */
 public class StudentProgressViewDAO {
 
-    /** Μία γραμμή του "Αναλυτικού Ημερολογίου Παρουσιών". */
+    /**
+     * Represents a single row in the student's detailed attendance log.
+     */
     public static class AttendanceRecord {
         private final LocalDate sessionDate;
         private final boolean substitution;
@@ -40,8 +42,13 @@ public class StudentProgressViewDAO {
     }
 
     /**
-     * Το ιστορικό αξιολογήσεων της μαθήτριας στο τμήμα, πιο πρόσφατη πρώτη.
-     * Το στοιχείο 0 της λίστας είναι η τελευταία αξιολόγηση.
+     * Retrieves the student's personal progress evaluation history within the specified course group,
+     * ordered from the most recent evaluation to the oldest (index 0 holds the latest evaluation).
+     *
+     * @param student     the student whose evaluations are queried
+     * @param courseGroup the course group context
+     * @return a descending list of {@link StudentProgress} records; empty list if either argument is {@code null}
+     * @throws Exception if a database access error occurs
      */
     public List<StudentProgress> getProgressHistoryByStudent(Student student, CourseGroup courseGroup) throws Exception {
         List<StudentProgress> history = new ArrayList<>();
@@ -74,7 +81,7 @@ public class StudentProgressViewDAO {
                     teacher = new Teacher(
                             rs.getInt("user_id"),
                             rs.getString("username"),
-                            null, // δεν διαβάζουμε ποτέ τον κωδικό της διδάσκουσας
+                            null, // Never load the teacher's password hash into memory
                             rs.getString("first_name"),
                             rs.getString("last_name"),
                             rs.getString("email"),
@@ -113,9 +120,14 @@ public class StudentProgressViewDAO {
     }
 
     /**
-     * Παρουσίες της μαθήτριας στο τμήμα: {attended, total}.
-     * Μετράνε μόνο οι συνεδρίες από την ημερομηνία εγγραφής και μετά
-     * (ίδιος κανόνας με το CompletedSessionDAO).
+     * Computes the student's attendance counts within a course group as {@code {attended, total}}.
+     * Only completed sessions occurring on or after the student's {@code enrollment_date} are counted
+     * (matching the business rule in {@code CompletedSessionDAO}).
+     *
+     * @param studentID the student's ID
+     * @param groupID   the course group's ID
+     * @return a two-element {@code int[]} array containing {@code [attendedSessions, totalSessions]}
+     * @throws Exception if a database access error occurs
      */
     public int[] getAttendanceSummary(int studentID, int groupID) throws Exception {
         DatabaseConnection db = new DatabaseConnection();
@@ -163,8 +175,13 @@ public class StudentProgressViewDAO {
     }
 
     /**
-     * Αναλυτικό ημερολόγιο παρουσιών (πιο πρόσφατη συνεδρία πρώτη):
-     * για κάθε ολοκληρωμένη συνεδρία από την ημερομηνία εγγραφής, αν ήταν παρούσα.
+     * Retrieves the student's detailed session-by-session attendance log for a course group
+     * (most recent session first), covering all completed sessions on or after {@code enrollment_date}.
+     *
+     * @param studentID the student's ID
+     * @param groupID   the course group's ID
+     * @return a descending list of {@link AttendanceRecord} entries
+     * @throws Exception if a database access error occurs
      */
     public List<AttendanceRecord> getAttendanceHistory(int studentID, int groupID) throws Exception {
         List<AttendanceRecord> records = new ArrayList<>();
@@ -215,13 +232,17 @@ public class StudentProgressViewDAO {
     }
 
     /**
-     * Η επόμενη προγραμματισμένη εξέταση του τμήματος (null αν δεν υπάρχει).
+     * Retrieves the next upcoming scheduled exam session for the specified course group,
+     * excluding past dates and sessions already marked as completed ({@code "Ολοκληρωμένη"}).
+     *
+     * @param groupID the course group's ID
+     * @return the earliest upcoming {@link ExamSession}, or {@code null} if none is scheduled
      */
     public ExamSession getUpcomingExam(int groupID) {
         LocalDate today = LocalDate.now();
         ExamSessionDAO examSessionDAO = new ExamSessionDAO();
 
-        // Η getAllExamSessions() επιστρέφει τις εξετάσεις από τη βάση ταξινομημένες ανά ημερομηνία και ώρα.
+        // getAllExamSessions() returns sessions from the database sorted by exam_date and start_time ascending.
         for (ExamSession exam : examSessionDAO.getAllExamSessions()) {
             if (exam.getCourseGroup() != null
                     && exam.getCourseGroup().getGroupID() == groupID

@@ -13,15 +13,19 @@ import balletnet.models.ScheduledSession;
 import balletnet.models.Teacher;
 
 /**
- * DAO για τη σελίδα "View Personal Schedule" της μαθήτριας.
- * Διαβάζει από τη MySQL (JDBC) τα τμήματα στα οποία είναι εγγεγραμμένη
- * και το εβδομαδιαίο πρόγραμμα αυτών των τμημάτων.
+ * Data Access Object (DAO) for the student's "View Personal Schedule" page.
+ * Queries MySQL via JDBC to retrieve the course groups a student is enrolled in
+ * along with their weekly scheduled sessions.
  */
 public class StudentScheduleDAO {
 
     /**
-     * Τα τμήματα στα οποία είναι εγγεγραμμένη η μαθήτρια (με τους διδάσκοντές τους).
-     * Η λίστα students των CourseGroup μένει κενή (δεν χρειάζεται εδώ).
+     * Retrieves all course groups in which the given student is enrolled, populated with their assigned teachers.
+     * The {@code students} list on each {@link CourseGroup} is left empty as it is not needed in this view.
+     *
+     * @param studentID the student's ID
+     * @return a list of {@link CourseGroup} objects ordered by {@code group_id}
+     * @throws Exception if a database access error occurs
      */
     public List<CourseGroup> getCourseGroupsByStudent(int studentID) throws Exception {
         List<CourseGroup> groups = new ArrayList<>();
@@ -86,8 +90,12 @@ public class StudentScheduleDAO {
     }
 
     /**
-     * Το εβδομαδιαίο πρόγραμμα όλων των τμημάτων της μαθήτριας,
-     * ταξινομημένο ανά ημέρα της εβδομάδας και ώρα έναρξης.
+     * Retrieves the weekly class schedule across all course groups in which the student is enrolled,
+     * ordered chronologically by Greek day of the week (Monday through Sunday) and start time.
+     *
+     * @param studentID the student's ID
+     * @return a list of {@link ScheduledSession} entries for the student
+     * @throws Exception if a database access error occurs
      */
     public List<ScheduledSession> getSessionsByStudent(int studentID) throws Exception {
         List<ScheduledSession> sessions = new ArrayList<>();
@@ -157,7 +165,9 @@ public class StudentScheduleDAO {
         }
     }
 
-    // Ο κωδικός (password) δεν διαβάζεται ποτέ από εδώ: δεν χρειάζεται στη student πλευρά.
+    /**
+     * Maps a {@link ResultSet} row to a {@link Teacher} domain object without loading the password hash.
+     */
     private Teacher buildTeacher(ResultSet rs) throws Exception {
         return new Teacher(
                 rs.getInt("user_id"),
