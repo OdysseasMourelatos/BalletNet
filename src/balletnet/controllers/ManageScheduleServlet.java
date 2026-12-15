@@ -44,13 +44,13 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
         Map<Integer, List<CompletedSession>> completedByGroup = new HashMap<>();
         Map<Integer, List<Student>> studentsByGroup = new HashMap<>();
 
-        for (CourseGroup group : courseGroupDAO.getCourseGroups()) {
-            try {
+        try {
+            for (CourseGroup group : courseGroupDAO.getCourseGroups()) {
                 completedByGroup.put(group.getGroupID(), completedSessionDAO.getCompletedSessionsByCourseGroup(group.getGroupID()));
-            } catch (Exception e) {
-                e.printStackTrace();
+                studentsByGroup.put(group.getGroupID(), group.getStudents());
             }
-            studentsByGroup.put(group.getGroupID(), group.getStudents());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
         request.setAttribute("schedule_data", true);

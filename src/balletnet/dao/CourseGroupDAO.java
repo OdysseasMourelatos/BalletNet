@@ -12,11 +12,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Data Access Object (DAO) for managing course groups, their enrolled students,
+ * and assigned teachers (mapped to {@code course_groups}, {@code student_enrollments},
+ * and {@code teacher_course_groups}).
+ */
 public class CourseGroupDAO {
 
-    private static final List<CourseGroup> courseGroups = new ArrayList<>();
-
-    public List<CourseGroup> getCourseGroups() {
+    /**
+     * Retrieves all course groups from the database, each fully populated with its
+     * enrolled students and assigned teachers, ordered by {@code group_id}.
+     *
+     * @return a list of all {@link CourseGroup} objects
+     * @throws Exception if a database access error occurs
+     */
+    public List<CourseGroup> getCourseGroups() throws Exception {
         List<Integer> groupIds = new ArrayList<>();
         DatabaseConnection db = null;
         Connection con = null;
@@ -33,8 +43,7 @@ public class CourseGroupDAO {
             rs.close();
             stmt.close();
         } catch (Exception e) {
-            e.printStackTrace();
-            return courseGroups;
+            throw new Exception(e.getMessage());
         } finally {
             if (db != null) {
                 try {
@@ -47,19 +56,23 @@ public class CourseGroupDAO {
 
         List<CourseGroup> groups = new ArrayList<>();
         for (Integer groupId : groupIds) {
-            try {
-                CourseGroup fullGroup = getCourseGroupByGroupID(groupId);
-                if (fullGroup != null) {
-                    groups.add(fullGroup);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+            CourseGroup fullGroup = getCourseGroupByGroupID(groupId);
+            if (fullGroup != null) {
+                groups.add(fullGroup);
             }
         }
-        return groups.isEmpty() ? courseGroups : groups;
+        return groups;
     }
 
-    public List<CourseGroup> getCourseGroupsByTeacher(Teacher teacher) throws Exception{
+    /**
+     * Retrieves the lightweight list of course groups assigned to a specific teacher
+     * (without loading each group's full student or teacher lists).
+     *
+     * @param teacher the teacher whose assigned course groups are queried
+     * @return a list of {@link CourseGroup} objects ordered by {@code group_id}; empty list if {@code teacher} is {@code null}
+     * @throws Exception if a database access error occurs
+     */
+    public List<CourseGroup> getCourseGroupsByTeacher(Teacher teacher) throws Exception {
         List<CourseGroup> groups = new ArrayList<>();
 
         if (teacher == null) return groups;
@@ -87,7 +100,7 @@ public class CourseGroupDAO {
             // Execute the SELECT query.
             ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) { 
+            while (rs.next()) {
                 groups.add(new CourseGroup(rs.getInt("group_id"), rs.getString("level"), rs.getInt("capacity"), null, null));
             }
             rs.close();
@@ -104,14 +117,22 @@ public class CourseGroupDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }        
+        }
     }
 
-    public Set<Integer> getStudentsByTeacher(Teacher teacher) throws Exception{
+    /**
+     * Retrieves the set of distinct {@code student_id}s enrolled across all course groups
+     * taught by the specified teacher.
+     *
+     * @param teacher the teacher whose students are queried
+     * @return a {@link Set} of unique student IDs; empty set if {@code teacher} is {@code null}
+     * @throws Exception if a database access error occurs
+     */
+    public Set<Integer> getStudentsByTeacher(Teacher teacher) throws Exception {
         Set<Integer> uniqueStudentIds = new HashSet<>();
-        
+
         if (teacher == null) return uniqueStudentIds;
-        
+
         DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
 
@@ -135,7 +156,7 @@ public class CourseGroupDAO {
             // Execute the SELECT query.
             ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) { 
+            while (rs.next()) {
                 uniqueStudentIds.add(rs.getInt("student_id"));
             }
             rs.close();
@@ -152,9 +173,17 @@ public class CourseGroupDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }        
+        }
     }
 
+    /**
+     * Retrieves a single course group by its {@code groupID}, fully populated with
+     * its enrolled {@link Student}s (ordered by first name) and assigned {@link Teacher}s.
+     *
+     * @param groupID the course group's ID
+     * @return the populated {@link CourseGroup}, or {@code null} if not found or {@code groupID <= 0}
+     * @throws Exception if a database access error occurs
+     */
     public CourseGroup getCourseGroupByGroupID(int groupID) throws Exception {
         if (groupID <= 0) return null;
 
@@ -166,7 +195,7 @@ public class CourseGroupDAO {
                 "WHERE group_id = ? " +
                 "LIMIT 1; ";
 
-        String sqlStudents = "SELECT u.user_id, u.username, u.password, u.first_name, u.last_name, u.email, " +
+        String sqlStudents = "SELECT u.user_id, u.username, u.first_name, u.last_name, u.email, " +
                 "s.student_id, s.age " +
                 "FROM student_enrollments se " +
                 "INNER JOIN students s ON s.student_id = se.student_id " +
@@ -174,7 +203,7 @@ public class CourseGroupDAO {
                 "WHERE se.group_id = ? " +
                 "ORDER BY first_name; ";
 
-        String sqlTeachers = "SELECT u.user_id, u.username, u.password, u.first_name, u.last_name, u.email, " +
+        String sqlTeachers = "SELECT u.user_id, u.username, u.first_name, u.last_name, u.email, " +
                 "t.teacher_id, t.specialization " +
                 "FROM teacher_course_groups tcg " +
                 "INNER JOIN teachers t ON t.teacher_id = tcg.teacher_id " +
@@ -209,7 +238,7 @@ public class CourseGroupDAO {
                 students.add(new Student(
                         rsStudents.getInt("user_id"),
                         rsStudents.getString("username"),
-                        rsStudents.getString("password"),
+                        null,
                         rsStudents.getString("first_name"),
                         rsStudents.getString("last_name"),
                         rsStudents.getString("email"),
@@ -230,7 +259,7 @@ public class CourseGroupDAO {
                 teachers.add(new Teacher(
                         rsTeachers.getInt("user_id"),
                         rsTeachers.getString("username"),
-                        rsTeachers.getString("password"),
+                        null,
                         rsTeachers.getString("first_name"),
                         rsTeachers.getString("last_name"),
                         rsTeachers.getString("email"),
@@ -254,6 +283,14 @@ public class CourseGroupDAO {
         }
     }
 
+    /**
+     * Verifies whether a given teacher is assigned to the specified course group.
+     *
+     * @param teacher the teacher to verify
+     * @param groupID the course group's ID
+     * @return {@code true} if the assignment exists in {@code teacher_course_groups}; {@code false} otherwise
+     * @throws Exception if a database access error occurs
+     */
     public boolean checkTeacherGroup(Teacher teacher, int groupID) throws Exception {
         if (teacher == null || groupID <= 0) {
             return false;
@@ -296,9 +333,16 @@ public class CourseGroupDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }        
+        }
     }
 
+    /**
+     * Searches a loaded {@link CourseGroup}'s student list for a student with the matching {@code studentID}.
+     *
+     * @param studentID   the student's ID
+     * @param courseGroup the course group containing the student list
+     * @return the matching {@link Student}, or {@code null} if not found
+     */
     public Student getStudentByStudentID(int studentID, CourseGroup courseGroup) {
         if (courseGroup == null || courseGroup.getStudents() == null) {
             return null;
@@ -311,7 +355,16 @@ public class CourseGroupDAO {
         return null;
     }
 
-    public boolean assignTeacherToGroup(Teacher teacher, CourseGroup group) {
+    /**
+     * Assigns a teacher to a course group in {@code teacher_course_groups},
+     * preventing duplicate assignments.
+     *
+     * @param teacher the teacher to assign
+     * @param group   the target course group
+     * @return {@code true} if the assignment was inserted; {@code false} if invalid or already assigned
+     * @throws Exception if a database access error occurs
+     */
+    public boolean assignTeacherToGroup(Teacher teacher, CourseGroup group) throws Exception {
         if (teacher == null || group == null) {
             return false;
         }
@@ -343,8 +396,7 @@ public class CourseGroupDAO {
             insertStmt.close();
             return rows > 0;
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new Exception(e.getMessage());
         } finally {
             if (db != null) {
                 try {
@@ -356,7 +408,15 @@ public class CourseGroupDAO {
         }
     }
 
-    public boolean removeTeacherFromGroup(int teacherID, int groupID) {
+    /**
+     * Removes a teacher's assignment from a course group in {@code teacher_course_groups}.
+     *
+     * @param teacherID the teacher's ID
+     * @param groupID   the course group's ID
+     * @return {@code true} if the assignment row was deleted; {@code false} otherwise
+     * @throws Exception if a database access error occurs
+     */
+    public boolean removeTeacherFromGroup(int teacherID, int groupID) throws Exception {
         DatabaseConnection db = null;
         Connection con = null;
         String sql = "DELETE FROM teacher_course_groups WHERE teacher_id = ? AND group_id = ?;";
@@ -371,8 +431,7 @@ public class CourseGroupDAO {
             stmt.close();
             return rows > 0;
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new Exception(e.getMessage());
         } finally {
             if (db != null) {
                 try {
