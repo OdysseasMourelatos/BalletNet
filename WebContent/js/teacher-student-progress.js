@@ -1,3 +1,5 @@
+'use strict';
+
 function updateDetailSwitchLabel(checkbox) {
     const label = document.getElementById('detailExamReadyLabel');
     if (!label) return;

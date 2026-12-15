@@ -402,57 +402,7 @@ if (studentGroups.size() == 1) {
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        'use strict';
-
-        const printBtn = document.getElementById('printSchedule');
-        if (printBtn) {
-            printBtn.addEventListener('click', () => window.print());
-        }
-
-        const daySelect = document.getElementById('daySelect');
-        const classSelect = document.getElementById('classSelect');
-
-        // Χωρίς εγγραφή δεν υπάρχουν φίλτρα ούτε κάρτες
-        if (daySelect && classSelect) {
-            const scheduleRows = [...document.querySelectorAll('#scheduleWrapper article')];
-
-            function filterSchedule() {
-                let count = 0;
-
-                scheduleRows.forEach(row => {
-                    const classMatch = classSelect.value === 'all' || row.dataset.class === classSelect.value;
-                    const dayMatch = daySelect.value === 'all' || row.dataset.day === daySelect.value;
-                    const visible = classMatch && dayMatch;
-                    row.classList.toggle('d-none', !visible);
-                    if (visible) count++;
-                });
-
-                const useTwoCols = (count === 2 || count === 4);
-                scheduleRows.forEach(row => {
-                    if (!row.classList.contains('d-none')) {
-                        row.classList.toggle('col-lg-6', useTwoCols);
-                        row.classList.toggle('col-lg-4', !useTwoCols);
-                    }
-                });
-
-                document.getElementById('scheduleWrapper').classList.toggle('d-none', count === 0);
-                document.getElementById('emptySchedule').classList.toggle('d-none', count !== 0);
-                document.getElementById('scheduleCount').textContent = count === 1 ? '1 μάθημα' : (count + ' μαθήματα');
-            }
-
-            daySelect.addEventListener('change', filterSchedule);
-            classSelect.addEventListener('change', filterSchedule);
-
-            document.getElementById('resetFilters').addEventListener('click', () => {
-                daySelect.value = 'all';
-                filterSchedule();
-                daySelect.focus();
-            });
-
-            filterSchedule();
-        }
-    </script>
+    <script src="<%= assets %>/js/view_student_schedule.js"></script>
 </body>
 
 </html>
