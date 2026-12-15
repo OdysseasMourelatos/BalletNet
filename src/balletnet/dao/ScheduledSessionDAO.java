@@ -156,30 +156,82 @@ public class ScheduledSessionDAO {
         if (roomName == null || dayOfWeek == null || startTime == null || endTime == null) {
             return false;
         }
-        for (ScheduledSession s : sessions) {
-            if (s.getRoomName().equalsIgnoreCase(roomName.trim())
-                    && s.getDayOfWeek().equalsIgnoreCase(dayOfWeek.trim())) {
-                boolean overlaps = startTime.isBefore(s.getEndTime()) && endTime.isAfter(s.getStartTime());
-                if (overlaps) {
-                    return false;
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "SELECT COUNT(*) FROM scheduled_sessions " +
+                "WHERE room_name = ? AND day_of_week = ? AND start_time < ? AND end_time > ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setString(1, roomName.trim());
+            stmt.setString(2, dayOfWeek.trim());
+            stmt.setTime(3, Time.valueOf(endTime));
+            stmt.setTime(4, Time.valueOf(startTime));
+            ResultSet rs = stmt.executeQuery();
+            boolean available = true;
+            if (rs.next()) {
+                available = rs.getInt(1) == 0;
+            }
+            rs.close();
+            stmt.close();
+            return available;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             }
         }
-        return true;
     }
 
     public boolean addSession(String dayOfWeek, LocalTime startTime, LocalTime endTime,
             String roomName, boolean isSubstitution, CourseGroup courseGroup, Teacher teacher) {
-        if (courseGroup == null || teacher == null || !endTime.isAfter(startTime)) {
+        if (courseGroup == null || teacher == null || startTime == null || endTime == null
+                || dayOfWeek == null || roomName == null || !endTime.isAfter(startTime)) {
             return false;
         }
         if (!checkRoomAvailability(roomName, dayOfWeek, startTime, endTime)) {
             return false;
         }
-        sessions.add(new ScheduledSession(
-                nextSessionId++, dayOfWeek, startTime, endTime, roomName, isSubstitution, courseGroup, teacher
-        ));
-        return true;
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "INSERT INTO scheduled_sessions " +
+                "(day_of_week, start_time, end_time, room_name, is_substitution, group_id, teacher_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?);";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setString(1, dayOfWeek.trim());
+            stmt.setTime(2, Time.valueOf(startTime));
+            stmt.setTime(3, Time.valueOf(endTime));
+            stmt.setString(4, roomName.trim());
+            stmt.setBoolean(5, isSubstitution);
+            stmt.setInt(6, courseGroup.getGroupID());
+            stmt.setInt(7, teacher.getTeacherID());
+            int rows = stmt.executeUpdate();
+            stmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 
     public boolean toggleSubstitution(int sessionID, Teacher substituteTeacher) {
@@ -187,21 +239,80 @@ public class ScheduledSessionDAO {
         if (s == null) {
             return false;
         }
-        if (s.isSubstitution()) {
-            s.setSubstitution(false);
-            if (s.getCourseGroup() != null && !s.getCourseGroup().getTeachers().isEmpty()) {
-                s.setTeacher(s.getCourseGroup().getTeachers().get(0));
-            }
-        } else {
-            s.setSubstitution(true);
+        boolean nextSubstitution = !s.isSubstitution();
+        int nextTeacherId = (s.getTeacher() != null) ? s.getTeacher().getTeacherID() : 0;
+
+        if (nextSubstitution) {
             if (substituteTeacher != null) {
-                s.setTeacher(substituteTeacher);
+                nextTeacherId = substituteTeacher.getTeacherID();
+            }
+        } else if (s.getCourseGroup() != null) {
+            try {
+                CourseGroup fullGroup = new CourseGroupDAO().getCourseGroupByGroupID(s.getCourseGroup().getGroupID());
+                if (fullGroup != null && fullGroup.getTeachers() != null && !fullGroup.getTeachers().isEmpty()) {
+                    nextTeacherId = fullGroup.getTeachers().get(0).getTeacherID();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
-        return true;
+
+        if (nextTeacherId <= 0) {
+            return false;
+        }
+
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "UPDATE scheduled_sessions SET is_substitution = ?, teacher_id = ? WHERE session_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setBoolean(1, nextSubstitution);
+            stmt.setInt(2, nextTeacherId);
+            stmt.setInt(3, sessionID);
+            int rows = stmt.executeUpdate();
+            stmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 
     public boolean deleteSession(int sessionID) {
-        return sessions.removeIf(s -> s.getSessionID() == sessionID);
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "DELETE FROM scheduled_sessions WHERE session_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, sessionID);
+            int rows = stmt.executeUpdate();
+            stmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 }
