@@ -73,18 +73,23 @@
     left: 0;
     bottom: 0;
     width: 8px;
-    background: linear-gradient(180deg, #ff5757 0%, #c8649b 100%);
+    background: linear-gradient(180deg, var(--ballet) 0%, #b57ba9 100%);
 }
 
 .countdown-pct-badge {
-    background: rgba(255, 87, 87, 0.12);
-    color: #e04462;
-    border: 1px solid rgba(255, 87, 87, 0.25);
+    background: var(--ballet-soft);
+    color: var(--ballet);
+    border: 1px solid rgba(139, 90, 131, 0.28);
     font-weight: 700;
     font-size: 0.85rem;
     padding: 0.3rem 0.85rem;
     border-radius: 50rem;
     letter-spacing: 0.02em;
+}
+
+.countdown-tick.filled {
+    background: linear-gradient(180deg, var(--ballet) 0%, var(--ballet-dark) 100%);
+    box-shadow: 0 0 6px rgba(139, 90, 131, 0.35);
 }
 
 .countdown-date-range {
@@ -147,10 +152,6 @@
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.countdown-tick.filled {
-    background: linear-gradient(180deg, #ff5757 0%, #e04462 100%);
-    box-shadow: 0 0 6px rgba(255, 87, 87, 0.35);
-}
 
 /* ---------- No Enrollments Empty State (aligned with teacher.css) ---------- */
 .empty-state {
