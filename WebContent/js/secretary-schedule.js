@@ -156,7 +156,7 @@ function buildScheduleEmailBody() {
     });
 
     return 'Αγαπητές δασκάλες και μαθήτριες,\n\n' +
-        'Σας υπενθυμίζουμε το εβδομαδιαίο ωρολόγιο πρόγραμμα της σχολής μας:\n\n' +
+        'Σας ενημερώνουμε για το εβδομαδιαίο ωρολόγιο πρόγραμμα της σχολής μας:\n\n' +
         lines.join('\n') +
         '\n\nΓια οποιαδήποτε διευκρίνιση, επικοινωνήστε με τη γραμματεία.\n\nΜε εκτίμηση,\nΗ Γραμματεία της Σχολής BalletNet';
 }
@@ -165,7 +165,7 @@ function triggerBroadcastNotification() {
     const box = document.getElementById('broadcastAlert');
     const msgSpan = box ? box.querySelector('span') : null;
 
-    const subject = 'Εβδομαδιαίο Ωρολόγιο Πρόγραμμα Σχολής - BalletNet';
+    const subject = 'Ενημέρωση Ωρολογίου Προγράμματος Σχολής - BalletNet';
     const body = buildScheduleEmailBody();
     const bcc = recipientEmails.join(',');
 

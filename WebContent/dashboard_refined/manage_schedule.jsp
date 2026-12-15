@@ -281,7 +281,7 @@
                     <button type="button"
                         class="btn btn-outline-ballet btn-sm rounded-pill px-3 fw-semibold mt-2 mt-sm-0"
                         onclick="triggerBroadcastNotification()">
-                        <i class="bi bi-bell me-1"></i> Αποστολή Υπενθύμισης Προγράμματος
+                        <i class="bi bi-bell me-1"></i> Αποστολή Ενημέρωσης / Προγράμματος
                     </button>
                 </div>
             </div>
