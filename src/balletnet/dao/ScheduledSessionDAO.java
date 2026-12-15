@@ -208,7 +208,55 @@ public class ScheduledSessionDAO {
     }
 
     /**
-     * Inserts a new weekly scheduled session after validating parameters and checking room availability.
+     * Checks whether a given teacher is free of overlapping sessions on the specified day and time window.
+     *
+     * @param teacherID the teacher's ID
+     * @param dayOfWeek the day of the week
+     * @param startTime the proposed start time
+     * @param endTime   the proposed end time
+     * @return {@code true} if the teacher has no overlapping session; {@code false} otherwise or on invalid input
+     */
+    public boolean checkTeacherAvailability(int teacherID, String dayOfWeek, LocalTime startTime, LocalTime endTime) {
+        if (teacherID <= 0 || dayOfWeek == null || startTime == null || endTime == null) {
+            return false;
+        }
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "SELECT COUNT(*) FROM scheduled_sessions " +
+                "WHERE teacher_id = ? AND day_of_week = ? AND start_time < ? AND end_time > ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, teacherID);
+            stmt.setString(2, dayOfWeek.trim());
+            stmt.setTime(3, Time.valueOf(endTime));
+            stmt.setTime(4, Time.valueOf(startTime));
+            ResultSet rs = stmt.executeQuery();
+            boolean available = true;
+            if (rs.next()) {
+                available = rs.getInt(1) == 0;
+            }
+            rs.close();
+            stmt.close();
+            return available;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    /**
+     * Inserts a new weekly scheduled session after validating parameters and checking room and teacher availability.
      *
      * @param dayOfWeek      the day of the week
      * @param startTime      the session start time
@@ -217,7 +265,7 @@ public class ScheduledSessionDAO {
      * @param isSubstitution whether the session is marked as a teacher substitution
      * @param courseGroup    the course group attending the session
      * @param teacher        the teacher leading the session
-     * @return {@code true} if the session was inserted; {@code false} if validation fails, room is occupied, or an error occurs
+     * @return {@code true} if the session was inserted; {@code false} if validation fails, a conflict exists, or an error occurs
      */
     public boolean addSession(String dayOfWeek, LocalTime startTime, LocalTime endTime,
             String roomName, boolean isSubstitution, CourseGroup courseGroup, Teacher teacher) {
@@ -226,6 +274,9 @@ public class ScheduledSessionDAO {
             return false;
         }
         if (!checkRoomAvailability(roomName, dayOfWeek, startTime, endTime)) {
+            return false;
+        }
+        if (!checkTeacherAvailability(teacher.getTeacherID(), dayOfWeek, startTime, endTime)) {
             return false;
         }
         DatabaseConnection db = null;

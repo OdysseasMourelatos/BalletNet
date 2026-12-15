@@ -1,6 +1,7 @@
 package balletnet.controllers;
 
 import java.io.IOException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -126,9 +127,24 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
 
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
                 Teacher teacher = userDAO.getTeacherById(teacherID);
+                if (group == null || teacher == null || !endTime.isAfter(startTime)) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
+                String cleanDay = dayOfWeek.trim();
+                String cleanRoom = roomName.trim();
+                if (!scheduledSessionDAO.checkRoomAvailability(cleanRoom, cleanDay, startTime, endTime)) {
+                    response.sendRedirect(ctx + "/schedule?error=room_conflict");
+                    return;
+                }
+                if (!scheduledSessionDAO.checkTeacherAvailability(teacher.getTeacherID(), cleanDay, startTime, endTime)) {
+                    response.sendRedirect(ctx + "/schedule?error=teacher_conflict");
+                    return;
+                }
 
                 boolean ok = scheduledSessionDAO.addSession(
-                        dayOfWeek.trim(), startTime, endTime, roomName.trim(), isSub, group, teacher
+                        cleanDay, startTime, endTime, cleanRoom, isSub, group, teacher
                 );
                 response.sendRedirect(ctx + "/schedule?" + (ok ? "success=session_added" : "error=room_conflict"));
                 return;
@@ -179,6 +195,18 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
                         ? Integer.parseInt(editIdParam) : null;
 
                 LocalDate sessionDate = LocalDate.parse(request.getParameter("sessionDate"));
+                if (sessionDate.isAfter(LocalDate.now())) {
+                    response.sendRedirect(ctx + "/schedule?error=future_date");
+                    return;
+                }
+                if (sched != null && sched.getDayOfWeek() != null && !sched.getDayOfWeek().trim().isEmpty()) {
+                    String dateGreekDay = toGreekDayOfWeek(sessionDate.getDayOfWeek());
+                    if (!sched.getDayOfWeek().trim().equalsIgnoreCase(dateGreekDay)) {
+                        response.sendRedirect(ctx + "/schedule?error=day_mismatch");
+                        return;
+                    }
+                }
+
                 boolean isSub = (request.getParameter("isSubstitution") != null);
 
                 String[] presentIdsRaw = request.getParameterValues("presentStudentIDs");
@@ -193,6 +221,10 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
                 }
 
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
+                if (group == null || group.getActiveEnrollmentsCount() == 0) {
+                    response.sendRedirect(ctx + "/schedule?error=no_students");
+                    return;
+                }
                 boolean ok = completedSessionDAO.recordOrUpdateCompletedSession(
                         group, sched, sessionDate, isSub, presentStudents, editId
                 );
@@ -205,5 +237,27 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
         }
 
         response.sendRedirect(ctx + "/schedule");
+    }
+
+    /**
+     * Maps a {@link DayOfWeek} enum value to its Greek weekday label used in {@code scheduled_sessions}.
+     *
+     * @param dow the day of the week
+     * @return the corresponding Greek weekday string
+     */
+    private static String toGreekDayOfWeek(DayOfWeek dow) {
+        if (dow == null) {
+            return "";
+        }
+        switch (dow) {
+            case MONDAY: return "Δευτέρα";
+            case TUESDAY: return "Τρίτη";
+            case WEDNESDAY: return "Τετάρτη";
+            case THURSDAY: return "Πέμπτη";
+            case FRIDAY: return "Παρασκευή";
+            case SATURDAY: return "Σάββατο";
+            case SUNDAY: return "Κυριακή";
+            default: return "";
+        }
     }
 }
