@@ -16,10 +16,23 @@ import balletnet.models.CourseGroup;
 import balletnet.models.ScheduledSession;
 import balletnet.models.Student;
 
+/**
+ * Student controller servlet displaying the authenticated student's weekly timetable,
+ * enrolled groups, and overall attendance metrics (mapped to {@code /view-student-schedule}).
+ */
 public class ViewStudentScheduleServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String APP_BASE = "/BalletNet/WebContent";
 
+    /**
+     * Loads the student's active groups, weekly sessions, total weekly hours, and
+     * cumulative attendance statistics, then forwards to {@code view_student_schedule.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Student student = requireStudent(request, response);

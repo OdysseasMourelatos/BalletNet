@@ -19,10 +19,24 @@ import balletnet.models.ExamSession;
 import balletnet.models.Secretary;
 import balletnet.models.StudentProgress;
 
+/**
+ * Secretary controller servlet for scheduling and managing RAD/ISTD examination sessions
+ * (mapped to {@code /exam-sessions}).
+ * Computes eligible exam-ready candidate counts per course group and applies PRG on mutations.
+ */
 public class ManageExamSessionsServlet extends SecretaryBaseServlet {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Loads all scheduled exam sessions and per-group exam-readiness counts,
+     * then forwards to {@code manage_exam_sessions.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Secretary secretary = requireSecretary(request, response, true);
@@ -60,6 +74,15 @@ public class ManageExamSessionsServlet extends SecretaryBaseServlet {
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/manage_exam_sessions.jsp").forward(request, response);
     }
 
+    /**
+     * Handles exam session mutations ({@code addExam}, {@code toggleStatus}, and {@code deleteExam})
+     * and redirects back to {@code /exam-sessions}.
+     *
+     * @param request  the HTTP servlet request containing the action parameters
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");

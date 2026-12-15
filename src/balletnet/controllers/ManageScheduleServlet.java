@@ -23,10 +23,24 @@ import balletnet.models.Secretary;
 import balletnet.models.Student;
 import balletnet.models.Teacher;
 
+/**
+ * Secretary controller servlet for weekly schedule management and session attendance
+ * recording (mapped to {@code /schedule}).
+ * Follows the Post-Redirect-Get (PRG) pattern for all write operations.
+ */
 public class ManageScheduleServlet extends SecretaryBaseServlet {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Loads the weekly timetable, completed session history, and group student rosters,
+     * then forwards to {@code manage_schedule.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Secretary secretary = requireSecretary(request, response, true);
@@ -61,6 +75,15 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/manage_schedule.jsp").forward(request, response);
     }
 
+    /**
+     * Handles schedule and attendance mutations ({@code addSession}, {@code toggleSubstitution},
+     * {@code deleteSession}, and {@code recordAttendance}) and redirects back to {@code /schedule}.
+     *
+     * @param request  the HTTP servlet request containing the action parameters
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");

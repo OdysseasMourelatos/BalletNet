@@ -13,9 +13,22 @@ import balletnet.models.CourseGroup;
 import balletnet.models.SyllabusProgress;
 import balletnet.models.Teacher;
 
+/**
+ * Teacher controller servlet for viewing and updating syllabus coverage and daily
+ * teaching logs per course group (mapped to {@code /class-progress}).
+ */
 public class UpdateClassProgressServlet extends TeacherBaseServlet {
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Loads the syllabus progress history and latest snapshot for the selected course group,
+     * then forwards to {@code update_class_progress.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Teacher teacher = requireTeacher(request, response, true);
@@ -41,6 +54,15 @@ public class UpdateClassProgressServlet extends TeacherBaseServlet {
         }
     }
 
+    /**
+     * Persists a new append-only {@link SyllabusProgress} entry when changes exist
+     * and redirects back to {@code /class-progress} (PRG pattern).
+     *
+     * @param request  the HTTP servlet request containing module percentages and {@code dailyLog}
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");

@@ -14,9 +14,23 @@ import balletnet.models.Student;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
 
+/**
+ * Teacher controller servlet for viewing and recording individual student technical
+ * evaluations and exam readiness flags (mapped to {@code /student-progress}).
+ */
 public class UpdateStudentProgressServlet extends TeacherBaseServlet {
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Loads student evaluation histories, latest evaluations, exam-ready counts, and
+     * dynamic attendance summaries for the selected course group, then forwards to
+     * {@code update_student_progress.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Teacher teacher = requireTeacher(request, response, true);
@@ -46,6 +60,15 @@ public class UpdateStudentProgressServlet extends TeacherBaseServlet {
         }
     }
 
+    /**
+     * Persists a new append-only {@link StudentProgress} evaluation when changes exist
+     * and redirects back to {@code /student-progress} (PRG pattern).
+     *
+     * @param request  the HTTP servlet request containing evaluation fields
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");

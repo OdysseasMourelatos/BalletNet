@@ -15,10 +15,25 @@ import balletnet.dao.ScheduledSessionDAO;
 import balletnet.models.CourseGroup;
 import balletnet.models.Teacher;
 
+/**
+ * Abstract base servlet providing shared RBAC session checks, active course-group
+ * resolution, and common dashboard attributes for Teacher controllers.
+ */
 public abstract class TeacherBaseServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     protected static final String APP_BASE = "/BalletNet/WebContent";
 
+    /**
+     * Verifies that the active session belongs to an authenticated {@link Teacher}.
+     * Forwards or redirects to {@code login_form.jsp} if authorization fails.
+     *
+     * @param request       the HTTP servlet request
+     * @param response      the HTTP servlet response
+     * @param forwardOnFail {@code true} to forward on failure, {@code false} to redirect
+     * @return the authenticated {@link Teacher}, or {@code null} if access was denied
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     protected Teacher requireTeacher(HttpServletRequest request, HttpServletResponse response, boolean forwardOnFail)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
@@ -47,7 +62,16 @@ public abstract class TeacherBaseServlet extends HttpServlet {
         return (Teacher) user;
     }
 
-        protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) throws Exception {
+    /**
+     * Resolves the currently selected {@link CourseGroup} for the teacher and populates
+     * shared request attributes (assigned groups, total unique students, and rooms).
+     *
+     * @param request the HTTP servlet request to populate
+     * @param teacher the authenticated {@link Teacher}
+     * @return the active {@link CourseGroup}, or {@code null} if the teacher has no assigned groups
+     * @throws Exception if a database error occurs
+     */
+    protected CourseGroup populateCommonTeacherAttributes(HttpServletRequest request, Teacher teacher) throws Exception {
         CourseGroupDAO courseGroupDAO = new CourseGroupDAO();
         ScheduledSessionDAO scheduledSessionDAO = new ScheduledSessionDAO();
 
@@ -89,6 +113,15 @@ public abstract class TeacherBaseServlet extends HttpServlet {
     }
 
 
+    /**
+     * Redirects to the same URI with the resolved {@code groupID} query parameter when omitted.
+     *
+     * @param request      the HTTP servlet request
+     * @param response     the HTTP servlet response
+     * @param currentGroup the resolved active {@link CourseGroup}
+     * @return {@code true} if a redirect was issued, {@code false} otherwise
+     * @throws IOException if an I/O error occurs
+     */
     protected boolean redirectIfMissingGroupID(HttpServletRequest request, HttpServletResponse response, CourseGroup currentGroup)
         throws IOException {
         if (currentGroup == null) return false;

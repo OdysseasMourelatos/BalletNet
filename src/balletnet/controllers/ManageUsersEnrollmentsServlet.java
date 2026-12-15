@@ -19,10 +19,24 @@ import balletnet.models.Secretary;
 import balletnet.models.Student;
 import balletnet.models.Teacher;
 
+/**
+ * Secretary controller servlet for managing user accounts, student enrollments,
+ * and teacher group assignments (mapped to {@code /users-enrollments}).
+ * Applies the Post-Redirect-Get (PRG) pattern on all administrative mutations.
+ */
 public class ManageUsersEnrollmentsServlet extends SecretaryBaseServlet {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Loads students, teachers, active enrollments, and teacher group assignments,
+     * then forwards to {@code manage_users_enrollments.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Secretary secretary = requireSecretary(request, response, true);
@@ -66,6 +80,15 @@ public class ManageUsersEnrollmentsServlet extends SecretaryBaseServlet {
         return s == null || s.trim().isEmpty();
     }
 
+    /**
+     * Handles account creation, student enrollments/unenrollments, and teacher group
+     * assignments ({@code createUser}, {@code assignGroup}, {@code removeAssignment}).
+     *
+     * @param request  the HTTP servlet request containing the action parameters
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");

@@ -18,10 +18,25 @@ import balletnet.models.Student;
 import balletnet.models.StudentProgress;
 import balletnet.models.SyllabusProgress;
 
+/**
+ * Student controller servlet displaying group syllabus progress (excluding internal
+ * teacher daily logs), personal evaluation history, attendance log, and upcoming exam
+ * details when exam-ready (mapped to {@code /view-student-progress}).
+ */
 public class ViewStudentProgressServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String APP_BASE = "/BalletNet/WebContent";
 
+    /**
+     * Loads syllabus coverage, student evaluations, attendance history, and upcoming exam
+     * details for the selected enrolled course group, then forwards to
+     * {@code view_student_progress.jsp}.
+     *
+     * @param request  the HTTP servlet request
+     * @param response the HTTP servlet response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException      if an I/O error occurs
+     */
     @Override
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Student student = requireStudent(request, response);
