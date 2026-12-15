@@ -124,7 +124,7 @@ if (showCountdown) {
     } else {
         countdownPct = 100;
     }
-    countdownRange = greekDate(readySince.toLocalDate()) + " &rarr; " + greekDate(upcomingExam.getExamDate());
+    countdownRange = "Έτοιμη από " + greekDate(readySince.toLocalDate()) + " &rarr; Εξέταση " + greekDate(upcomingExam.getExamDate());
 }
 %>
 

@@ -216,21 +216,18 @@ public class StudentProgressViewDAO {
 
     /**
      * Η επόμενη προγραμματισμένη εξέταση του τμήματος (null αν δεν υπάρχει).
-     *
-     * ΠΡΟΣΟΧΗ: το ExamSessionDAO είναι ακόμα in-memory (στατική λίστα), και από εκεί
-     * διαβάζει και η γραμματεία. Έτσι η μαθήτρια βλέπει ό,τι ορίζει η γραμματεία.
-     * Όταν το ExamSessionDAO περάσει σε SQL, αλλάζει μόνο αυτή η μέθοδος.
      */
     public ExamSession getUpcomingExam(int groupID) {
         LocalDate today = LocalDate.now();
         ExamSessionDAO examSessionDAO = new ExamSessionDAO();
 
-        // Η getAllExamSessions() επιστρέφει τη λίστα ταξινομημένη ανά ημερομηνία και ώρα.
+        // Η getAllExamSessions() επιστρέφει τις εξετάσεις από τη βάση ταξινομημένες ανά ημερομηνία και ώρα.
         for (ExamSession exam : examSessionDAO.getAllExamSessions()) {
             if (exam.getCourseGroup() != null
                     && exam.getCourseGroup().getGroupID() == groupID
                     && exam.getExamDate() != null
-                    && !exam.getExamDate().isBefore(today)) {
+                    && !exam.getExamDate().isBefore(today)
+                    && !"Ολοκληρωμένη".equals(exam.getStatus())) {
                 return exam;
             }
         }
