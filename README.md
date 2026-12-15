@@ -16,7 +16,7 @@ The project includes a pilot instance based on real-world domain data from the *
 
 ### Role-Based Access Control (RBAC) Accounts
 
-Authentication is managed via HTTP Sessions (`home.jsp` / `login_form.jsp` & `LoginServlet`) against the MySQL database. For academic inspection and grading, the following seeded accounts are available directly on the login screen:
+Authentication is managed via HTTP Sessions (`home.jsp` / `login_form.jsp` & `LoginControllerServlet`) against the MySQL database. For academic inspection and grading, the following seeded accounts are available directly on the login screen:
 
 | Role | Username | Password | Notes / Scope |
 |---|---|---|---|
@@ -27,6 +27,7 @@ Authentication is managed via HTTP Sessions (`home.jsp` / `login_form.jsp` & `Lo
 | Teacher | `akara` | `2224` | Repertoire & Pointe — Shared Intermediate Group (`TEA-03`) |
 | Student | `mgeorgiou` | `3333` | Exam Ready Candidate (`STU-01`) |
 | Student | `ipapadopoulou` | `3334` | Advanced Foundation Student (`STU-02`) |
+| Student | `esavvidou` | `3350` | Unenrolled Student — Empty-State Testing (`STU-18`) |
 
 ---
 
@@ -39,9 +40,9 @@ The platform follows a clean 3-tier layered **MVC Model 2** architecture:
    - **Java Servlets (`balletnet.controllers`):** Handle routing, request parsing, RBAC session gatekeeping, and the **Post-Redirect-Get (PRG)** pattern to eliminate duplicate form submissions.
    - **Domain Model (`balletnet.models`):** Encapsulated domain classes (`User`, `Secretary`, `Teacher`, `Student`, `CourseGroup`, `ScheduledSession`, `CompletedSession`, `Enrollment`, `SyllabusProgress`, `StudentProgress`, `ExamSession`) enforcing business rules and timestamped history tracking.
 3. **Data Access Layer (Model / Persistence):** 
-   - Managed via JDBC DAO classes connected to a relational **MySQL** database (`sql/sqlschema.sql`), initialized via database seeding for `CourseGroup` and initial `0%` `SyllabusProgress`.
+   - Managed via JDBC DAO classes connected to a relational **MySQL** database (`sql/sql_schema.sql`), initialized via database seeding for `CourseGroup` and initial `0%` `SyllabusProgress`.
 
-UML Class Diagrams, Sequence Diagrams, and Architecture Specifications are available in the [`Diagrams`](Diagrams) directory.
+UML Use Case, Class, Database, and Component Diagrams are available in the [`Diagrams`](Diagrams) directory.
 
 ---
 
@@ -50,11 +51,12 @@ UML Class Diagrams, Sequence Diagrams, and Architecture Specifications are avail
 | Role | Dynamic View (`WebContent/dashboard_refined/`) | Refined Prototype (`dashboard_refined/`) | Use Case & Implemented Logic |
 |---|---|---|---|
 | Secretary | `manage_schedule.jsp` | `manage_schedule.html` | **Manage Schedule & Session Attendance:** Studio timetable allocations with conflict detection, teacher substitutions, and date-stamped session attendance logging (`CompletedSession`). |
-| Secretary | `manage_users.jsp` | `manage_users.html` | **Manage Users & Enrollments:** Administrative CRUD management of user accounts (`Secretary`, `Teacher`, `Student`) and student group enrollments (`Enrollment`). |
+| Secretary | `manage_users_enrollments.jsp` | `manage_users_enrollments.html` | **Manage Users & Enrollments:** Administrative management of user accounts (`Student`, `Teacher`), student group enrollments (`Enrollment`), and teacher group assignments. |
 | Secretary | `manage_exam_sessions.jsp` | `manage_exam_sessions.html` | **Manage Exam Sessions:** Official RAD/ISTD exam timetable orchestration and eligible candidate roster consolidation. |
-| Teacher | `update_class_progress.jsp` | `update_class_progress.html` | **Syllabus & Student Progress:** Group syllabus tracking (`SyllabusProgress`) with internal teacher `dailyLog`, individual technical evaluations (`StudentProgress`) with timestamped history modals, and exam eligibility certification. |
+| Teacher | `update_class_progress.jsp` | `update_class_progress.html` | **Update Class Progress:** Group syllabus tracking (`SyllabusProgress`) with internal teacher `dailyLog` and timestamped history modal. |
+| Teacher | `update_student_progress.jsp` | `update_student_progress.html` | **Update Personal Student Progress:** Individual technical evaluations (`StudentProgress`) with timestamped history, dynamic attendance rate, and exam eligibility certification (`isExamReady`). |
 | Student | `view_student_schedule.jsp` | `view_student_schedule.html` | **View Personal Schedule:** Weekly studio timetable per enrolled course group. |
-| Student | `view_student_progress.jsp` | `view_student_progress.html` | **View Syllabus & Progress:** Dynamic syllabus completion indicators, timestamped personal evaluation history modals, dynamically computed attendance rate (`sessionDate >= enrollmentDate`), and upcoming exam details. |
+| Student | `view_student_progress.jsp` | `view_student_progress.html` | **View Syllabus & Progress:** Dynamic syllabus completion indicators, timestamped personal evaluation history, dynamically computed attendance rate (`sessionDate >= enrollmentDate`), and upcoming exam details. |
 
 ---
 
