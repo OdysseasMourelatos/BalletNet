@@ -250,7 +250,13 @@ if (showCountdown) {
                 </div>
             </div>
 
-            <div class="card-body p-4 p-md-5">
+            <div class="card-body <%= (currentGroup == null) ? "p-4" : "p-4 p-md-5" %>">
+
+                <% if (currentGroup == null) {
+                    String emptyStateRefreshPath = "/view-student-progress";
+                %>
+                    <%@ include file="../includes/student_no_classes.jsp" %>
+                <% } else { %>
 
                 <!-- Navigation Tabs ανάμεσα σε Πρόγραμμα και Ύλη -->
                 <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4 d-print-none">
@@ -266,41 +272,6 @@ if (showCountdown) {
                     </li>
                 </ul>
 
-                <% if (currentGroup == null) { %>
-                <!-- Καμία εγγραφή -->
-                <div class="empty-state text-center mx-auto py-4 py-md-5 px-3">
-                    <div class="es-badge mb-4">
-                        <i class="bi bi-journal-x"></i>
-                    </div>
-                    <h3 class="es-title fw-bold mb-2">Δεν είσαι εγγεγραμμένη σε κάποιο τμήμα</h3>
-                    <p class="es-text text-muted small mb-4">
-                        Μόλις η Γραμματεία ολοκληρώσει την εγγραφή σου σε τμήμα σπουδών RAD, θα ενεργοποιηθούν αυτόματα η παρακολούθηση ύλης, οι αξιολογήσεις και οι εξετάσεις σου.
-                    </p>
-                    <div class="row g-3 text-start mb-4">
-                        <div class="col-md-6">
-                            <div class="es-feature">
-                                <span class="es-ico"><i class="bi bi-bar-chart-steps"></i></span>
-                                <div>
-                                    <div class="fw-semibold small text-dark">Πρόοδος Ύλης RAD</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Barre, Centre, Allegro &amp; Pointe Work</div>
-                                </div>
-                                <i class="bi bi-lock-fill es-lock"></i>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="es-feature">
-                                <span class="es-ico"><i class="bi bi-award"></i></span>
-                                <div>
-                                    <div class="fw-semibold small text-dark">Αξιολογήσεις &amp; Εξετάσεις</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Σχόλια διδάσκουσας, παρουσίες &amp; εξεταστική</div>
-                                </div>
-                                <i class="bi bi-lock-fill es-lock"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <% } else { %>
-
                 <!-- Επιλογέας Ενεργού Τμήματος (M:N CourseGroup Selector) -->
                 <div class="group-selector-card rounded-4 p-3 mb-4 d-print-none">
                     <div class="row align-items-center g-2">
@@ -311,7 +282,9 @@ if (showCountdown) {
                             <span class="d-block small text-muted">Προβολή ύλης, παρουσιών, αξιολόγησης και εξετάσεων ανά τμήμα</span>
                         </div>
                         <div class="col-md-7">
-                            <select id="progressGroupSelect" class="form-select rounded-3 fw-semibold">
+                            <select id="progressGroupSelect"
+                                    class="form-select rounded-3 fw-semibold"
+                                    data-base-url="<%= ctx %>/view-student-progress">
                                 <% for (CourseGroup g : studentGroups) { %>
                                 <option value="<%= g.getGroupID() %>"<%= (g.getGroupID() == currentGroup.getGroupID()) ? " selected" : "" %>><%= escHtml(g.getLevel()) %></option>
                                 <% } %>
@@ -343,7 +316,7 @@ if (showCountdown) {
                                 </div>
                                 <p class="small text-muted mb-2">Pliés, Battements</p>
                                 <div class="progress syllabus-progress-bar">
-                                    <div class="progress-bar" style="width: <%= pctBarre %>%"></div>
+                                    <div class="progress-bar" data-width="<%= pctBarre %>"></div>
                                 </div>
                             </div>
                         </div>
@@ -356,7 +329,7 @@ if (showCountdown) {
                                 </div>
                                 <p class="small text-muted mb-2">Port de Bras, κέντρο &amp; ισορροπίες</p>
                                 <div class="progress syllabus-progress-bar">
-                                    <div class="progress-bar" style="width: <%= pctCentre %>%"></div>
+                                    <div class="progress-bar" data-width="<%= pctCentre %>"></div>
                                 </div>
                             </div>
                         </div>
@@ -369,7 +342,7 @@ if (showCountdown) {
                                 </div>
                                 <p class="small text-muted mb-2">Άλματα, στροφές &amp; enchaînements</p>
                                 <div class="progress syllabus-progress-bar">
-                                    <div class="progress-bar" style="width: <%= pctAllegro %>%"></div>
+                                    <div class="progress-bar" data-width="<%= pctAllegro %>"></div>
                                 </div>
                             </div>
                         </div>
@@ -382,7 +355,7 @@ if (showCountdown) {
                                 </div>
                                 <p class="small text-muted mb-2">Εισαγωγή στις πουέντ</p>
                                 <div class="progress syllabus-progress-bar">
-                                    <div class="progress-bar" style="width: <%= pctPointe %>%"></div>
+                                    <div class="progress-bar" data-width="<%= pctPointe %>"></div>
                                 </div>
                             </div>
                         </div>
@@ -513,7 +486,11 @@ if (showCountdown) {
                                 </div>
 
                                 <!-- Segmented Tick Bar -->
-                                <div class="countdown-ticks" id="studentTicksContainer" aria-label="Πρόοδος προετοιμασίας εξεταστικής περιόδου"></div>
+                                <div class="countdown-ticks"
+                                     id="studentTicksContainer"
+                                     data-remaining-seconds="<%= remainingSeconds %>"
+                                     data-countdown-pct="<%= countdownPct %>"
+                                     aria-label="Πρόοδος προετοιμασίας εξεταστικής περιόδου"></div>
                             </div>
 
                             <h4 class="fw-bold mb-1">Εξέταση <%= escHtml(upcomingExam.getExamBody()) %></h4>
@@ -660,56 +637,7 @@ if (showCountdown) {
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        'use strict';
-
-        // Αλλαγή τμήματος: ξαναφορτώνει τη σελίδα μέσω του servlet με το νέο groupID
-        const groupSelect = document.getElementById('progressGroupSelect');
-        if (groupSelect) {
-            groupSelect.addEventListener('change', () => {
-                window.location.href = '<%= ctx %>/view-student-progress?groupID=' + encodeURIComponent(groupSelect.value);
-            });
-        }
-
-        <% if (showCountdown) { %>
-        // Countdown Timer: τα δευτερόλεπτα που απομένουν υπολογίζονται από τον server
-        const TOTAL_TICKS = 44;
-        let remainingSeconds = <%= remainingSeconds %>;
-
-        function renderStudentTicks(percent) {
-            const container = document.getElementById('studentTicksContainer');
-            if (!container) return;
-            container.innerHTML = '';
-            const filledCount = Math.round((percent / 100) * TOTAL_TICKS);
-            for (let i = 0; i < TOTAL_TICKS; i++) {
-                const tick = document.createElement('div');
-                tick.className = 'countdown-tick' + (i < filledCount ? ' filled' : '');
-                container.appendChild(tick);
-            }
-        }
-
-        function renderStudentTimer() {
-            const d = Math.floor(remainingSeconds / 86400);
-            const h = Math.floor((remainingSeconds % 86400) / 3600);
-            const m = Math.floor((remainingSeconds % 3600) / 60);
-            const s = remainingSeconds % 60;
-
-            document.getElementById('sCdDays').innerText = String(d).padStart(2, '0');
-            document.getElementById('sCdHours').innerText = String(h).padStart(2, '0');
-            document.getElementById('sCdMinutes').innerText = String(m).padStart(2, '0');
-            document.getElementById('sCdSeconds').innerText = String(s).padStart(2, '0');
-        }
-
-        function updateStudentTimer() {
-            if (remainingSeconds > 0) remainingSeconds--;
-            renderStudentTimer();
-        }
-
-        renderStudentTicks(<%= countdownPct %>);
-        renderStudentTimer();
-        setInterval(updateStudentTimer, 1000);
-        <% } %>
-    </script>
+    <script src="<%= assets %>/js/view-student-progress.js"></script>
 </body>
 
 </html>
