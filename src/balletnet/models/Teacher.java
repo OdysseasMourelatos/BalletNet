@@ -1,8 +1,5 @@
 package balletnet.models;
 
-import balletnet.dao.StudentProgressDAO;
-import balletnet.dao.SyllabusProgressDAO;
-
 public class Teacher extends User {
 
     private int teacherID;
