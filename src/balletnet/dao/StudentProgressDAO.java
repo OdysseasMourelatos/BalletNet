@@ -15,8 +15,21 @@ import balletnet.models.Student;
 import balletnet.models.StudentProgress;
 import balletnet.models.Teacher;
 
+/**
+ * Data Access Object (DAO) for managing student progress evaluations per course group
+ * (mapped to the {@code student_progress} table).
+ */
 public class StudentProgressDAO {
-    
+
+    /**
+     * Retrieves the full evaluation history per student ({@code studentID}) for a given course group,
+     * ordered from the most recent evaluation to the oldest (index 0 holds the latest entry).
+     *
+     * @param courseGroup the course group whose student evaluations are queried
+     * @return a map keyed by {@code studentID} containing chronologically descending lists of evaluations;
+     *         empty map if {@code courseGroup} is {@code null}
+     * @throws Exception if a database access error occurs
+     */
     public Map<Integer, List<StudentProgress>> getStudentsHistoryProgressByCourseGroup(CourseGroup courseGroup) throws Exception {
         Map<Integer, List<StudentProgress>> studentsHistoryProgress = new HashMap<>();
         if (courseGroup == null) {
@@ -51,13 +64,13 @@ public class StudentProgressDAO {
                 }
             }
 
-            while (rs.next()) {       
+            while (rs.next()) {
                 Teacher teacher = null;
                 if (rs.getObject("teacher_id") != null) {
                     teacher = new Teacher(
                         rs.getInt("user_id"),
                         rs.getString("username"),
-                        rs.getString("password"),
+                        null,
                         rs.getString("first_name"),
                         rs.getString("last_name"),
                         rs.getString("email"),
@@ -68,7 +81,7 @@ public class StudentProgressDAO {
 
                 int studentID = rs.getInt("student_id");
                 Student student = studentsMap.get(studentID);
-                
+
                 Timestamp ts = rs.getTimestamp("evaluated_at");
                 LocalDateTime evaluatedAt = (ts != null) ? ts.toLocalDateTime() : null;
 
@@ -94,9 +107,16 @@ public class StudentProgressDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }    
-	}
+        }
+    }
 
+    /**
+     * Extracts the most recent progress evaluation (element at index 0) for each student
+     * from a pre-fetched evaluation history map.
+     *
+     * @param history a map of descending evaluation lists per {@code studentID}
+     * @return a map mapping each {@code studentID} to their latest {@link StudentProgress} record
+     */
     public Map<Integer, StudentProgress> getStudentsLatestProgressByCourseGroup(Map<Integer, List<StudentProgress>> history) {
         Map<Integer, StudentProgress> latestStudentsProgress = new HashMap<>();
         if (history == null) {
@@ -109,10 +129,17 @@ public class StudentProgressDAO {
                 latestStudentsProgress.put(entry.getKey(), list.get(0));
             }
         }
-    
+
         return latestStudentsProgress;
     }
 
+    /**
+     * Counts how many students in the course group are currently marked as exam-ready
+     * ({@code is_exam_ready == true}) based on their latest evaluation.
+     *
+     * @param studentsLatestProgress a map of each student's most recent {@link StudentProgress}
+     * @return the number of exam-ready students
+     */
     public int getNumberOfStudentsReadyForExam(Map<Integer, StudentProgress> studentsLatestProgress) {
         int totalReady = 0;
         if (studentsLatestProgress == null) {
@@ -126,6 +153,21 @@ public class StudentProgressDAO {
         return totalReady;
     }
 
+    /**
+     * Inserts a new progress evaluation record for a student within a course group.
+     * Skips insertion and returns {@code false} if the submitted values (readiness level,
+     * exam readiness flag, and personal comments) are identical to the student's immediately
+     * preceding evaluation.
+     *
+     * @param readinessLevel   the student's assessed readiness level (must be non-blank)
+     * @param personalComments optional feedback comments from the teacher
+     * @param isExamReady      whether the student is cleared to sit the upcoming exam
+     * @param student          the student being evaluated
+     * @param courseGroup      the course group context of the evaluation
+     * @param teacher          the teacher submitting the evaluation
+     * @return {@code true} if a new record was inserted; {@code false} if inputs are invalid or unchanged
+     * @throws Exception if a database access error occurs
+     */
     public boolean addStudentProgress(String readinessLevel, String personalComments, boolean isExamReady,
                                       Student student, CourseGroup courseGroup, Teacher teacher) throws Exception {
         if (student == null || courseGroup == null || teacher == null) {
@@ -152,12 +194,12 @@ public class StudentProgressDAO {
              // Establish a database connection.
             con = db.getConnection();
 
-			// Prepare the parameterized SQL query
+            // Prepare the parameterized SQL query
             PreparedStatement stmt = con.prepareStatement(sql);
-			stmt.setInt(1, student.getStudentID());
-			stmt.setInt(2, courseGroup.getGroupID());
+            stmt.setInt(1, student.getStudentID());
+            stmt.setInt(2, courseGroup.getGroupID());
 
-			// Execute the update.
+            // Execute the update.
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
@@ -185,21 +227,21 @@ public class StudentProgressDAO {
             String sql_insert = "INSERT INTO student_progress (student_id, group_id, teacher_id, readiness_level, is_exam_ready, personal_comments, evaluated_at)"
                             + " VALUES (?, ?, ?, ?, ?, ?, ?);";
 
-			// Prepare the parameterized SQL query
+            // Prepare the parameterized SQL query
             PreparedStatement stmt_insert = con.prepareStatement(sql_insert);
-			stmt_insert.setInt(1, student.getStudentID());
-			stmt_insert.setInt(2, courseGroup.getGroupID());
-			stmt_insert.setInt(3, teacher.getTeacherID());
+            stmt_insert.setInt(1, student.getStudentID());
+            stmt_insert.setInt(2, courseGroup.getGroupID());
+            stmt_insert.setInt(3, teacher.getTeacherID());
             stmt_insert.setString(4, cleanLevel);
             stmt_insert.setBoolean(5, isExamReady);
             stmt_insert.setString(6, cleanComments);
             stmt_insert.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now()));
 
-			// Execute the update.
+            // Execute the update.
             stmt_insert.executeUpdate();
 
-            // Close PreparedStatement 
-			stmt_insert.close();
+            // Close PreparedStatement
+            stmt_insert.close();
 
             return true;
 
