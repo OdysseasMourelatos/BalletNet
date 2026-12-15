@@ -315,25 +315,72 @@ public class CourseGroupDAO {
         if (teacher == null || group == null) {
             return false;
         }
-        for (Teacher t : group.getTeachers()) {
-            if (t.getTeacherID() == teacher.getTeacherID()) {
-                return false;
-            }
-        }
-        group.getTeachers().add(teacher);
-        return true;
-    }
+        DatabaseConnection db = null;
+        Connection con = null;
+        String checkSql = "SELECT 1 FROM teacher_course_groups WHERE teacher_id = ? AND group_id = ? LIMIT 1;";
+        String insertSql = "INSERT INTO teacher_course_groups (teacher_id, group_id) VALUES (?, ?);";
 
-    public boolean removeTeacherFromGroup(int teacherID, int groupID) {
         try {
-            CourseGroup group = getCourseGroupByGroupID(groupID);
-            if (group == null) {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+
+            PreparedStatement checkStmt = con.prepareStatement(checkSql);
+            checkStmt.setInt(1, teacher.getTeacherID());
+            checkStmt.setInt(2, group.getGroupID());
+            ResultSet rs = checkStmt.executeQuery();
+            boolean exists = rs.next();
+            rs.close();
+            checkStmt.close();
+
+            if (exists) {
                 return false;
             }
-            return group.getTeachers().removeIf(t -> t.getTeacherID() == teacherID);
+
+            PreparedStatement insertStmt = con.prepareStatement(insertSql);
+            insertStmt.setInt(1, teacher.getTeacherID());
+            insertStmt.setInt(2, group.getGroupID());
+            int rows = insertStmt.executeUpdate();
+            insertStmt.close();
+            return rows > 0;
         } catch (Exception e) {
             e.printStackTrace();
             return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public boolean removeTeacherFromGroup(int teacherID, int groupID) {
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "DELETE FROM teacher_course_groups WHERE teacher_id = ? AND group_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, teacherID);
+            stmt.setInt(2, groupID);
+            int rows = stmt.executeUpdate();
+            stmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 }
