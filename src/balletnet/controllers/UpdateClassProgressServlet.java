@@ -73,7 +73,8 @@ public class UpdateClassProgressServlet extends TeacherBaseServlet {
             CourseGroup courseGroup = courseGroupDAO.getCourseGroupByGroupID(groupID);
 
             if (courseGroup != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
-                boolean update = teacher.updateClassProgress(courseGroup, bP, cP, aP, pP, dailyLog);
+                SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
+                boolean update = syllabusProgressDAO.addSyllabusProgress(bP, cP, aP, pP, dailyLog, courseGroup, teacher);
                 if (update) {
                     response.sendRedirect(request.getContextPath() + "/class-progress?groupID=" + groupID + "&success=true");
                 } else {

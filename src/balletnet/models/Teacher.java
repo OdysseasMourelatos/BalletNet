@@ -33,15 +33,4 @@ public class Teacher extends User {
     public String getFormattedTeacherCode() {
         return String.format("#TEA-%02d", this.teacherID);
     }
-
-    //Teacher Methods defined in Class Diagram
-    public boolean updateClassProgress(CourseGroup courseGroup, int barrePercentage, int centrePercentage, int allegroPercentage, int pointePercentage, String dailyLog) throws Exception{
-        SyllabusProgressDAO syllabusProgressDAO = new SyllabusProgressDAO();
-        return syllabusProgressDAO.addSyllabusProgress(barrePercentage, centrePercentage, allegroPercentage, pointePercentage, dailyLog, courseGroup, this);
-    }
-
-    public boolean updatePersonalStudentProgress(String readinessLevel, String personalComments, boolean isExamReady, Student student, CourseGroup courseGroup) throws Exception{
-        StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
-        return studentProgressDAO.addStudentProgress(readinessLevel, personalComments, isExamReady, student, courseGroup, this);
-    }
 }

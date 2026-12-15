@@ -89,8 +89,4 @@ public class ExamSession {
     public void setCourseGroup(CourseGroup courseGroup) {
         this.courseGroup = courseGroup;
     }
-
-    public String getFormattedExamCode() {
-        return String.format("#EX-%03d", this.examID);
-    }
 }

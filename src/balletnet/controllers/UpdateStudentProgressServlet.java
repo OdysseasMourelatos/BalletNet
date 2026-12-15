@@ -77,13 +77,15 @@ public class UpdateStudentProgressServlet extends TeacherBaseServlet {
             Student student = courseGroupDAO.getStudentByStudentID(studentID, courseGroup);
 
             if (courseGroup != null && student != null && courseGroupDAO.checkTeacherGroup(teacher, groupID) && courseGroup.getActiveEnrollmentsCount() > 0) {
-                boolean update = teacher.updatePersonalStudentProgress(readinessLevel, personalComments, isExamReady, student, courseGroup);
+                StudentProgressDAO studentProgressDAO = new StudentProgressDAO();
+                boolean update = studentProgressDAO.addStudentProgress(readinessLevel, personalComments, isExamReady, student, courseGroup, teacher);
                 if (update) {
                     response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=true");
                 } else {
                     response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID + "&success=false");
                 }
-            } else {
+            }
+            else {
                 response.sendRedirect(request.getContextPath() + "/student-progress?groupID=" + grID + "&studentID=" + studentID);
             }
         } catch (Exception e) {
