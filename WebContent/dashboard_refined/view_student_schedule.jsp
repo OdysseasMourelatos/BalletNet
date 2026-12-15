@@ -243,7 +243,13 @@ if (studentGroups.size() == 1) {
                 </div>
             </div>
 
-            <div class="card-body p-4 p-md-5">
+            <div class="card-body <%= studentGroups.isEmpty() ? "p-4" : "p-4 p-md-5" %>">
+
+                <% if (studentGroups.isEmpty()) {
+                    String emptyStateRefreshPath = "/view-student-schedule";
+                %>
+                    <%@ include file="../includes/student_no_classes.jsp" %>
+                <% } else { %>
 
                 <!-- Navigation Tabs -->
                 <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4 d-print-none">
@@ -258,12 +264,6 @@ if (studentGroups.size() == 1) {
                         </a>
                     </li>
                 </ul>
-
-                <% if (studentGroups.isEmpty()) { %>
-                String emptyStateRefreshPath = "/view-student-schedule";
-                %>
-                    <%@ include file="../includes/student_empty_state.jsp" %>
-                <% } else { %>
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <div>
@@ -280,18 +280,18 @@ if (studentGroups.size() == 1) {
                 <!-- Filters -->
                 <div class="row g-3 align-items-end mb-4 d-print-none" id="scheduleFilters">
                     <div class="col-md-7">
-                    <label class="form-label small fw-semibold text-muted" for="classSelect">
-                        <%= studentGroups.size() > 1 ? "Τμήμα" : "Το τμήμα μου" %>
-                    </label>
-                    <select id="classSelect" class="form-select rounded-3">
-                        <% if (studentGroups.size() > 1) { %>
-                        <option value="all" selected>Όλα τα τμήματά μου</option>
-                        <% } %>
-                        <% for (CourseGroup g : studentGroups) { %>
-                        <option value="<%= g.getGroupID() %>"><%= escHtml(g.getLevel()) %></option>
-                        <% } %>
-                    </select>
-                </div>
+                        <label class="form-label small fw-semibold text-muted" for="classSelect">
+                            <%= studentGroups.size() > 1 ? "Τμήμα" : "Το τμήμα μου" %>
+                        </label>
+                        <select id="classSelect" class="form-select rounded-3">
+                            <% if (studentGroups.size() > 1) { %>
+                            <option value="all" selected>Όλα τα τμήματά μου</option>
+                            <% } %>
+                            <% for (CourseGroup g : studentGroups) { %>
+                            <option value="<%= g.getGroupID() %>"><%= escHtml(g.getLevel()) %></option>
+                            <% } %>
+                        </select>
+                    </div>
                     <div class="col-md-5">
                         <label class="form-label small fw-semibold text-muted" for="daySelect">Ημέρα</label>
                         <select id="daySelect" class="form-select rounded-3">
@@ -359,21 +359,21 @@ if (studentGroups.size() == 1) {
                     </button>
                 </div>
 
-                <% } %>
-
                 <div class="bg-light border rounded-3 p-3 mt-4">
                     <p class="small mb-0 text-muted">
                         <i class="bi bi-info-circle text-ballet me-2"></i>
                         Για αλλαγές στο πρόγραμμα ή αναπληρώσεις, ενημερώνεσαι από τη Γραμματεία.
                     </p>
                 </div>
+
+                <% } %>
             </div>
         </div>
     </main>
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="<%= assets %>/js/view_student_schedule.js"></script>
+    <script src="<%= assets %>/js/view-student-schedule.js"></script>
 </body>
 
 </html>
