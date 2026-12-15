@@ -6,6 +6,10 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/**
+ * Utility class responsible for managing JDBC connections to the MySQL database
+ * using credentials and server configuration loaded from {@code db.properties}.
+ */
 public class DatabaseConnection {
 
     private String dbServer;
@@ -16,6 +20,12 @@ public class DatabaseConnection {
 
     private Connection con = null;
 
+    /**
+     * Initializes the database connection parameters by loading {@code db.properties}
+     * from the application classpath.
+     *
+     * @throws Exception if {@code db.properties} cannot be found or read
+     */
     public DatabaseConnection() throws Exception {
         Properties props = new Properties();
         try (InputStream input = getClass().getClassLoader().getResourceAsStream("db.properties")) {
@@ -31,6 +41,12 @@ public class DatabaseConnection {
         }
     }
 
+    /**
+     * Loads the MySQL JDBC driver and opens a UTF-8 connection to the configured database.
+     *
+     * @return an active {@link Connection} instance
+     * @throws Exception if the JDBC driver fails to load or the database connection cannot be established
+     */
     public Connection getConnection() throws Exception {
         try {
             Class.forName("com.mysql.jdbc.Driver").newInstance();
@@ -48,6 +64,11 @@ public class DatabaseConnection {
         }
     }
 
+    /**
+     * Closes the active database connection if it is open.
+     *
+     * @throws SQLException if an error occurs while closing the connection
+     */
     public void close() throws SQLException {
         try {
             if (con != null) {

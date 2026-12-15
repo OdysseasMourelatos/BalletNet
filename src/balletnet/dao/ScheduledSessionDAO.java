@@ -13,8 +13,18 @@ import balletnet.models.CourseGroup;
 import balletnet.models.ScheduledSession;
 import balletnet.models.Teacher;
 
+/**
+ * Data Access Object (DAO) for managing weekly scheduled class sessions
+ * (mapped to the {@code scheduled_sessions} table).
+ */
 public class ScheduledSessionDAO {
 
+    /**
+     * Retrieves all scheduled class sessions from the database, ordered chronologically
+     * by Greek day of the week (Monday through Sunday) and start time.
+     *
+     * @return a list of all {@link ScheduledSession} records; empty list on failure
+     */
     public List<ScheduledSession> getAllSessions() {
         List<ScheduledSession> result = new ArrayList<>();
         DatabaseConnection db = null;
@@ -83,6 +93,13 @@ public class ScheduledSessionDAO {
         return result;
     }
 
+    /**
+     * Retrieves all distinct non-blank room names assigned to a given teacher's scheduled sessions.
+     *
+     * @param teacher the teacher whose assigned rooms are queried
+     * @return a sorted {@link Set} of room names; empty set if {@code teacher} is {@code null}
+     * @throws Exception if a database access error occurs
+     */
     public Set<String> getRoomsByTeacher(Teacher teacher) throws Exception {
         Set<String> rooms = new java.util.TreeSet<>();
 
@@ -124,9 +141,15 @@ public class ScheduledSessionDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }    
-	}
+        }
+    }
 
+    /**
+     * Finds a scheduled session by its {@code sessionID}.
+     *
+     * @param sessionID the session's ID
+     * @return the matching {@link ScheduledSession}, or {@code null} if not found
+     */
     public ScheduledSession getSessionById(int sessionID) {
         for (ScheduledSession s : getAllSessions()) {
             if (s.getSessionID() == sessionID) {
@@ -136,6 +159,15 @@ public class ScheduledSessionDAO {
         return null;
     }
 
+    /**
+     * Checks whether a given room is free of overlapping sessions on the specified day and time window.
+     *
+     * @param roomName  the room name to check
+     * @param dayOfWeek the day of the week
+     * @param startTime the proposed start time
+     * @param endTime   the proposed end time
+     * @return {@code true} if no overlapping session exists; {@code false} otherwise or on invalid input
+     */
     public boolean checkRoomAvailability(String roomName, String dayOfWeek, LocalTime startTime, LocalTime endTime) {
         if (roomName == null || dayOfWeek == null || startTime == null || endTime == null) {
             return false;
@@ -175,6 +207,18 @@ public class ScheduledSessionDAO {
         }
     }
 
+    /**
+     * Inserts a new weekly scheduled session after validating parameters and checking room availability.
+     *
+     * @param dayOfWeek      the day of the week
+     * @param startTime      the session start time
+     * @param endTime        the session end time (must be after {@code startTime})
+     * @param roomName       the assigned room name
+     * @param isSubstitution whether the session is marked as a teacher substitution
+     * @param courseGroup    the course group attending the session
+     * @param teacher        the teacher leading the session
+     * @return {@code true} if the session was inserted; {@code false} if validation fails, room is occupied, or an error occurs
+     */
     public boolean addSession(String dayOfWeek, LocalTime startTime, LocalTime endTime,
             String roomName, boolean isSubstitution, CourseGroup courseGroup, Teacher teacher) {
         if (courseGroup == null || teacher == null || startTime == null || endTime == null
@@ -218,6 +262,14 @@ public class ScheduledSessionDAO {
         }
     }
 
+    /**
+     * Toggles the substitution status of a scheduled session. When enabling substitution, assigns
+     * {@code substituteTeacher} if provided; when disabling, restores the course group's primary assigned teacher.
+     *
+     * @param sessionID         the ID of the session to update
+     * @param substituteTeacher the substitute teacher to assign when enabling substitution (optional)
+     * @return {@code true} if the session was updated; {@code false} otherwise
+     */
     public boolean toggleSubstitution(int sessionID, Teacher substituteTeacher) {
         ScheduledSession s = getSessionById(sessionID);
         if (s == null) {
@@ -273,6 +325,12 @@ public class ScheduledSessionDAO {
         }
     }
 
+    /**
+     * Deletes a scheduled session from the database by its {@code sessionID}.
+     *
+     * @param sessionID the ID of the session to delete
+     * @return {@code true} if a row was deleted; {@code false} otherwise
+     */
     public boolean deleteSession(int sessionID) {
         DatabaseConnection db = null;
         Connection con = null;

@@ -14,8 +14,18 @@ import java.util.List;
 import balletnet.models.CourseGroup;
 import balletnet.models.ExamSession;
 
+/**
+ * Data Access Object (DAO) for managing scheduled examination sessions
+ * (mapped to the {@code exam_sessions} table).
+ */
 public class ExamSessionDAO {
 
+    /**
+     * Converts a {@link DayOfWeek} enum value to its corresponding Greek day name.
+     *
+     * @param dow the day of the week
+     * @return the Greek day name, or an empty string if {@code dow} is {@code null}
+     */
     private static String toGreekDayOfWeek(DayOfWeek dow) {
         if (dow == null) {
             return "";
@@ -32,6 +42,12 @@ public class ExamSessionDAO {
         }
     }
 
+    /**
+     * Determines the next lifecycle status for an examination session.
+     *
+     * @param current the current status string
+     * @return the next status in the workflow cycle
+     */
     private static String nextStatus(String current) {
         if ("Προγραμματισμένη".equals(current)) {
             return "Αναμονή Εξεταστή";
@@ -42,6 +58,12 @@ public class ExamSessionDAO {
         }
     }
 
+    /**
+     * Retrieves all examination sessions from the database, ordered chronologically
+     * by exam date and start time ascending.
+     *
+     * @return a list of all {@link ExamSession} records; empty list on failure
+     */
     public List<ExamSession> getAllExamSessions() {
         List<ExamSession> result = new ArrayList<>();
         DatabaseConnection db = null;
@@ -99,6 +121,16 @@ public class ExamSessionDAO {
         return result;
     }
 
+    /**
+     * Checks whether a given room is free of overlapping exam sessions on the specified date
+     * as well as overlapping regular weekly classes on that day of the week.
+     *
+     * @param roomName  the room name to check
+     * @param examDate  the proposed examination date
+     * @param startTime the proposed start time
+     * @param endTime   the proposed end time
+     * @return {@code true} if no exam or weekly class conflict exists; {@code false} otherwise or on invalid input
+     */
     public boolean checkExamRoomAvailability(String roomName, LocalDate examDate, LocalTime startTime, LocalTime endTime) {
         if (roomName == null || roomName.trim().isEmpty() || examDate == null || startTime == null || endTime == null) {
             return false;
@@ -157,6 +189,18 @@ public class ExamSessionDAO {
         return false;
     }
 
+    /**
+     * Inserts a new scheduled examination session with initial status {@code "Προγραμματισμένη"}
+     * after validating parameters and checking room availability.
+     *
+     * @param examBody    the examining board or organization
+     * @param examDate    the examination date
+     * @param startTime   the start time
+     * @param endTime     the end time (must be after {@code startTime})
+     * @param roomName    the assigned room name
+     * @param courseGroup the course group taking the examination
+     * @return {@code true} if the exam session was inserted; {@code false} if validation fails, room is occupied, or an error occurs
+     */
     public boolean addExamSession(String examBody, LocalDate examDate, LocalTime startTime, LocalTime endTime,
             String roomName, CourseGroup courseGroup) {
         if (examBody == null || examBody.trim().isEmpty()
@@ -204,6 +248,12 @@ public class ExamSessionDAO {
         return false;
     }
 
+    /**
+     * Advances the status of an examination session to the next state in its lifecycle.
+     *
+     * @param examID the ID of the examination session to update
+     * @return {@code true} if the status was updated; {@code false} otherwise
+     */
     public boolean toggleExamStatus(int examID) {
         DatabaseConnection db = null;
         Connection con = null;
@@ -247,6 +297,12 @@ public class ExamSessionDAO {
         return false;
     }
 
+    /**
+     * Deletes an examination session from the database by its {@code examID}.
+     *
+     * @param examID the ID of the examination session to delete
+     * @return {@code true} if a row was deleted; {@code false} otherwise
+     */
     public boolean deleteExamSession(int examID) {
         DatabaseConnection db = null;
         Connection con = null;

@@ -22,8 +22,7 @@ import java.util.Map;
 public class CompletedSessionDAO {
 
     private static final List<CompletedSession> completedSessions = new ArrayList<>();
-    private static int nextCompletedSessionId = 2001;
-
+    
     public List<CompletedSession> getCompletedSessions() {
         return completedSessions;
     }
