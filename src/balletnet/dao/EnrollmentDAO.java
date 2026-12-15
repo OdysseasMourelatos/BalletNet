@@ -13,17 +13,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Data Access Object (DAO) for managing student enrollments in course groups
+ * (mapped to the {@code student_enrollments} table).
+ */
 public class EnrollmentDAO {
 
-    private static final List<Enrollment> enrollments = new ArrayList<>();
-
+    /**
+     * Retrieves a map of {@code student_id} to {@code enrollment_date} for all students
+     * currently enrolled in the specified course group.
+     *
+     * @param courseGroup the course group whose enrollment dates are queried
+     * @return a map keyed by {@code studentID} with their corresponding {@link LocalDate} enrollment date;
+     *         empty map if {@code courseGroup} is {@code null}
+     * @throws Exception if a database access error occurs
+     */
     public Map<Integer, LocalDate> getEnrollmentDatesByCourseGroup(CourseGroup courseGroup) throws Exception {
 
         Map<Integer, LocalDate> enrollmentDates = new HashMap<>();
         if (courseGroup == null) {
             return enrollmentDates;
         }
-		DatabaseConnection db = new DatabaseConnection();
+        DatabaseConnection db = new DatabaseConnection();
         Connection con = null;
 
         // Define the parameterized SELECT query.
@@ -42,7 +53,7 @@ public class EnrollmentDAO {
             // Execute the SELECT query.
             ResultSet rs = stmt.executeQuery();
 
-            while (rs.next()) { 
+            while (rs.next()) {
                 Date sqlDate = rs.getDate("enrollment_date");
                 if (sqlDate != null) {
                     enrollmentDates.put(rs.getInt("student_id"), sqlDate.toLocalDate());
@@ -62,9 +73,15 @@ public class EnrollmentDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }       
-	}
+        }
+    }
 
+    /**
+     * Retrieves all course group enrollments for a specific student, ordered by {@code group_id}.
+     *
+     * @param studentID the student's ID
+     * @return a list of {@link Enrollment} records for the student
+     */
     public List<Enrollment> getEnrollmentsByStudent(int studentID) {
         List<Enrollment> result = new ArrayList<>();
         DatabaseConnection db = null;
@@ -109,14 +126,18 @@ public class EnrollmentDAO {
             }
         }
 
-        for (Enrollment e : enrollments) {
-            if (e.getStudent() != null && e.getStudent().getStudentID() == studentID) {
-                result.add(e);
-            }
-        }
         return result;
     }
 
+    /**
+     * Enrolls a student in a course group with the specified enrollment date,
+     * after verifying available group capacity and ensuring no duplicate enrollment exists.
+     *
+     * @param student        the student to enroll
+     * @param group          the target course group
+     * @param enrollmentDate the effective date of enrollment
+     * @return {@code true} if the enrollment was inserted; {@code false} if validation fails, the group is full, or already enrolled
+     */
     public boolean enrollStudent(Student student, CourseGroup group, LocalDate enrollmentDate) {
         if (student == null || group == null || enrollmentDate == null || !group.hasAvailableCapacity()) {
             return false;
@@ -163,6 +184,13 @@ public class EnrollmentDAO {
         }
     }
 
+    /**
+     * Removes a student's enrollment from a specified course group.
+     *
+     * @param studentID the student's ID
+     * @param groupID   the course group's ID
+     * @return {@code true} if the enrollment record was deleted; {@code false} otherwise
+     */
     public boolean unenrollStudent(int studentID, int groupID) {
         DatabaseConnection db = null;
         Connection con = null;

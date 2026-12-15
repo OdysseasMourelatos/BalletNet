@@ -19,17 +19,25 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Data Access Object (DAO) for managing completed class sessions and student attendance records
+ * (mapped to the {@code completed_sessions} and {@code session_attendance} tables).
+ */
 public class CompletedSessionDAO {
 
-    private static final List<CompletedSession> completedSessions = new ArrayList<>();
-    
-    public List<CompletedSession> getCompletedSessions() {
-        return completedSessions;
-    }
-
-    public Map<Integer, List<Integer>> getAttendedAndTotalSessionsOfStudents(CourseGroup courseGroup) throws Exception{
+    /**
+     * Computes the attended and total completed session counts for each enrolled student
+     * in the specified course group. Only sessions occurring on or after each student's
+     * {@code enrollment_date} are included in the totals.
+     *
+     * @param courseGroup the course group whose student attendance summary is queried
+     * @return a map keyed by {@code studentID} containing a two-element list {@code [attended, total]};
+     *         empty map if {@code courseGroup} is {@code null}
+     * @throws Exception if a database access error occurs
+     */
+    public Map<Integer, List<Integer>> getAttendedAndTotalSessionsOfStudents(CourseGroup courseGroup) throws Exception {
         Map<Integer, List<Integer>> attendanceSummary = new HashMap<>();
-        
+
         if (courseGroup == null) {
             return attendanceSummary;
         }
@@ -74,10 +82,18 @@ public class CompletedSessionDAO {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }    
+        }
     }
 
-    public List<CompletedSession> getCompletedSessionsByCourseGroup(int groupID) {
+    /**
+     * Retrieves all completed class sessions for a specific course group, ordered by
+     * {@code session_date} descending, each populated with its list of present {@link Student}s.
+     *
+     * @param groupID the course group's ID
+     * @return a descending list of {@link CompletedSession} records
+     * @throws Exception 
+     */
+    public List<CompletedSession> getCompletedSessionsByCourseGroup(int groupID) throws Exception {
         List<CompletedSession> result = new ArrayList<>();
         DatabaseConnection db = null;
         Connection con = null;
@@ -150,7 +166,7 @@ public class CompletedSessionDAO {
 
             return result;
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new Exception(e.getMessage());
         } finally {
             if (db != null) {
                 try {
@@ -160,16 +176,22 @@ public class CompletedSessionDAO {
                 }
             }
         }
-
-        for (CompletedSession cs : completedSessions) {
-            if (cs.getCourseGroup() != null && cs.getCourseGroup().getGroupID() == groupID) {
-                result.add(cs);
-            }
-        }
-        result.sort((a, b) -> b.getSessionDate().compareTo(a.getSessionDate()));
-        return result;
     }
 
+    /**
+     * Inserts a new completed session or updates an existing one along with its student attendance
+     * records within a single database transaction. Prevents future dates and duplicate sessions
+     * for the same course group on the same date.
+     *
+     * @param group                    the course group that held the session
+     * @param scheduledSession         the optional linked weekly {@link ScheduledSession}
+     * @param sessionDate              the date the session took place (must not be in the future)
+     * @param isSubstitution           whether the session was taught by a substitute teacher
+     * @param presentStudents          the list of students who attended the session
+     * @param editCompletedSessionID   the ID of an existing record to update, or {@code null} to insert a new record
+     * @return {@code true} if the session and attendance records were saved; {@code false} if validation fails,
+     *         a duplicate date exists, or a database error occurs
+     */
     public boolean recordOrUpdateCompletedSession(CourseGroup group, ScheduledSession scheduledSession,
             LocalDate sessionDate, boolean isSubstitution,
             List<Student> presentStudents, Integer editCompletedSessionID) {
