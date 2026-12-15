@@ -16,12 +16,6 @@ public class CourseGroupDAO {
 
     private static final List<CourseGroup> courseGroups = new ArrayList<>();
 
-    static {
-        courseGroups.add(new CourseGroup(1, "Intermediate Foundation (RAD)", 12, new ArrayList<>(), new ArrayList<>()));
-        courseGroups.add(new CourseGroup(2, "Grade 3 Ballet (RAD)", 15, new ArrayList<>(), new ArrayList<>()));
-        courseGroups.add(new CourseGroup(3, "Pre-Primary in Dance (RAD)", 10, new ArrayList<>(), new ArrayList<>()));
-    }
-
     public List<CourseGroup> getCourseGroups() {
         List<Integer> groupIds = new ArrayList<>();
         DatabaseConnection db = null;

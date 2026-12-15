@@ -15,8 +15,6 @@ import balletnet.models.Teacher;
 
 public class ScheduledSessionDAO {
 
-    private static final List<ScheduledSession> sessions = new ArrayList<>();
-
     public List<ScheduledSession> getAllSessions() {
         List<ScheduledSession> result = new ArrayList<>();
         DatabaseConnection db = null;
@@ -80,19 +78,6 @@ public class ScheduledSessionDAO {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            }
-        }
-        return sessions;
-    }
-
-    public List<ScheduledSession> getSessionsByTeacher(Teacher teacher) {
-        List<ScheduledSession> result = new ArrayList<>();
-        if (teacher == null) {
-            return result;
-        }
-        for (ScheduledSession s : sessions) {
-            if (s.getTeacher() != null && s.getTeacher().getTeacherID() == teacher.getTeacherID()) {
-                result.add(s);
             }
         }
         return result;
