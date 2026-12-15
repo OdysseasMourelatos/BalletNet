@@ -270,7 +270,7 @@
                                         String examDateStr = (ex.getExamDate() != null) ? ex.getExamDate().format(dateFmt) : "—";
                                         String startTimeStr = (ex.getStartTime() != null) ? ex.getStartTime().format(timeFmt) : "--:--";
                                         String endTimeStr = (ex.getEndTime() != null) ? ex.getEndTime().format(timeFmt) : "--:--";
-                                        String examCode = ex.getFormattedExamCode();
+                                        String examCode = "#EX" + "-" + ex.getExamID();
                             %>
                                 <tr data-room="<%= escHtml(roomKey) %>">
                                     <td class="ps-3 text-muted small fw-semibold"><%= escHtml(examCode) %></td>
