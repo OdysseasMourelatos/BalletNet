@@ -71,4 +71,9 @@ public class CompletedSession {
     public void setPresentStudents(List<Student> presentStudents) {
         this.presentStudents = presentStudents;
     }
+
+    // CompletedSession Methods defined in Class Diagram
+    public int getPresentCount() {
+        return (this.presentStudents != null) ? this.presentStudents.size() : 0;
+    }
 }

@@ -2,6 +2,7 @@ package balletnet.models;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 
 public class ExamSession {
 
@@ -88,5 +89,14 @@ public class ExamSession {
 
     public void setCourseGroup(CourseGroup courseGroup) {
         this.courseGroup = courseGroup;
+    }
+
+    // ExamSession Methods defined in Class Diagram
+    public long getDaysRemaining() {
+        if (this.examDate == null) {
+            return 0;
+        }
+        long days = ChronoUnit.DAYS.between(LocalDate.now(), this.examDate);
+        return Math.max(0, days);
     }
 }
