@@ -16,7 +16,6 @@ import balletnet.models.Teacher;
 public class ScheduledSessionDAO {
 
     private static final List<ScheduledSession> sessions = new ArrayList<>();
-    private static int nextSessionId = 106;
 
     public List<ScheduledSession> getAllSessions() {
         List<ScheduledSession> result = new ArrayList<>();
