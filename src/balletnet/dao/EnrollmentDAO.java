@@ -124,40 +124,73 @@ public class EnrollmentDAO {
         if (student == null || group == null || enrollmentDate == null || !group.hasAvailableCapacity()) {
             return false;
         }
-        for (Enrollment e : enrollments) {
-            if (e != null && e.getStudent() != null && e.getCourseGroup() != null
-                    && e.getStudent().getStudentID() == student.getStudentID()
-                    && e.getCourseGroup().getGroupID() == group.getGroupID()) {
+        DatabaseConnection db = null;
+        Connection con = null;
+        String checkSql = "SELECT COUNT(*) FROM student_enrollments WHERE student_id = ? AND group_id = ?;";
+        String insertSql = "INSERT INTO student_enrollments (student_id, group_id, enrollment_date) VALUES (?, ?, ?);";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+
+            PreparedStatement checkStmt = con.prepareStatement(checkSql);
+            checkStmt.setInt(1, student.getStudentID());
+            checkStmt.setInt(2, group.getGroupID());
+            ResultSet rs = checkStmt.executeQuery();
+            boolean exists = rs.next() && rs.getInt(1) > 0;
+            rs.close();
+            checkStmt.close();
+
+            if (exists) {
                 return false;
             }
+
+            PreparedStatement insertStmt = con.prepareStatement(insertSql);
+            insertStmt.setInt(1, student.getStudentID());
+            insertStmt.setInt(2, group.getGroupID());
+            insertStmt.setDate(3, Date.valueOf(enrollmentDate));
+            int rows = insertStmt.executeUpdate();
+            insertStmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
         }
-        enrollments.add(new Enrollment(student, group, enrollmentDate));
-        if (group.getStudents().stream().noneMatch(s -> s != null && s.getStudentID() == student.getStudentID())) {
-            group.getStudents().add(student);
-            Collator greekCollator = Collator.getInstance(new Locale("el", "GR"));
-            Comparator<Student> byName = Comparator
-                    .comparing(Student::getFirstName, Comparator.nullsLast(greekCollator))
-                    .thenComparing(Student::getLastName, Comparator.nullsLast(greekCollator));
-            group.getStudents().sort(byName);
-        }
-        return true;
     }
 
     public boolean unenrollStudent(int studentID, int groupID) {
-        boolean removed = enrollments.removeIf(e
-                -> e.getStudent() != null && e.getStudent().getStudentID() == studentID
-                && e.getCourseGroup() != null && e.getCourseGroup().getGroupID() == groupID
-        );
-        if (removed) {
-            try {
-                CourseGroup group = new CourseGroupDAO().getCourseGroupByGroupID(groupID);
-                if (group != null) {
-                    group.getStudents().removeIf(s -> s.getStudentID() == studentID);
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "DELETE FROM student_enrollments WHERE student_id = ? AND group_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, studentID);
+            stmt.setInt(2, groupID);
+            int rows = stmt.executeUpdate();
+            stmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
-        return removed;
     }
 }
