@@ -291,15 +291,78 @@ public class UserDAO {
         if (usernameOrEmailExists(username, email)) {
             return null;
         }
+        DatabaseConnection db = null;
+        Connection con = null;
+        String userSql = "INSERT INTO users (username, password, first_name, last_name, email, role) VALUES (?, ?, ?, ?, ?, 'STUDENT');";
+        String studentSql = "INSERT INTO students (user_id, age) VALUES (?, ?);";
+
         try {
-            List<User> existingUsers = getUsers();
-            List<Student> existingStudents = getStudents();
-            int nextUserId = existingUsers.stream().mapToInt(User::getUserID).max().orElse(0) + 1;
-            int nextStudentId = existingStudents.stream().mapToInt(Student::getStudentID).max().orElse(0) + 1;
-            return new Student(nextUserId, username.trim(), password, firstName.trim(), lastName.trim(), email.trim(), nextStudentId, age);
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            con.setAutoCommit(false);
+
+            PreparedStatement userStmt = con.prepareStatement(userSql, Statement.RETURN_GENERATED_KEYS);
+            userStmt.setString(1, username.trim());
+            userStmt.setString(2, password);
+            userStmt.setString(3, firstName.trim());
+            userStmt.setString(4, lastName.trim());
+            userStmt.setString(5, email.trim());
+            userStmt.executeUpdate();
+
+            ResultSet userKeys = userStmt.getGeneratedKeys();
+            if (!userKeys.next()) {
+                userKeys.close();
+                userStmt.close();
+                con.rollback();
+                return null;
+            }
+            int userId = userKeys.getInt(1);
+            userKeys.close();
+            userStmt.close();
+
+            PreparedStatement studentStmt = con.prepareStatement(studentSql, Statement.RETURN_GENERATED_KEYS);
+            studentStmt.setInt(1, userId);
+            studentStmt.setInt(2, age);
+            studentStmt.executeUpdate();
+
+            ResultSet studentKeys = studentStmt.getGeneratedKeys();
+            if (!studentKeys.next()) {
+                studentKeys.close();
+                studentStmt.close();
+                con.rollback();
+                return null;
+            }
+            int studentId = studentKeys.getInt(1);
+            studentKeys.close();
+            studentStmt.close();
+
+            con.commit();
+            return new Student(userId, username.trim(), password, firstName.trim(), lastName.trim(), email.trim(), studentId, age);
         } catch (Exception e) {
+            if (con != null) {
+                try {
+                    con.rollback();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
             e.printStackTrace();
             return null;
+        } finally {
+            if (con != null) {
+                try {
+                    con.setAutoCommit(true);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
@@ -307,15 +370,78 @@ public class UserDAO {
         if (usernameOrEmailExists(username, email)) {
             return null;
         }
+        DatabaseConnection db = null;
+        Connection con = null;
+        String userSql = "INSERT INTO users (username, password, first_name, last_name, email, role) VALUES (?, ?, ?, ?, ?, 'TEACHER');";
+        String teacherSql = "INSERT INTO teachers (user_id, specialization) VALUES (?, ?);";
+
         try {
-            List<User> existingUsers = getUsers();
-            List<Teacher> existingTeachers = getTeachers();
-            int nextUserId = existingUsers.stream().mapToInt(User::getUserID).max().orElse(0) + 1;
-            int nextTeacherId = existingTeachers.stream().mapToInt(Teacher::getTeacherID).max().orElse(0) + 1;
-            return new Teacher(nextUserId, username.trim(), password, firstName.trim(), lastName.trim(), email.trim(), nextTeacherId, specialization.trim());
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            con.setAutoCommit(false);
+
+            PreparedStatement userStmt = con.prepareStatement(userSql, Statement.RETURN_GENERATED_KEYS);
+            userStmt.setString(1, username.trim());
+            userStmt.setString(2, password);
+            userStmt.setString(3, firstName.trim());
+            userStmt.setString(4, lastName.trim());
+            userStmt.setString(5, email.trim());
+            userStmt.executeUpdate();
+
+            ResultSet userKeys = userStmt.getGeneratedKeys();
+            if (!userKeys.next()) {
+                userKeys.close();
+                userStmt.close();
+                con.rollback();
+                return null;
+            }
+            int userId = userKeys.getInt(1);
+            userKeys.close();
+            userStmt.close();
+
+            PreparedStatement teacherStmt = con.prepareStatement(teacherSql, Statement.RETURN_GENERATED_KEYS);
+            teacherStmt.setInt(1, userId);
+            teacherStmt.setString(2, specialization.trim());
+            teacherStmt.executeUpdate();
+
+            ResultSet teacherKeys = teacherStmt.getGeneratedKeys();
+            if (!teacherKeys.next()) {
+                teacherKeys.close();
+                teacherStmt.close();
+                con.rollback();
+                return null;
+            }
+            int teacherId = teacherKeys.getInt(1);
+            teacherKeys.close();
+            teacherStmt.close();
+
+            con.commit();
+            return new Teacher(userId, username.trim(), password, firstName.trim(), lastName.trim(), email.trim(), teacherId, specialization.trim());
         } catch (Exception e) {
+            if (con != null) {
+                try {
+                    con.rollback();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
             e.printStackTrace();
             return null;
+        } finally {
+            if (con != null) {
+                try {
+                    con.setAutoCommit(true);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 
