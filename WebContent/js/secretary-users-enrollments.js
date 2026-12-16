@@ -10,32 +10,56 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
+let cachedUserRows = null;
+function getUserRows() {
+    if (!cachedUserRows) {
+        cachedUserRows = Array.from(document.querySelectorAll('#usersTableBody tr')).map((row) => ({
+            el: row,
+            role: row.getAttribute('data-role') || '',
+            groups: (row.getAttribute('data-groups') || '').split(',').filter(Boolean),
+            search: row.getAttribute('data-search') || ''
+        }));
+    }
+    return cachedUserRows;
+}
+
 function filterUsersTable() {
-    const roleFilter = document.getElementById('roleFilterSelect').value;
-    const groupFilter = document.getElementById('groupFilterSelect').value;
-    const query = document.getElementById('userSearchInput').value.trim().toLowerCase();
+    const roleEl = document.getElementById('roleFilterSelect');
+    const groupEl = document.getElementById('groupFilterSelect');
+    const searchEl = document.getElementById('userSearchInput');
+    const emptyEl = document.getElementById('emptyFilterRow');
+
+    const roleFilter = roleEl ? roleEl.value : 'ALL';
+    const groupFilter = groupEl ? groupEl.value : 'ALL';
+    const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
 
     let visibleCount = 0;
-    document.querySelectorAll('#usersTableBody tr').forEach(row => {
-        const rowRole = row.getAttribute('data-role');
-        const rowGroupsRaw = row.getAttribute('data-groups') || '';
-        const rowGroups = rowGroupsRaw ? rowGroupsRaw.split(',') : [];
-        const rowSearch = row.getAttribute('data-search') || '';
+    const rows = getUserRows();
 
+    for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
         let visible = true;
-        if (roleFilter !== 'ALL' && rowRole !== roleFilter) visible = false;
-        if (groupFilter === 'UNASSIGNED') {
-            if (rowGroups.length > 0) visible = false;
-        } else if (groupFilter !== 'ALL') {
-            if (!rowGroups.includes(groupFilter)) visible = false;
+        if (roleFilter !== 'ALL' && r.role !== roleFilter) visible = false;
+        if (visible && groupFilter === 'UNASSIGNED') {
+            if (r.groups.length > 0) visible = false;
+        } else if (visible && groupFilter !== 'ALL') {
+            if (!r.groups.includes(groupFilter)) visible = false;
         }
-        if (query && !rowSearch.includes(query)) visible = false;
+        if (visible && query && !r.search.includes(query)) visible = false;
 
-        row.style.display = visible ? '' : 'none';
+        r.el.classList.toggle('d-none', !visible);
         if (visible) visibleCount++;
-    });
+    }
 
-    document.getElementById('emptyFilterRow').classList.toggle('d-none', visibleCount > 0);
+    if (emptyEl) {
+        emptyEl.classList.toggle('d-none', visibleCount > 0);
+    }
+}
+
+let searchDebounceTimer = null;
+function debouncedFilterUsersTable() {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(filterUsersTable, 120);
 }
 
 function toggleRoleSpecificFields() {
@@ -112,6 +136,12 @@ function requestRemoval(userType, entityID, groupID, fullName, groupName) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('userSearchInput');
+    if (searchInput) {
+        searchInput.removeAttribute('oninput');
+        searchInput.addEventListener('input', debouncedFilterUsersTable);
+    }
+
     const okBox = document.getElementById('serverSuccessAlert');
     if (okBox) {
         setTimeout(() => {

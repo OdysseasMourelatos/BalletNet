@@ -81,7 +81,7 @@
                     </div>
                     <div class="d-flex flex-wrap gap-2 sec-users-actions">
                         <button type="button" class="btn btn-outline-ballet rounded-pill px-4 fw-semibold shadow-sm"
-                            data-bs-toggle="modal" data-bs-target="#enrollAssignModal">
+                            data-bs-toggle="modal" data-bs-target="#assignGroupModal">
                             <i class="bi bi-link-45deg me-1"></i> Εγγραφή / Ανάθεση σε Τμήμα
                         </button>
                         <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm"

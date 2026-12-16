@@ -490,7 +490,15 @@ if (showCountdown) {
                                      id="studentTicksContainer"
                                      data-remaining-seconds="<%= remainingSeconds %>"
                                      data-countdown-pct="<%= countdownPct %>"
-                                     aria-label="Πρόοδος προετοιμασίας εξεταστικής περιόδου"></div>
+                                     aria-label="Πρόοδος προετοιμασίας εξεταστικής περιόδου">
+                                </div>
+
+                                <!-- Exam Day Zero Banner -->
+                                <div id="countdownZeroBanner"
+                                    class="countdown-zero-banner rounded-3 px-3 py-2 mt-3 d-flex align-items-center gap-2 small fw-semibold<%= (remainingSeconds > 0) ? " d-none" : "" %>">
+                                    <i class="bi bi-stars fs-5" aria-hidden="true"></i>
+                                    <span>Η ώρα της εξέτασης έφτασε! Καλή επιτυχία!</span>
+                                </div>
                             </div>
 
                             <h4 class="fw-bold mb-1">Εξέταση <%= escHtml(upcomingExam.getExamBody()) %></h4>

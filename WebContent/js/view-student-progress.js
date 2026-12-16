@@ -1,166 +1,147 @@
 'use strict';
 
+function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function observeOnce(el, callback, threshold) {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) {
+        callback(el);
+        return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                observer.unobserve(entry.target);
+                callback(entry.target);
+            }
+        }
+    }, { threshold: threshold ?? 0.25 });
+    observer.observe(el);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    // One-shot εφέ: παίζουν μόλις το στοιχείο φανεί στην οθόνη (και όχι αθέατα, χαμηλά στη σελίδα)
-    const pendingEffects = new Map();
-    const observer = 'IntersectionObserver' in window
-        ? new IntersectionObserver((entries) => {
-            entries.filter((e) => e.isIntersecting).forEach((e) => runEffect(e.target));
-        }, { threshold: 0.6 })
-        : null;
+    const reduced = prefersReducedMotion();
 
-    function runEffect(el) {
-        const effect = pendingEffects.get(el);
-        if (!effect) return;
-        pendingEffects.delete(el);
-        observer?.unobserve(el);
-        effect();
-    }
-
-    function playWhenVisible(el, effect) {
-        pendingEffects.set(el, effect);
-        if (observer) {
-            observer.observe(el);
-        } else {
-            runEffect(el);
-        }
-    }
-
-    // Γρήγορο μέτρημα 0 → τελική τιμή, στον ίδιο χρόνο με το γέμισμα της μπάρας
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const runningCounts = new Set();
-    let isPrinting = false;
-
-    function prepareCount(el) {
-        const finalText = el ? el.textContent : '';
-        const target = parseInt(finalText, 10);
-        if (reduceMotion || !target) return () => {};
-        el.textContent = '0%';
-
-        return () => {
-            let start = null;
-            const finish = () => {
-                el.textContent = finalText;
-                runningCounts.delete(finish);
-            };
-            function frame(ts) {
-                if (!runningCounts.has(finish)) return;
-                if (start === null) start = ts;
-                const t = Math.min((ts - start) / 550, 1);
-                if (t === 1) {
-                    finish();
-                    return;
-                }
-                el.textContent = `${Math.round(target * (1 - Math.pow(1 - t, 3)))}%`;
-                requestAnimationFrame(frame);
-            }
-            if (isPrinting) {
-                finish();
-                return;
-            }
-            runningCounts.add(finish);
-            requestAnimationFrame(frame);
-        };
-    }
-
-    // Στην εκτύπωση όλα εμφανίζονται στην τελική τους κατάσταση
-    window.addEventListener('beforeprint', () => {
-        isPrinting = true;
-        [...pendingEffects.keys()].forEach(runEffect);
-        [...runningCounts].forEach((finish) => finish());
-    });
-    window.addEventListener('afterprint', () => { isPrinting = false; });
-
-    // 1. Ομαλό γέμισμα των syllabus progress bars
-    document.querySelectorAll('.syllabus-progress-bar').forEach((track) => {
-        const bar = track.querySelector('.progress-bar[data-width]');
-        if (bar) {
-            const count = prepareCount(track.parentElement.querySelector('span.text-ballet'));
-            playWhenVisible(track, () => {
-                bar.style.width = `${bar.dataset.width}%`;
-                count();
-            });
-        }
-    });
-
-    // Συνολική κάλυψη
-    const totalEl = document.querySelector('.syllabus-summary-bar strong');
-    if (totalEl) {
-        playWhenVisible(totalEl, prepareCount(totalEl));
-    }
-
-    // Λάμψη ορόσημου στο badge "Exam Ready"
-    const readyBadge = document.querySelector('.exam-ready-badge');
-    if (readyBadge) {
-        playWhenVisible(readyBadge, () => readyBadge.classList.add('is-celebrating'));
-    }
-
-    // 2. Αλλαγή τμήματος: ξαναφορτώνει τη σελίδα μέσω του servlet με το νέο groupID
+    // 1. Επιλογέας τμήματος φοίτησης
     const groupSelect = document.getElementById('progressGroupSelect');
     if (groupSelect) {
         groupSelect.addEventListener('change', () => {
-            const baseUrl = groupSelect.dataset.baseUrl;
-            if (baseUrl) {
-                window.location.href = `${baseUrl}?groupID=${encodeURIComponent(groupSelect.value)}`;
+            const baseUrl = groupSelect.dataset.baseUrl || '';
+            if (baseUrl && groupSelect.value) {
+                window.location.href = `${baseUrl}?groupId=${encodeURIComponent(groupSelect.value)}`;
             }
         });
     }
 
-    // 3. Countdown Timer εξετάσεων (υπάρχει στο DOM μόνο όταν showCountdown == true)
+    // 2. Μπάρες προόδου ύλης (γεμίζουν ομαλά όταν φανούν στην οθόνη)
+    document.querySelectorAll('.syllabus-progress-bar .progress-bar[data-width]').forEach((bar) => {
+        const raw = Number(bar.dataset.width);
+        const pct = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+        if (reduced) {
+            bar.style.width = `${pct}%`;
+        } else {
+            observeOnce(bar, () => {
+                bar.style.width = `${pct}%`;
+            }, 0.2);
+        }
+    });
+
+    // 3. Badge "Exam Ready" (one-shot λάμψη όταν μπει στο viewport)
+    document.querySelectorAll('.exam-ready-badge').forEach((badge) => {
+        if (reduced) return;
+        observeOnce(badge, () => {
+            badge.classList.add('is-celebrating');
+            setTimeout(() => badge.classList.remove('is-celebrating'), 1400);
+        }, 0.35);
+    });
+
+    // 4. Live Digital Countdown & Exam Day Zero Celebration
     const ticksContainer = document.getElementById('studentTicksContainer');
-    if (ticksContainer) {
-        const TOTAL_TICKS = 44;
-        const countdownPct = Number(ticksContainer.dataset.countdownPct) || 0;
-        let remainingSeconds = Math.max(0, Number(ticksContainer.dataset.remainingSeconds) || 0);
+    if (!ticksContainer) return;
 
-        const elDays = document.getElementById('sCdDays');
-        const elHours = document.getElementById('sCdHours');
-        const elMinutes = document.getElementById('sCdMinutes');
-        const elSeconds = document.getElementById('sCdSeconds');
+    const countdownCard = ticksContainer.closest('.exam-countdown-card');
+    const zeroBanner = document.getElementById('countdownZeroBanner');
+    const pctBadge = countdownCard ? countdownCard.querySelector('.countdown-pct-badge') : null;
+    const daysEl = document.getElementById('sCdDays');
+    const hoursEl = document.getElementById('sCdHours');
+    const minsEl = document.getElementById('sCdMinutes');
+    const secsEl = document.getElementById('sCdSeconds');
 
-        function renderStudentTicks(percent) {
-            ticksContainer.innerHTML = '';
-            const filledCount = Math.round((percent / 100) * TOTAL_TICKS);
-            for (let i = 0; i < TOTAL_TICKS; i++) {
-                const tick = document.createElement('div');
-                tick.className = 'countdown-tick';
-                ticksContainer.appendChild(tick);
-            }
+    const TOTAL_TICKS = 44;
+    const initialRemaining = Math.max(0, parseInt(ticksContainer.dataset.remainingSeconds, 10) || 0);
+    const initialPct = Math.max(0, Math.min(100, parseInt(ticksContainer.dataset.countdownPct, 10) || 0));
 
-            // Τα συμπληρωμένα ticks ανάβουν διαδοχικά (συνολικά ~600ms)
-            playWhenVisible(ticksContainer, () => {
-                [...ticksContainer.children].slice(0, filledCount).forEach((tick, i) => {
-                    tick.style.animationDelay = `${Math.round((i / filledCount) * 350)}ms`;
-                    tick.classList.add('filled');
-                });
-            });
+    function renderDigits(totalSecs) {
+        const s = Math.max(0, Math.floor(totalSecs));
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        if (daysEl) daysEl.textContent = String(d).padStart(2, '0');
+        if (hoursEl) hoursEl.textContent = String(h).padStart(2, '0');
+        if (minsEl) minsEl.textContent = String(m).padStart(2, '0');
+        if (secsEl) secsEl.textContent = String(sec).padStart(2, '0');
+    }
+
+    function buildTicks(pct) {
+        const filledCount = Math.round((pct / 100) * TOTAL_TICKS);
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < TOTAL_TICKS; i++) {
+            const tick = document.createElement('div');
+            tick.className = 'countdown-tick' + (i < filledCount ? ' filled' : '');
+            tick.style.setProperty('--tick-i', String(i));
+            frag.appendChild(tick);
         }
+        ticksContainer.innerHTML = '';
+        ticksContainer.appendChild(frag);
+    }
 
-        function renderStudentTimer() {
-            if (!elDays || !elHours || !elMinutes || !elSeconds) return;
+    let celebrated = false;
+    function celebrateExamDay() {
+        if (celebrated) return;
+        celebrated = true;
 
-            const d = Math.floor(remainingSeconds / 86400);
-            const h = Math.floor((remainingSeconds % 86400) / 3600);
-            const m = Math.floor((remainingSeconds % 3600) / 60);
-            const s = remainingSeconds % 60;
-
-            elDays.textContent = String(d).padStart(2, '0');
-            elHours.textContent = String(h).padStart(2, '0');
-            elMinutes.textContent = String(m).padStart(2, '0');
-            elSeconds.textContent = String(s).padStart(2, '0');
+        if (zeroBanner) {
+            zeroBanner.classList.remove('d-none');
         }
+        if (pctBadge) {
+            pctBadge.textContent = '100%';
+        }
+        ticksContainer.querySelectorAll('.countdown-tick').forEach((tick, i) => {
+            tick.classList.add('filled');
+            tick.style.setProperty('--tick-i', String(i));
+        });
 
-        function updateStudentTimer() {
-            if (remainingSeconds > 0) {
-                remainingSeconds--;
-                renderStudentTimer();
-            } else {
+        if (reduced || !countdownCard) return;
+
+        countdownCard.classList.remove('is-celebrating');
+        ticksContainer.classList.remove('is-wave');
+        void countdownCard.offsetWidth;
+        countdownCard.classList.add('is-celebrating');
+        ticksContainer.classList.add('is-wave');
+
+        setTimeout(() => {
+            countdownCard.classList.remove('is-celebrating');
+            ticksContainer.classList.remove('is-wave');
+        }, 2200);
+    }
+
+    buildTicks(initialRemaining <= 0 ? 100 : initialPct);
+    renderDigits(initialRemaining);
+
+    if (initialRemaining <= 0) {
+        observeOnce(countdownCard || ticksContainer, celebrateExamDay, 0.35);
+    } else {
+        const targetTimeMs = Date.now() + initialRemaining * 1000;
+        const timerId = setInterval(() => {
+            const left = Math.max(0, Math.ceil((targetTimeMs - Date.now()) / 1000));
+            renderDigits(left);
+            if (left <= 0) {
                 clearInterval(timerId);
+                celebrateExamDay();
             }
-        }
-
-        renderStudentTicks(countdownPct);
-        renderStudentTimer();
-        const timerId = setInterval(updateStudentTimer, 1000);
+        }, 1000);
     }
 });
