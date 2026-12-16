@@ -149,9 +149,9 @@
                 <div class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="fw-bold text-muted small text-uppercase mb-0">
-                            <i class="bi bi-collection me-1 text-ballet"></i>Ενεργά Εκπαιδευτικά Τμήματα &amp; Πληρότητα (CourseGroup)
+                            <i class="bi bi-collection me-1 text-ballet"></i>Ενεργά Εκπαιδευτικά Τμήματα &amp; Πληρότητα
                         </h6>
-                        <span class="text-muted small">Αυτόματος έλεγχος χωρητικότητας (<code>capacity</code>)</span>
+                        <span class="text-muted small">Αυτόματος έλεγχος χωρητικότητας</span>
                     </div>
                     <div class="row g-3">
                         <%
@@ -220,7 +220,7 @@
                     </div>
                     <div class="col-md-5">
                         <label for="groupFilterSelect" class="form-label small fw-semibold text-muted mb-1">
-                            <i class="bi bi-mortarboard me-1 text-ballet"></i>Φίλτρο τμήματος (CourseGroup)
+                            <i class="bi bi-mortarboard me-1 text-ballet"></i>Φίλτρο τμήματος
                         </label>
                         <select class="form-select rounded-3" id="groupFilterSelect" onchange="filterUsersTable()">
                             <option value="ALL" selected>Όλα τα τμήματα</option>
@@ -245,10 +245,10 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">Κωδικός</th>
-                                <th>Χρήστης (User)</th>
-                                <th>Ρόλος (role)</th>
+                                <th>Χρήστης</th>
+                                <th>Ρόλος</th>
                                 <th>Στοιχεία Προφίλ</th>
-                                <th>Ενεργά Τμήματα (Enrollment / Assignment)</th>
+                                <th>Ενεργά Τμήματα</th>
                                 <th class="text-center">Ενέργειες</th>
                             </tr>
                         </thead>
@@ -432,9 +432,8 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center bg-light p-3 rounded-3 border">
                     <div class="small text-muted">
                         <i class="bi bi-info-circle text-ballet me-1"></i>
-                        Κατά την αποεγγραφή μαθήτριας (<strong>Unenroll Student</strong>) αφαιρείται η εγγραφή
-                        (<code>Enrollment</code>), ενώ το ιστορικό αξιολογήσεων (<code>StudentProgress</code>) και οι
-                        διεξαχθείσες συνεδρίες (<code>CompletedSession</code>) διατηρούνται ακέραια.
+                        Κατά την αποεγγραφή μαθήτριας αφαιρείται η εγγραφή, ενώ το ιστορικό αξιολογήσεων 
+                        και οι διεξαχθείσες συνεδρίες διατηρούνται ακέραια.
                     </div>
                 </div>
             </div>
@@ -458,22 +457,22 @@
                         <input type="hidden" name="action" value="createUser">
 
                         <div class="mb-3">
-                            <label for="newUserRole" class="form-label small fw-semibold text-muted">Ρόλος Χρήστη (role)</label>
+                            <label for="newUserRole" class="form-label small fw-semibold text-muted">Ρόλος Χρήστη</label>
                             <select class="form-select rounded-3 fw-semibold" id="newUserRole" name="role"
                                 onchange="toggleRoleSpecificFields()" required>
-                                <option value="STUDENT" selected>Μαθήτρια (Student)</option>
-                                <option value="TEACHER">Διδακτικό Προσωπικό (Teacher)</option>
+                                <option value="STUDENT" selected>Μαθήτρια</option>
+                                <option value="TEACHER">Διδακτικό Προσωπικό</option>
                             </select>
                         </div>
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="newUserFirstName" class="form-label small fw-semibold text-muted">Όνομα (firstName)</label>
+                                <label for="newUserFirstName" class="form-label small fw-semibold text-muted">Όνομα</label>
                                 <input type="text" class="form-control rounded-3" id="newUserFirstName" name="firstName"
                                     placeholder="π.χ. Ελένη" required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="newUserLastName" class="form-label small fw-semibold text-muted">Επώνυμο (lastName)</label>
+                                <label for="newUserLastName" class="form-label small fw-semibold text-muted">Επώνυμο</label>
                                 <input type="text" class="form-control rounded-3" id="newUserLastName" name="lastName"
                                     placeholder="π.χ. Ανδρέου" required>
                             </div>
@@ -481,12 +480,12 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="newUserUsername" class="form-label small fw-semibold text-muted">Όνομα Χρήστη (username)</label>
+                                <label for="newUserUsername" class="form-label small fw-semibold text-muted">Όνομα Χρήστη</label>
                                 <input type="text" class="form-control rounded-3" id="newUserUsername" name="username"
                                     placeholder="π.χ. eandreou" required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="newUserPassword" class="form-label small fw-semibold text-muted">Κωδικός (password)</label>
+                                <label for="newUserPassword" class="form-label small fw-semibold text-muted">Κωδικός</label>
                                 <input type="password" class="form-control rounded-3" id="newUserPassword" name="password"
                                     placeholder="Ελάχιστο 4 χαρακτήρες" minlength="4" required>
                             </div>
@@ -499,14 +498,14 @@
                         </div>
 
                         <div class="mb-3" id="studentAgeGroup">
-                            <label for="newStudentAge" class="form-label small fw-semibold text-muted">Ηλικία Μαθήτριας (age)</label>
+                            <label for="newStudentAge" class="form-label small fw-semibold text-muted">Ηλικία Μαθήτριας</label>
                             <input type="number" class="form-control rounded-3" id="newStudentAge" name="age" min="4" max="80"
                                 value="14" required>
                         </div>
 
                         <div class="mb-3 d-none" id="teacherSpecGroup">
                             <label for="newTeacherSpec" class="form-label small fw-semibold text-muted">
-                                Ειδικότητα / Πιστοποίηση (specialization)
+                                Ειδικότητα / Πιστοποίηση
                             </label>
                             <input type="text" class="form-control rounded-3" id="newTeacherSpec" name="specialization"
                                 placeholder="π.χ. RAD Classical Ballet">
@@ -576,7 +575,7 @@
 
                         <div class="mb-3">
                             <label for="assignGroupSelect" class="form-label small fw-semibold text-muted">
-                                Εκπαιδευτικό Τμήμα (CourseGroup)
+                                Εκπαιδευτικό Τμήμα
                             </label>
                             <select class="form-select rounded-3" id="assignGroupSelect" name="groupID" required>
                                 <%
@@ -597,14 +596,10 @@
 
                         <div class="mb-4" id="enrollmentDatePreviewBox">
                             <label for="assignEnrollmentDate" class="form-label small fw-semibold text-muted">
-                                Ημερομηνία Εγγραφής (enrollmentDate)
+                                Ημερομηνία Εγγραφής
                             </label>
                             <input type="date" class="form-control rounded-3 bg-light" id="assignEnrollmentDate"
                                 value="<%= todayIso %>" readonly>
-                            <div class="form-text small">
-                                Ορίζεται αυτόματα από το σύστημα για τον δυναμικό υπολογισμό παρουσιών
-                                (<code>sessionDate &gt;= enrollmentDate</code>).
-                            </div>
                         </div>
 
                         <div class="d-grid">

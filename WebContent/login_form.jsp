@@ -3,7 +3,10 @@
 <%@ page errorPage="error.jsp" %>
 <%
     String ctx = request.getContextPath();
-    if (request.getRequestURI().endsWith("login_form.jsp")) {
+    boolean hasMessage = request.getAttribute("message") != null;
+    boolean isForwarded = request.getAttribute("javax.servlet.forward.request_uri") != null
+                       || request.getAttribute("jakarta.servlet.forward.request_uri") != null;
+    if (!hasMessage && !isForwarded && request.getRequestURI().endsWith("login_form.jsp")) {
         response.sendRedirect(ctx + "/login-form");
         return;
     }

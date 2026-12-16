@@ -70,11 +70,10 @@ public class LoginControllerServlet extends HttpServlet {
                 throw new Exception("Unknown role");
             }
             
-        } catch (Exception e) {
-            request.setAttribute("message", "auth_failed");
-            RequestDispatcher dispatcher = request.getRequestDispatcher(APP_BASE + "/login_form.jsp");
-            dispatcher.forward(request, response);
-        }
-
+             } catch (Exception e) {
+                request.setAttribute("message", "auth_failed");
+                RequestDispatcher dispatcher = getServletContext().getNamedDispatcher("LoginFormPage");
+                dispatcher.forward(request, response);
+            }
     }
 }
