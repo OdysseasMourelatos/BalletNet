@@ -37,10 +37,12 @@ public abstract class SecretaryBaseServlet extends HttpServlet {
      * @throws ServletException if a servlet error occurs
      * @throws IOException      if an I/O error occurs
      */
-    protected Secretary requireSecretary(HttpServletRequest request, HttpServletResponse response, boolean forwardOnFail)
+        protected Secretary requireSecretary(HttpServletRequest request, HttpServletResponse response, boolean forwardOnFail)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("user") == null || !(session.getAttribute("user") instanceof Secretary)) {
+        Object user = (session != null) ? session.getAttribute("user") : null;
+
+        if (user == null) {
             if (forwardOnFail) {
                 request.setAttribute("message", "login_required");
                 request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
@@ -49,7 +51,18 @@ public abstract class SecretaryBaseServlet extends HttpServlet {
             }
             return null;
         }
-        return (Secretary) session.getAttribute("user");
+
+        if (!(user instanceof Secretary)) {
+            if (forwardOnFail) {
+                request.setAttribute("message", "forbidden_role");
+                request.getRequestDispatcher(APP_BASE + "/login_form.jsp").forward(request, response);
+            } else {
+                response.sendRedirect(request.getContextPath() + APP_BASE + "/login_form.jsp?message=forbidden_role");
+            }
+            return null;
+        }
+
+        return (Secretary) user;
     }
 
     /**
