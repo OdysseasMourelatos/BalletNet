@@ -171,7 +171,7 @@
                 <!-- Header & Action Button -->
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
                     <div>
-                        <h4 class="fw-bold mb-1 text-ballet">Προγραμματισμένες Εξεταστικές Συνεδρίες (ExamSession)</h4>
+                        <h4 class="fw-bold mb-1 text-ballet">Προγραμματισμένες Εξεταστικές Συνεδρίες</h4>
                         <p class="text-muted small mb-0">
                             Οργανώστε τις επίσημες εξετάσεις πιστοποίησης RAD &amp; ISTD ανά τμήμα και αίθουσα.
                         </p>
@@ -344,9 +344,8 @@
 
                 <div class="mt-3 small text-muted">
                     <i class="bi bi-diagram-3 text-ballet me-1"></i>
-                    Σύνδεση με Περίπτωση Χρήσης <strong>«extend» View Upcoming Exams &amp; Status</strong>: Οι
-                    εξετάσεις που καταχωρούνται εδώ εμφανίζονται αυτόματα στην καρτέλα των μαθητριών που έχουν
-                    αξιολογηθεί ως <em>Exam Ready</em>.
+                    Οι εξετάσεις που καταχωρούνται εδώ εμφανίζονται αυτόματα στην καρτέλα των μαθητριών που έχουν
+                    αξιολογηθεί ως έτοιμες για εξετάσεις.
                 </div>
             </div>
 

@@ -79,13 +79,13 @@
                             έλεγχο χωρητικότητας και διαχειριστείτε τις αναθέσεις διδασκόντων.
                         </p>
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-ballet rounded-pill px-3 fw-semibold shadow-sm"
-                            onclick="openAssignModal(null)">
+                    <div class="d-flex flex-wrap gap-2 sec-users-actions">
+                        <button type="button" class="btn btn-outline-ballet rounded-pill px-4 fw-semibold shadow-sm"
+                            data-bs-toggle="modal" data-bs-target="#enrollAssignModal">
                             <i class="bi bi-link-45deg me-1"></i> Εγγραφή / Ανάθεση σε Τμήμα
                         </button>
                         <button type="button" class="btn btn-ballet rounded-pill px-4 fw-semibold shadow-sm"
-                            data-bs-toggle="modal" data-bs-target="#createUserModal" onclick="resetCreateUserForm()">
+                            data-bs-toggle="modal" data-bs-target="#createUserModal">
                             <i class="bi bi-person-plus-fill me-1"></i> + Δημιουργία Χρήστη
                         </button>
                     </div>
@@ -192,7 +192,7 @@
                                         </div>
                                         <div class="fw-bold text-dark mb-1"><%= escHtml(cleanLevel) %></div>
                                         <div class="progress mb-2" style="height: 6px;">
-                                            <div class="progress-bar <%= barClass %>" style="width: <%= pct %>%;"></div>
+                                            <div class="progress-bar <%= barClass %>" <%= "style=\"width: " + pct + "%;\"" %>></div>
                                         </div>
                                         <div class="small text-muted">
                                             <i class="bi bi-person-badge me-1 text-ballet"></i>
