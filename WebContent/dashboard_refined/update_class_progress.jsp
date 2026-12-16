@@ -233,10 +233,10 @@ String latestDailyLog = (latestSyllabusProgress != null && latestSyllabusProgres
                         <table class="table table-hover align-middle mb-0 small history-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="ps-3">Ημερομηνία (loggedAt)</th>
+                                    <th class="ps-3">Ημερομηνία</th>
                                     <th class="text-center">Διδάσκουσα</th>
                                     <th class="text-center">Συνολική Κάλυψη</th>
-                                    <th>Σημειώσεις Διδασκαλίας (dailyLog)</th>
+                                    <th>Σημειώσεις Διδασκαλίας</th>
                                 </tr>
                             </thead>
                             <tbody id="syllabusHistoryTableBody">
