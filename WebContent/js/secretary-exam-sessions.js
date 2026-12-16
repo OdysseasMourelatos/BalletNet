@@ -102,20 +102,6 @@ function updateTimerDisplay() {
     }
 }
 
-function applyCustomCountdown() {
-    const parsedDays = parseInt(document.getElementById('cdDaysInput').value, 10);
-    const daysVal = isNaN(parsedDays) ? 0 : Math.max(0, parsedDays);
-    const parsedPct = parseInt(document.getElementById('cdPctInput').value, 10);
-    const fallbackPct = initialPercentDefault > 0 ? initialPercentDefault : 50;
-    const pctVal = Math.min(100, Math.max(1, isNaN(parsedPct) ? fallbackPct : parsedPct));
-
-    remainingSeconds = (daysVal === 0) ? 0 : (daysVal * 86400) + (3 * 3600) + (11 * 60);
-    currentPercentage = (daysVal === 0) ? 100 : pctVal;
-    customCountdownMode = true;
-    renderCountdownTicks(currentPercentage);
-    updateTimerDisplay();
-}
-
 function filterByRoom() {
     const selectEl = document.getElementById('studioRoomSelect');
     if (!selectEl) return;

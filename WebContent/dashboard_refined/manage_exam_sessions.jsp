@@ -122,11 +122,6 @@
 
                         <div class="d-flex align-items-center gap-2">
                             <span class="countdown-pct-badge" id="countdownPercentBadge"><%= initialPercent %>%</span>
-                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1"
-                                style="font-size: 0.75rem;" data-bs-toggle="modal"
-                                data-bs-target="#configCountdownModal" title="Ρύθμιση προεπισκόπησης countdown">
-                                <i class="bi bi-sliders"></i>
-                            </button>
                         </div>
                     </div>
 
@@ -234,12 +229,12 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">Κωδικός</th>
-                                <th>Φορέας (examBody)</th>
-                                <th>Τμήμα (CourseGroup)</th>
+                                <th>Φορέας</th>
+                                <th>Τμήμα</th>
                                 <th>Ημερομηνία &amp; Ώρα</th>
-                                <th>Αίθουσα (room)</th>
-                                <th>Υποψήφιες (Exam Ready)</th>
-                                <th>Κατάσταση (status)</th>
+                                <th>Αίθουσα</th>
+                                <th>Υποψήφιες</th>
+                                <th>Κατάσταση</th>
                                 <th class="text-center">Ενέργεια</th>
                             </tr>
                         </thead>
@@ -373,14 +368,14 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-5">
-                                <label for="examBodyInput" class="form-label small fw-semibold text-muted">Φορέας (examBody)</label>
+                                <label for="examBodyInput" class="form-label small fw-semibold text-muted">Φορέας</label>
                                 <select class="form-select rounded-3" id="examBodyInput" name="examBody" required>
                                     <option value="RAD">RAD (Royal Academy)</option>
                                     <option value="ISTD">ISTD (Imperial Society)</option>
                                 </select>
                             </div>
                             <div class="col-sm-7">
-                                <label for="examGroupInput" class="form-label small fw-semibold text-muted">Τμήμα (CourseGroup)</label>
+                                <label for="examGroupInput" class="form-label small fw-semibold text-muted">Τμήμα</label>
                                 <select class="form-select rounded-3" id="examGroupInput" name="groupID" required>
                                     <%
                                         if (allGroups != null) {
@@ -398,11 +393,11 @@
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="examDateInput" class="form-label small fw-semibold text-muted">Ημερομηνία (examDate)</label>
+                                <label for="examDateInput" class="form-label small fw-semibold text-muted">Ημερομηνία</label>
                                 <input type="date" class="form-control rounded-3" id="examDateInput" name="examDate" value="2026-12-21" required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="examTimeInput" class="form-label small fw-semibold text-muted">Ώρα (startTime - endTime)</label>
+                                <label for="examTimeInput" class="form-label small fw-semibold text-muted">Ώρα</label>
                                 <select class="form-select rounded-3" id="examTimeInput" name="timeSlot" required>
                                     <option value="09:00-11:00">09:00 - 11:00</option>
                                     <option value="10:00-12:00">10:00 - 12:00</option>
@@ -414,7 +409,7 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="examRoomInput" class="form-label small fw-semibold text-muted">Αίθουσα Διεξαγωγής (roomName)</label>
+                            <label for="examRoomInput" class="form-label small fw-semibold text-muted">Αίθουσα Διεξαγωγής</label>
                             <select class="form-select rounded-3" id="examRoomInput" name="roomName" required>
                                 <option value="Room 1 (Studio A)">Room 1 (Studio A)</option>
                                 <option value="Room 2 (Studio B)">Room 2 (Studio B)</option>
@@ -427,34 +422,6 @@
                             </button>
                         </div>
                     </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 2: Ρύθμιση Countdown -->
-    <div class="modal fade" id="configCountdownModal" tabindex="-1" aria-labelledby="configCountdownModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header border-0 pb-0">
-                    <h6 class="modal-title fw-bold text-ballet" id="configCountdownModalLabel">Ρύθμιση Exam Period</h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="mb-3">
-                        <label for="cdDaysInput" class="form-label small fw-semibold text-muted">Ημέρες μέχρι την εξέταση</label>
-                        <input type="number" class="form-control rounded-3" id="cdDaysInput" min="0" max="120" value="<%= (int) (initialRemainingSeconds / 86400) %>">
-                    </div>
-                    <div class="mb-3">
-                        <label for="cdPctInput" class="form-label small fw-semibold text-muted">Ποσοστό περιόδου (%)</label>
-                        <input type="number" class="form-control rounded-3" id="cdPctInput" min="1" max="100" value="<%= initialPercent %>">
-                    </div>
-                    <div class="d-grid">
-                        <button type="button" class="btn btn-ballet rounded-pill fw-semibold" data-bs-dismiss="modal"
-                            onclick="applyCustomCountdown()">
-                            Ενημέρωση Countdown
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>
