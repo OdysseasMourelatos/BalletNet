@@ -326,7 +326,7 @@ if (studentGroups.size() == 1) {
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="text-ballet fw-bold fs-5 mb-0"><i class="bi bi-clock me-2"></i><%= timeText %></span>
                                     <% if (s.isSubstitution()) { %>
-                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 small">
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 small substitution-badge">
                                         <i class="bi bi-arrow-repeat me-1"></i>Αναπλήρωση
                                     </span>
                                     <% } else { %>

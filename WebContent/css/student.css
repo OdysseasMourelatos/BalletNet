@@ -599,3 +599,79 @@
         padding: 0.85rem 1rem !important;
     }
 }
+
+/* ---------- One-shot Micro-interactions ---------- */
+
+/* Syllabus: ξεκινά άδεια, το πλάτος το δίνει το JS */
+.syllabus-progress-bar .progress-bar {
+    width: 0;
+    transition: width 0.55s ease-out;
+}
+
+/* Countdown: διαδοχικό άναμμα των ticks */
+.countdown-tick.filled {
+    animation: tick-fill 0.25s ease-out backwards;
+}
+
+@keyframes tick-fill {
+    from { opacity: 0.2; transform: scaleY(0.5); }
+}
+
+/* Exam Ready: μόνιμο χρυσό περίγραμμα, η λάμψη παίζει μία φορά */
+.exam-ready-badge {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px #d4af37;
+}
+
+.exam-ready-badge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 236, 170, 0.85) 50%, transparent 70%);
+    transform: translateX(-100%);
+    pointer-events: none;
+}
+
+.exam-ready-badge.is-celebrating {
+    animation: ready-glow 1.2s ease-out;
+}
+
+.exam-ready-badge.is-celebrating::after {
+    animation: ready-shimmer 0.9s ease-in-out 0.15s;
+}
+
+@keyframes ready-glow {
+    35% { box-shadow: 0 0 0 3px #d4af37, 0 0 18px 6px rgba(212, 175, 55, 0.45); }
+}
+
+@keyframes ready-shimmer {
+    to { transform: translateX(100%); }
+}
+
+/* Πρόγραμμα: στατική επισήμανση αναπλήρωσης */
+.schedule-card:has(.substitution-badge) .card-header {
+    box-shadow: inset 4px 0 0 #d4af37;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .syllabus-progress-bar .progress-bar {
+        transition: none;
+    }
+
+    .countdown-tick.filled,
+    .exam-ready-badge.is-celebrating,
+    .exam-ready-badge.is-celebrating::after {
+        animation: none;
+    }
+}
+
+@media print {
+    .syllabus-progress-bar .progress-bar {
+        transition: none;
+    }
+
+    .countdown-tick.filled {
+        animation: none;
+    }
+}

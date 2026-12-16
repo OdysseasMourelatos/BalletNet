@@ -430,7 +430,7 @@ if (showCountdown) {
                         <!-- Έτοιμη, αλλά δεν υπάρχει ακόμη προγραμματισμένη εξέταση -->
                         <div class="exam-alert-card border rounded-4 p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-ballet px-3 py-2 rounded-pill">Exam Ready</span>
+                                <span class="badge bg-ballet px-3 py-2 rounded-pill exam-ready-badge"><i class="bi bi-stars me-1" aria-hidden="true"></i>Exam Ready</span>
                             </div>
                             <h5 class="fw-bold mb-1">Έχεις κριθεί έτοιμη για εξέταση</h5>
                             <p class="text-muted small mb-0">
@@ -441,7 +441,7 @@ if (showCountdown) {
                         <!-- Ready state με Countdown Widget (isExamReady == true) -->
                         <div class="exam-alert-card border rounded-4 p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-ballet px-3 py-2 rounded-pill">Exam Ready</span>
+                                <span class="badge bg-ballet px-3 py-2 rounded-pill exam-ready-badge"><i class="bi bi-stars me-1" aria-hidden="true"></i>Exam Ready</span>
                                 <span class="text-muted small fw-semibold">Κωδ. Εξέτασης: <strong>#EX-<%= upcomingExam.getExamID() %></strong></span>
                             </div>
 

@@ -1,10 +1,47 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Εφαρμογή πλάτους στα syllabus progress bars χωρίς inline JSP σε CSS
-    document.querySelectorAll('.syllabus-progress-bar .progress-bar[data-width]').forEach((bar) => {
-        bar.style.width = `${bar.dataset.width}%`;
+    // One-shot εφέ: παίζουν μόλις το στοιχείο φανεί στην οθόνη (και όχι αθέατα, χαμηλά στη σελίδα)
+    const pendingEffects = new Map();
+    const observer = 'IntersectionObserver' in window
+        ? new IntersectionObserver((entries) => {
+            entries.filter((e) => e.isIntersecting).forEach((e) => runEffect(e.target));
+        }, { threshold: 0.6 })
+        : null;
+
+    function runEffect(el) {
+        const effect = pendingEffects.get(el);
+        if (!effect) return;
+        pendingEffects.delete(el);
+        observer?.unobserve(el);
+        effect();
+    }
+
+    function playWhenVisible(el, effect) {
+        pendingEffects.set(el, effect);
+        if (observer) {
+            observer.observe(el);
+        } else {
+            runEffect(el);
+        }
+    }
+
+    // Στην εκτύπωση όλα εμφανίζονται στην τελική τους κατάσταση
+    window.addEventListener('beforeprint', () => [...pendingEffects.keys()].forEach(runEffect));
+
+    // 1. Ομαλό γέμισμα των syllabus progress bars
+    document.querySelectorAll('.syllabus-progress-bar').forEach((track) => {
+        const bar = track.querySelector('.progress-bar[data-width]');
+        if (bar) {
+            playWhenVisible(track, () => { bar.style.width = `${bar.dataset.width}%`; });
+        }
     });
+
+    // Λάμψη ορόσημου στο badge "Exam Ready"
+    const readyBadge = document.querySelector('.exam-ready-badge');
+    if (readyBadge) {
+        playWhenVisible(readyBadge, () => readyBadge.classList.add('is-celebrating'));
+    }
 
     // 2. Αλλαγή τμήματος: ξαναφορτώνει τη σελίδα μέσω του servlet με το νέο groupID
     const groupSelect = document.getElementById('progressGroupSelect');
@@ -34,9 +71,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const filledCount = Math.round((percent / 100) * TOTAL_TICKS);
             for (let i = 0; i < TOTAL_TICKS; i++) {
                 const tick = document.createElement('div');
-                tick.className = 'countdown-tick' + (i < filledCount ? ' filled' : '');
+                tick.className = 'countdown-tick';
                 ticksContainer.appendChild(tick);
             }
+
+            // Τα συμπληρωμένα ticks ανάβουν διαδοχικά (συνολικά ~600ms)
+            playWhenVisible(ticksContainer, () => {
+                [...ticksContainer.children].slice(0, filledCount).forEach((tick, i) => {
+                    tick.style.animationDelay = `${Math.round((i / filledCount) * 350)}ms`;
+                    tick.classList.add('filled');
+                });
+            });
         }
 
         function renderStudentTimer() {
