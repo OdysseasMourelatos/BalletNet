@@ -26,16 +26,68 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Γρήγορο μέτρημα 0 → τελική τιμή, στον ίδιο χρόνο με το γέμισμα της μπάρας
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const runningCounts = new Set();
+    let isPrinting = false;
+
+    function prepareCount(el) {
+        const finalText = el ? el.textContent : '';
+        const target = parseInt(finalText, 10);
+        if (reduceMotion || !target) return () => {};
+        el.textContent = '0%';
+
+        return () => {
+            let start = null;
+            const finish = () => {
+                el.textContent = finalText;
+                runningCounts.delete(finish);
+            };
+            function frame(ts) {
+                if (!runningCounts.has(finish)) return;
+                if (start === null) start = ts;
+                const t = Math.min((ts - start) / 550, 1);
+                if (t === 1) {
+                    finish();
+                    return;
+                }
+                el.textContent = `${Math.round(target * (1 - Math.pow(1 - t, 3)))}%`;
+                requestAnimationFrame(frame);
+            }
+            if (isPrinting) {
+                finish();
+                return;
+            }
+            runningCounts.add(finish);
+            requestAnimationFrame(frame);
+        };
+    }
+
     // Στην εκτύπωση όλα εμφανίζονται στην τελική τους κατάσταση
-    window.addEventListener('beforeprint', () => [...pendingEffects.keys()].forEach(runEffect));
+    window.addEventListener('beforeprint', () => {
+        isPrinting = true;
+        [...pendingEffects.keys()].forEach(runEffect);
+        [...runningCounts].forEach((finish) => finish());
+    });
+    window.addEventListener('afterprint', () => { isPrinting = false; });
 
     // 1. Ομαλό γέμισμα των syllabus progress bars
     document.querySelectorAll('.syllabus-progress-bar').forEach((track) => {
         const bar = track.querySelector('.progress-bar[data-width]');
         if (bar) {
-            playWhenVisible(track, () => { bar.style.width = `${bar.dataset.width}%`; });
+            const count = prepareCount(track.parentElement.querySelector('span.text-ballet'));
+            playWhenVisible(track, () => {
+                bar.style.width = `${bar.dataset.width}%`;
+                count();
+            });
         }
     });
+
+    // Συνολική κάλυψη
+    const totalEl = document.querySelector('.syllabus-summary-bar strong');
+    if (totalEl) {
+        playWhenVisible(totalEl, prepareCount(totalEl));
+    }
 
     // Λάμψη ορόσημου στο badge "Exam Ready"
     const readyBadge = document.querySelector('.exam-ready-badge');

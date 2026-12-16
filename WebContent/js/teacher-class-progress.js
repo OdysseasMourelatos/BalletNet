@@ -249,24 +249,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
     if (prefersReducedMotion()) return;
- 
+
     const sliders = ['barre', 'centre', 'allegro', 'pointe']
         .map((name) => document.getElementById(`${name}Range`))
         .filter(Boolean)
         .map((el) => ({ el, target: Number(el.value), step: el.getAttribute('step') }));
     if (!sliders.length) return;
- 
+
+    // Ποσοστά σε κείμενο: κρατάμε τα αρχικά για να επανέλθουν ακριβώς
+    const labels = sliders.map(({ el }) =>
+        document.getElementById(`val${el.id[0].toUpperCase()}${el.id.slice(1).replace('Range', '')}`));
+    const overallEl = document.getElementById('overallProgress');
+    const texts = [...labels, overallEl].filter(Boolean).map((el) => ({ el, text: el.textContent }));
+
     const DURATION_MS = 550;
     const stopEvents = ['pointerdown', 'touchstart', 'keydown'];
     let frameId = null;
     let start = null;
- 
-    // Μόνο οπτική αλλαγή: τα ποσοστά σε κείμενο δείχνουν πάντα τις πραγματικές τιμές
+
+    // Μόνο οπτική αλλαγή: δεν καλείται η calculateOverall, άρα δεν ενεργοποιείται η λάμψη του 100%
     function paint(el, value) {
         el.value = value;
         el.style.background = `linear-gradient(to right, #8B5A83 ${value}%, #dee2e6 ${value}%)`;
     }
- 
+
     // Επαναφέρει ακριβώς τις αποθηκευμένες τιμές (στο τέλος ή με την πρώτη ενέργεια)
     function finish() {
         if (frameId === null) return;
@@ -276,30 +282,43 @@ document.addEventListener('DOMContentLoaded', () => {
             if (step === null) el.removeAttribute('step'); else el.setAttribute('step', step);
             paint(el, target);
         });
+        texts.forEach(({ el, text }) => { el.textContent = text; });
         stopEvents.forEach((type) => document.removeEventListener(type, finish, true));
         window.removeEventListener('beforeunload', finish, true);
         window.removeEventListener('beforeprint', finish);
     }
- 
+
+    function paintNumbers(eased) {
+        sliders.forEach(({ target }, i) => {
+            if (labels[i]) labels[i].textContent = `${Math.round(target * eased)}%`;
+        });
+        if (overallEl) {
+            const average = sliders.reduce((sum, { target }) => sum + target, 0) / sliders.length;
+            overallEl.textContent = `${Math.round(average * eased)}%`;
+        }
+    }
+
     function frame(ts) {
         if (start === null) start = ts;
         const t = Math.min((ts - start) / DURATION_MS, 1);
         const eased = 1 - Math.pow(1 - t, 3);
         if (t < 1) {
             sliders.forEach(({ el, target }) => paint(el, target * eased));
+            paintNumbers(eased);
             frameId = requestAnimationFrame(frame);
         } else {
             finish();
         }
     }
- 
+
     stopEvents.forEach((type) => document.addEventListener(type, finish, true));
     window.addEventListener('beforeunload', finish, true);
     window.addEventListener('beforeprint', finish);
- 
+
     sliders.forEach(({ el }) => {
         el.setAttribute('step', 'any'); // ομαλή κίνηση ακόμη κι αν το slider έχει βήμα 5 ή 10
         paint(el, 0);
     });
+    paintNumbers(0);
     frameId = requestAnimationFrame(frame);
 });

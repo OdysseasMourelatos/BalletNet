@@ -19,12 +19,25 @@
 
 /* ---------- Schedule Cards, Group Selector & Syllabus Elements ---------- */
 .schedule-card {
+    overflow: hidden;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.schedule-card .card-header {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    box-shadow: none;
 }
 
 .schedule-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 0.35rem 0.9rem rgba(139, 90, 131, 0.1) !important;
+}
+
+.schedule-card .substitution-badge {
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    color: #7a5c00;
+    background-color: rgba(212, 175, 55, 0.14);
 }
 
 .group-selector-card {
@@ -45,7 +58,9 @@
 }
 
 .syllabus-progress-bar .progress-bar {
+    width: 0;
     background-color: var(--ballet);
+    transition: width 0.55s ease-out;
 }
 
 /* ---------- Exam Alert & Live Digital Countdown Widget ---------- */
@@ -90,6 +105,7 @@
 .countdown-tick.filled {
     background: linear-gradient(180deg, var(--ballet) 0%, var(--ballet-dark) 100%);
     box-shadow: 0 0 6px rgba(139, 90, 131, 0.35);
+    animation: tick-fill 0.25s ease-out backwards;
 }
 
 .countdown-date-range {
@@ -151,7 +167,6 @@
     background-color: #e9ecef;
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
-
 
 /* ---------- No Enrollments Empty State (aligned with teacher.css) ---------- */
 .empty-state {
@@ -229,11 +244,56 @@
     transform: translateY(-2px);
 }
 
+/* ---------- One-shot Micro-interactions ---------- */
+@keyframes tick-fill {
+    from { opacity: 0.2; transform: scaleY(0.5); }
+}
+
+.exam-ready-badge {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px #d4af37;
+}
+
+.exam-ready-badge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 236, 170, 0.85) 50%, transparent 70%);
+    transform: translateX(-100%);
+    pointer-events: none;
+}
+
+.exam-ready-badge.is-celebrating {
+    animation: ready-glow 1.2s ease-out;
+}
+
+.exam-ready-badge.is-celebrating::after {
+    animation: ready-shimmer 0.9s ease-in-out 0.15s;
+}
+
+@keyframes ready-glow {
+    35% { box-shadow: 0 0 0 3px #d4af37, 0 0 18px 6px rgba(212, 175, 55, 0.45); }
+}
+
+@keyframes ready-shimmer {
+    to { transform: translateX(100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .schedule-card,
     .schedule-card:hover,
-    .empty-state .btn-ballet:hover,
-    .empty-state .btn-outline-secondary:hover {
+    .syllabus-progress-bar .progress-bar,
+    .empty-state .btn-ballet,
+    .empty-state .btn-outline-secondary {
+        transition: none;
         transform: none;
+    }
+
+    .countdown-tick.filled,
+    .exam-ready-badge.is-celebrating,
+    .exam-ready-badge.is-celebrating::after {
+        animation: none;
     }
 }
 
@@ -537,16 +597,6 @@
 
 /* ---------- Print Schedule ---------- */
 @media print {
-    body {
-        background: #fff !important;
-    }
-    .card {
-        box-shadow: none !important;
-        border: 1px solid #dee2e6 !important;
-    }
-}
-
-@media print {
     @page {
         size: A4 portrait;
         margin: 12mm;
@@ -580,10 +630,18 @@
 
     /* Αποτροπή κοψίματος καρτών στη μέση σε αλλαγή σελίδας */
     .schedule-card,
-    .profile-band {
+    .schedule-card:hover,
+    .profile-band,
+    .card {
         break-inside: avoid;
         page-break-inside: avoid;
         box-shadow: none !important;
+        transition: none;
+        transform: none;
+    }
+
+    .card {
+        border: 1px solid #dee2e6 !important;
     }
 
     /* Πιο συμμαζεμένα περιθώρια για A4 */
@@ -598,75 +656,7 @@
     .schedule-card .card-body {
         padding: 0.85rem 1rem !important;
     }
-}
 
-/* ---------- One-shot Micro-interactions ---------- */
-
-/* Syllabus: ξεκινά άδεια, το πλάτος το δίνει το JS */
-.syllabus-progress-bar .progress-bar {
-    width: 0;
-    transition: width 0.55s ease-out;
-}
-
-/* Countdown: διαδοχικό άναμμα των ticks */
-.countdown-tick.filled {
-    animation: tick-fill 0.25s ease-out backwards;
-}
-
-@keyframes tick-fill {
-    from { opacity: 0.2; transform: scaleY(0.5); }
-}
-
-/* Exam Ready: μόνιμο χρυσό περίγραμμα, η λάμψη παίζει μία φορά */
-.exam-ready-badge {
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 0 0 2px #d4af37;
-}
-
-.exam-ready-badge::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 30%, rgba(255, 236, 170, 0.85) 50%, transparent 70%);
-    transform: translateX(-100%);
-    pointer-events: none;
-}
-
-.exam-ready-badge.is-celebrating {
-    animation: ready-glow 1.2s ease-out;
-}
-
-.exam-ready-badge.is-celebrating::after {
-    animation: ready-shimmer 0.9s ease-in-out 0.15s;
-}
-
-@keyframes ready-glow {
-    35% { box-shadow: 0 0 0 3px #d4af37, 0 0 18px 6px rgba(212, 175, 55, 0.45); }
-}
-
-@keyframes ready-shimmer {
-    to { transform: translateX(100%); }
-}
-
-/* Πρόγραμμα: στατική επισήμανση αναπλήρωσης */
-.schedule-card:has(.substitution-badge) .card-header {
-    box-shadow: inset 4px 0 0 #d4af37;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .syllabus-progress-bar .progress-bar {
-        transition: none;
-    }
-
-    .countdown-tick.filled,
-    .exam-ready-badge.is-celebrating,
-    .exam-ready-badge.is-celebrating::after {
-        animation: none;
-    }
-}
-
-@media print {
     .syllabus-progress-bar .progress-bar {
         transition: none;
     }
