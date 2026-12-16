@@ -8,6 +8,141 @@ let initialPercentDefault = 0;
 let hasActiveExams = false;
 let customCountdownMode = false;
 
+const CELEBRATION_COLORS = ['#8b5a83', '#e5c1df', '#d4af37'];
+const CELEBRATION_DURATION_MS = 1500;
+let hasCelebrated = false;
+
+function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function flashClass(el, className, durationMs) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth; // restart CSS animations
+    el.classList.add(className);
+    setTimeout(() => el.classList.remove(className), durationMs);
+}
+
+function drawSparkle(ctx, size) {
+    const inner = size * 0.28;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? size : inner;
+        const a = (Math.PI / 4) * i - Math.PI / 2;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+}
+
+function launchConfetti(card, originEl) {
+    const cardRect = card.getBoundingClientRect();
+    if (cardRect.width === 0 || cardRect.height === 0) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'exam-confetti-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(cardRect.width * dpr);
+    canvas.height = Math.round(cardRect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(dpr, dpr);
+    card.appendChild(canvas);
+
+    const o = originEl.getBoundingClientRect();
+    const originX = o.left - cardRect.left;
+    const originY = o.top - cardRect.top + o.height / 2;
+    const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+    const count = isMobile ? 55 : 110;
+    const shapes = ['rect', 'circle', 'spark', 'spark'];
+
+    const particles = Array.from({ length: count }, () => {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.3;
+        const speed = 260 + Math.random() * 420;
+        return {
+            x: originX + Math.random() * o.width,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 12,
+            life: 0.9 + Math.random() * 0.6,
+            color: CELEBRATION_COLORS[Math.floor(Math.random() * CELEBRATION_COLORS.length)],
+            shape: shapes[Math.floor(Math.random() * shapes.length)]
+        };
+    });
+
+    let last = null;
+    let elapsed = 0;
+
+    function frame(ts) {
+        if (last === null) last = ts;
+        const dt = Math.min((ts - last) / 1000, 0.05);
+        last = ts;
+        elapsed += dt;
+
+        ctx.clearRect(0, 0, cardRect.width, cardRect.height);
+
+        for (const p of particles) {
+            const age = elapsed / p.life;
+            if (age >= 1) continue;
+            p.vy += 900 * dt;
+            const drag = Math.pow(0.3, dt);
+            p.vx *= drag;
+            p.vy *= drag;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.spin * dt;
+
+            ctx.save();
+            ctx.globalAlpha = age < 0.6 ? 1 : Math.max(0, (1 - age) / 0.4);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            if (p.shape === 'rect') {
+                ctx.fillRect(-p.size, -p.size / 2, p.size * 2, p.size);
+            } else if (p.shape === 'circle') {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                drawSparkle(ctx, p.size * 1.3);
+            }
+            ctx.restore();
+        }
+
+        if (elapsed * 1000 < CELEBRATION_DURATION_MS) {
+            requestAnimationFrame(frame);
+        } else {
+            canvas.remove();
+        }
+    }
+
+    requestAnimationFrame(frame);
+}
+
+function playExamCelebration() {
+    if (hasCelebrated) return;
+    hasCelebrated = true;
+    if (prefersReducedMotion()) return;
+
+    const card = document.querySelector('.exam-countdown-card');
+    const banner = document.getElementById('countdownZeroBanner');
+    const ticks = document.getElementById('countdownTicksContainer');
+    if (!card || !banner) return;
+
+    requestAnimationFrame(() => {
+        flashClass(card, 'is-celebrating', 4800);
+        flashClass(ticks, 'is-wave', 2200);
+        launchConfetti(card, banner);
+    });
+}
+
 function loadExamPageData() {
     const dataEl = document.getElementById('examPageData');
     if (!dataEl) return;
@@ -32,6 +167,7 @@ function renderCountdownTicks(percent) {
     for (let i = 0; i < TOTAL_TICKS; i++) {
         const tick = document.createElement('div');
         tick.className = 'countdown-tick' + (i < filledCount ? ' filled' : '');
+        tick.style.setProperty('--tick-i', i);
         container.appendChild(tick);
     }
     if (badge) {
@@ -75,6 +211,7 @@ function updateTimerDisplay() {
             currentPercentage = 100;
             renderCountdownTicks(100);
         }
+        playExamCelebration();
         return;
     }
 

@@ -125,8 +125,14 @@
                         </div>
                     </div>
 
+                    <%
+                        boolean showDigits = hasActiveExams && initialRemainingSeconds > 0;
+                        boolean showZeroBanner = hasActiveExams && initialRemainingSeconds == 0;
+                        boolean showEmptyBanner = !hasActiveExams;
+                    %>
+
                     <!-- Live Digital Timer -->
-                    <div class="countdown-digits-row" id="countdownDigitsRow">
+                    <div class="countdown-digits-row <%= showDigits ? "" : "d-none" %>" id="countdownDigitsRow">
                         <div class="countdown-unit">
                             <span class="countdown-num" id="cdDays">00</span>
                             <span class="countdown-lbl">D</span>
@@ -150,14 +156,14 @@
 
                     <!-- Exam Day Banner (when an active exam countdown reaches 00) -->
                     <div id="countdownZeroBanner"
-                        class="d-none align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-success-subtle text-success border border-success-subtle fw-semibold">
+                        class="<%= showZeroBanner ? "d-flex" : "d-none" %> align-items-center gap-2 my-3 px-3 py-2 rounded-3 countdown-zero-banner fw-semibold">
                         <i class="bi bi-stars fs-5"></i>
                         <span>Η εξέταση είναι εδώ! Καλή επιτυχία στις υποψήφιες!</span>
                     </div>
 
                     <!-- Empty State Banner (when no active exams are scheduled) -->
                     <div id="countdownEmptyBanner"
-                        class="d-none align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-light text-muted border fw-medium small">
+                        class="<%= showEmptyBanner ? "d-flex" : "d-none" %> align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-light text-muted border fw-medium small">
                         <i class="bi bi-calendar-x fs-5 text-ballet"></i>
                         <span>Δεν υπάρχουν ενεργές προγραμματισμένες εξετάσεις. Προγραμματίστε μια νέα εξεταστική συνεδρία για να ξεκινήσει η αντίστροφη μέτρηση.</span>
                     </div>
