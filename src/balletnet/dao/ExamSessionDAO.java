@@ -49,12 +49,12 @@ public class ExamSessionDAO {
      * @return the next status in the workflow cycle
      */
     private static String nextStatus(String current) {
-        if ("Προγραμματισμένη".equals(current)) {
-            return "Αναμονή Εξεταστή";
-        } else if ("Αναμονή Εξεταστή".equals(current) || "Εκκρεμεί".equals(current)) {
+        if ("Αναμονή Εξεταστή".equals(current) || "Εκκρεμεί".equals(current)) {
+            return "Προγραμματισμένη";
+        } else if ("Προγραμματισμένη".equals(current)) {
             return "Ολοκληρωμένη";
         } else {
-            return "Προγραμματισμένη";
+            return "Αναμονή Εξεταστή";
         }
     }
 
@@ -249,6 +249,48 @@ public class ExamSessionDAO {
     }
 
     /**
+     * Explicitly updates the status of an examination session.
+     *
+     * @param examID    the ID of the examination session to update
+     * @param newStatus the target status ({@code "Αναμονή Εξεταστή"}, {@code "Προγραμματισμένη"}, or {@code "Ολοκληρωμένη"})
+     * @return {@code true} if the status was updated; {@code false} otherwise
+     */
+    public boolean updateExamStatus(int examID, String newStatus) {
+        if (!"Αναμονή Εξεταστή".equals(newStatus)
+                && !"Προγραμματισμένη".equals(newStatus)
+                && !"Ολοκληρωμένη".equals(newStatus)) {
+            return false;
+        }
+
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "UPDATE exam_sessions SET status = ? WHERE exam_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setString(1, newStatus);
+            stmt.setInt(2, examID);
+            int affected = stmt.executeUpdate();
+            stmt.close();
+            return affected > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Advances the status of an examination session to the next state in its lifecycle.
      *
      * @param examID the ID of the examination session to update
@@ -258,7 +300,6 @@ public class ExamSessionDAO {
         DatabaseConnection db = null;
         Connection con = null;
         String selectSql = "SELECT status FROM exam_sessions WHERE exam_id = ?;";
-        String updateSql = "UPDATE exam_sessions SET status = ? WHERE exam_id = ?;";
 
         try {
             db = new DatabaseConnection();
@@ -275,13 +316,7 @@ public class ExamSessionDAO {
             rs.close();
             selectStmt.close();
 
-            String updatedStatus = nextStatus(currentStatus);
-            PreparedStatement updateStmt = con.prepareStatement(updateSql);
-            updateStmt.setString(1, updatedStatus);
-            updateStmt.setInt(2, examID);
-            int affected = updateStmt.executeUpdate();
-            updateStmt.close();
-            return affected > 0;
+            return updateExamStatus(examID, nextStatus(currentStatus));
         } catch (Exception e) {
             e.printStackTrace();
         } finally {

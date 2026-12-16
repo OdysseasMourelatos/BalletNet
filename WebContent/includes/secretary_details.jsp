@@ -169,7 +169,7 @@
                 <div class="card-body p-4 p-md-5">
 
                     <!-- Navigation Pills ανάμεσα στις 3 σελίδες της Γραμματείας -->
-                    <div class="pill-tabs-carousel d-print-none" id="secretaryNavWrapper">
+                    <div class="pill-tabs-carousel d-print-none" id="secretaryNavWrapper" style="min-height: 44px;">
                         <ul class="nav nav-pills nav-justified pill-tabs gap-2 gap-md-3 mb-4" id="secretaryNav">
                             <li class="nav-item">
                                 <a class="nav-link rounded-pill <%= "schedule".equals(activeSecPage) ? "active" : "" %>" href="<%= ctx %>/schedule">

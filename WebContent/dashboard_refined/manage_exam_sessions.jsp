@@ -49,10 +49,11 @@
     DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm");
 
-    /* Υπολογισμός αντίστροφης μέτρησης μέχρι την πλησιέστερη επερχόμενη εξέταση */
+    /* Υπολογισμός αντίστροφης μέτρησης μόνο για επιβεβαιωμένες ("Προγραμματισμένη") εξετάσεις */
     LocalDateTime now = LocalDateTime.now();
     LocalDateTime nextExamStart = null;
-    boolean hasActiveExams = false;
+    boolean hasScheduledExams = false;
+    boolean hasPendingExams = false;
     String rangeText = "Δεν υπάρχουν προγραμματισμένες εξετάσεις";
     if (examSessions != null && !examSessions.isEmpty()) {
         ExamSession first = examSessions.get(0);
@@ -61,14 +62,16 @@
             rangeText = first.getExamDate().format(dateFmt) + " → " + last.getExamDate().format(dateFmt);
         }
         for (ExamSession ex : examSessions) {
-            if (ex != null && ex.getExamDate() != null && ex.getStartTime() != null
-                    && !"Ολοκληρωμένη".equals(ex.getStatus())) {
-                hasActiveExams = true;
+            if (ex == null || ex.getExamDate() == null || ex.getStartTime() == null) continue;
+            String st = ex.getStatus();
+            if ("Προγραμματισμένη".equals(st)) {
+                hasScheduledExams = true;
                 LocalDateTime candidate = LocalDateTime.of(ex.getExamDate(), ex.getStartTime());
-                if (candidate.isAfter(now)) {
+                if (candidate.isAfter(now) && nextExamStart == null) {
                     nextExamStart = candidate;
-                    break;
                 }
+            } else if ("Αναμονή Εξεταστή".equals(st) || "Εκκρεμεί".equals(st)) {
+                hasPendingExams = true;
             }
         }
     }
@@ -77,7 +80,7 @@
             : 0;
     long totalWindowSeconds = Math.max(30L * 24L * 3600L, initialRemainingSeconds);
     int initialPercent;
-    if (!hasActiveExams) {
+    if (!hasScheduledExams) {
         initialPercent = 0;
     } else if (initialRemainingSeconds == 0) {
         initialPercent = 100;
@@ -126,9 +129,10 @@
                     </div>
 
                     <%
-                        boolean showDigits = hasActiveExams && initialRemainingSeconds > 0;
-                        boolean showZeroBanner = hasActiveExams && initialRemainingSeconds == 0;
-                        boolean showEmptyBanner = !hasActiveExams;
+                        boolean showDigits = hasScheduledExams && initialRemainingSeconds > 0;
+                        boolean showZeroBanner = hasScheduledExams && initialRemainingSeconds == 0;
+                        boolean showPendingBanner = !hasScheduledExams && hasPendingExams;
+                        boolean showEmptyBanner = !hasScheduledExams && !hasPendingExams;
                     %>
 
                     <!-- Live Digital Timer -->
@@ -154,11 +158,18 @@
                         </div>
                     </div>
 
-                    <!-- Exam Day Banner (when an active exam countdown reaches 00) -->
+                    <!-- Exam Day Banner (when an active scheduled exam countdown reaches 00) -->
                     <div id="countdownZeroBanner"
                         class="<%= showZeroBanner ? "d-flex" : "d-none" %> align-items-center gap-2 my-3 px-3 py-2 rounded-3 countdown-zero-banner fw-semibold">
                         <i class="bi bi-stars fs-5"></i>
                         <span>Η εξέταση είναι εδώ! Καλή επιτυχία στις υποψήφιες!</span>
+                    </div>
+
+                    <!-- Pending Examiner Banner (when exams exist only in Αναμονή Εξεταστή) -->
+                    <div id="countdownPendingBanner"
+                        class="<%= showPendingBanner ? "d-flex" : "d-none" %> align-items-center gap-2 my-3 px-3 py-2 rounded-3 bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-medium small">
+                        <i class="bi bi-hourglass-split fs-5"></i>
+                        <span>Υπάρχουν εξετάσεις σε <strong>Αναμονή Εξεταστή</strong>. Η αντίστροφη μέτρηση θα ξεκινήσει μόλις οριστικοποιηθούν ως «Προγραμματισμένες».</span>
                     </div>
 
                     <!-- Empty State Banner (when no active exams are scheduled) -->
@@ -275,11 +286,11 @@
                                         int totalCnt = (totalCountsByGroup != null) ? totalCountsByGroup.getOrDefault(groupID, 0) : 0;
 
                                         String status = (ex.getStatus() != null) ? ex.getStatus() : "Προγραμματισμένη";
-                                        String statusBadgeClass = "bg-primary-subtle text-primary border-primary-subtle";
+                                        String selectTheme = "bg-primary-subtle text-primary border-primary-subtle";
                                         if ("Ολοκληρωμένη".equals(status)) {
-                                            statusBadgeClass = "bg-success-subtle text-success border-success-subtle";
-                                        } else if ("Εκκρεμεί".equals(status) || status.contains("Αναμονή")) {
-                                            statusBadgeClass = "bg-warning-subtle text-warning-emphasis border-warning-subtle";
+                                            selectTheme = "bg-success-subtle text-success border-success-subtle";
+                                        } else if (status.contains("Αναμονή") || "Εκκρεμεί".equals(status)) {
+                                            selectTheme = "bg-warning-subtle text-warning-emphasis border-warning-subtle";
                                         }
 
                                         String examDateStr = (ex.getExamDate() != null) ? ex.getExamDate().format(dateFmt) : "—";
@@ -315,19 +326,21 @@
                                         <% } %>
                                     </td>
                                     <td>
-                                        <span class="badge rounded-pill border <%= statusBadgeClass %> px-3 py-2">
-                                            <%= escHtml(status) %>
-                                        </span>
+                                        <form action="<%= ctx %>/exam-sessions" method="POST" class="d-inline">
+                                            <input type="hidden" name="action" value="setStatus">
+                                            <input type="hidden" name="examID" value="<%= ex.getExamID() %>">
+                                            <select name="status"
+                                                class="form-select form-select-sm rounded-pill fw-semibold border <%= selectTheme %>"
+                                                style="min-width: 175px; cursor: pointer;"
+                                                aria-label="Κατάσταση εξέτασης"
+                                                onchange="this.form.submit()">
+                                                <option value="Αναμονή Εξεταστή" <%= (status.contains("Αναμονή") || "Εκκρεμεί".equals(status)) ? "selected" : "" %>>⏳ Αναμονή Εξεταστή</option>
+                                                <option value="Προγραμματισμένη" <%= "Προγραμματισμένη".equals(status) ? "selected" : "" %>>📅 Προγραμματισμένη</option>
+                                                <option value="Ολοκληρωμένη" <%= "Ολοκληρωμένη".equals(status) ? "selected" : "" %>>✅ Ολοκληρωμένη</option>
+                                            </select>
+                                        </form>
                                     </td>
                                     <td class="text-center text-nowrap">
-                                        <form action="<%= ctx %>/exam-sessions" method="POST" class="d-inline">
-                                            <input type="hidden" name="action" value="toggleStatus">
-                                            <input type="hidden" name="examID" value="<%= ex.getExamID() %>">
-                                            <button type="submit" class="btn btn-outline-ballet btn-sm rounded-circle me-1"
-                                                title="Εναλλαγή Κατάστασης">
-                                                <i class="bi bi-check2-square"></i>
-                                            </button>
-                                        </form>
                                         <form action="<%= ctx %>/exam-sessions" method="POST" class="d-inline"
                                             data-exam-code="<%= escHtml(examCode) %>"
                                             onsubmit="return confirm('Θέλετε σίγουρα να ακυρώσετε την εξέταση ' + this.dataset.examCode + ';');">
@@ -439,7 +452,7 @@
             "totalWindowSeconds": <%= totalWindowSeconds %>,
             "initialRemainingSeconds": <%= initialRemainingSeconds %>,
             "initialPercent": <%= initialPercent %>,
-            "hasActiveExams": <%= hasActiveExams %>
+            "hasActiveExams": <%= hasScheduledExams %>
         }
     </script>
     <script src="<%= ctx %>/BalletNet/WebContent/js/secretary-exam-sessions.js"></script>

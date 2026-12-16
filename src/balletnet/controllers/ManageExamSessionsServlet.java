@@ -28,15 +28,6 @@ public class ManageExamSessionsServlet extends SecretaryBaseServlet {
 
     private static final long serialVersionUID = 1L;
 
-    /**
-     * Loads all scheduled exam sessions and per-group exam-readiness counts,
-     * then forwards to {@code manage_exam_sessions.jsp}.
-     *
-     * @param request  the HTTP servlet request
-     * @param response the HTTP servlet response
-     * @throws ServletException if a servlet error occurs
-     * @throws IOException      if an I/O error occurs
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Secretary secretary = requireSecretary(request, response, true);
@@ -74,15 +65,6 @@ public class ManageExamSessionsServlet extends SecretaryBaseServlet {
         request.getRequestDispatcher(APP_BASE + "/dashboard_refined/manage_exam_sessions.jsp").forward(request, response);
     }
 
-    /**
-     * Handles exam session mutations ({@code addExam}, {@code toggleStatus}, and {@code deleteExam})
-     * and redirects back to {@code /exam-sessions}.
-     *
-     * @param request  the HTTP servlet request containing the action parameters
-     * @param response the HTTP servlet response
-     * @throws ServletException if a servlet error occurs
-     * @throws IOException      if an I/O error occurs
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
@@ -130,6 +112,19 @@ public class ManageExamSessionsServlet extends SecretaryBaseServlet {
                         examBody.trim(), examDate, startTime, endTime, roomName.trim(), group
                 );
                 response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=exam_added" : "error=exam_conflict"));
+                return;
+
+            } else if ("setStatus".equals(action)) {
+                int examID = Integer.parseInt(request.getParameter("examID"));
+                String newStatus = request.getParameter("status");
+                if (!"Αναμονή Εξεταστή".equals(newStatus)
+                        && !"Προγραμματισμένη".equals(newStatus)
+                        && !"Ολοκληρωμένη".equals(newStatus)) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+                boolean ok = examSessionDAO.updateExamStatus(examID, newStatus);
+                response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=status_updated" : "error=invalid_input"));
                 return;
 
             } else if ("toggleStatus".equals(action)) {
