@@ -17,36 +17,102 @@ function observeOnce(el, callback, threshold) {
                 callback(entry.target);
             }
         }
-    }, { threshold: threshold ?? 0.25 });
+    }, { threshold: threshold ?? 0.2 });
     observer.observe(el);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     const reduced = prefersReducedMotion();
 
-    // 1. Επιλογέας τμήματος φοίτησης
+    // 1. Επιλογέας τμήματος φοίτησης (groupID — όπως το περιμένει το ViewStudentProgressServlet)
     const groupSelect = document.getElementById('progressGroupSelect');
     if (groupSelect) {
         groupSelect.addEventListener('change', () => {
             const baseUrl = groupSelect.dataset.baseUrl || '';
             if (baseUrl && groupSelect.value) {
-                window.location.href = `${baseUrl}?groupId=${encodeURIComponent(groupSelect.value)}`;
+                window.location.href = `${baseUrl}?groupID=${encodeURIComponent(groupSelect.value)}`;
             }
         });
     }
 
-    // 2. Μπάρες προόδου ύλης (γεμίζουν ομαλά όταν φανούν στην οθόνη)
-    document.querySelectorAll('.syllabus-progress-bar .progress-bar[data-width]').forEach((bar) => {
-        const raw = Number(bar.dataset.width);
-        const pct = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+    // 2. Μπάρες & νούμερα προόδου ύλης — ακριβώς το ίδιο 550ms ease-out cubic εφέ με τη διδάσκουσα
+    const progressBars = Array.from(document.querySelectorAll('.syllabus-progress-bar .progress-bar[data-width]'));
+    if (progressBars.length > 0) {
+        const items = progressBars.map((bar) => {
+            const raw = Number(bar.dataset.width);
+            const target = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+            // Βρίσκει το <span> με το ποσοστό μέσα στην ίδια κάρτα
+            const card = bar.closest('.border.rounded-3');
+            const label = card ? card.querySelector('.d-flex .text-ballet.fw-bold') : null;
+            return { bar, target, label, origText: label ? label.textContent : `${target}%` };
+        });
+
+        const totalEl = document.querySelector('.syllabus-summary-bar strong');
+        const totalOrigText = totalEl ? totalEl.textContent : '';
+        const totalTarget = totalEl ? (parseFloat(totalOrigText) || 0) : 0;
+
         if (reduced) {
-            bar.style.width = `${pct}%`;
+            items.forEach(({ bar, target, label, origText }) => {
+                bar.style.width = `${target}%`;
+                if (label) label.textContent = origText;
+            });
+            if (totalEl) totalEl.textContent = totalOrigText;
         } else {
-            observeOnce(bar, () => {
-                bar.style.width = `${pct}%`;
-            }, 0.2);
+            const DURATION_MS = 550;
+            const stopEvents = ['pointerdown', 'touchstart', 'keydown'];
+            let frameId = null;
+            let start = null;
+
+            function finish() {
+                if (frameId === null) return;
+                cancelAnimationFrame(frameId);
+                frameId = null;
+                items.forEach(({ bar, target, label, origText }) => {
+                    bar.style.width = `${target}%`;
+                    if (label) label.textContent = origText;
+                });
+                if (totalEl) totalEl.textContent = totalOrigText;
+                stopEvents.forEach((type) => document.removeEventListener(type, finish, true));
+                window.removeEventListener('beforeunload', finish, true);
+                window.removeEventListener('beforeprint', finish);
+            }
+
+            function paintNumbers(eased) {
+                items.forEach(({ label, target }) => {
+                    if (label) label.textContent = `${Math.round(target * eased)}%`;
+                });
+                if (totalEl) {
+                    totalEl.textContent = `${Math.round(totalTarget * eased)}%`;
+                }
+            }
+
+            function frame(ts) {
+                if (start === null) start = ts;
+                const t = Math.min((ts - start) / DURATION_MS, 1);
+                const eased = 1 - Math.pow(1 - t, 3);
+                if (t < 1) {
+                    items.forEach(({ bar, target }) => {
+                        bar.style.width = `${target * eased}%`;
+                    });
+                    paintNumbers(eased);
+                    frameId = requestAnimationFrame(frame);
+                } else {
+                    finish();
+                }
+            }
+
+            stopEvents.forEach((type) => document.addEventListener(type, finish, true));
+            window.addEventListener('beforeunload', finish, true);
+            window.addEventListener('beforeprint', finish);
+
+            items.forEach(({ bar }) => {
+                bar.style.transition = 'none'; // για να μην παλεύει το CSS transition με το requestAnimationFrame
+                bar.style.width = '0%';
+            });
+            paintNumbers(0);
+            frameId = requestAnimationFrame(frame);
         }
-    });
+    }
 
     // 3. Badge "Exam Ready" (one-shot λάμψη όταν μπει στο viewport)
     document.querySelectorAll('.exam-ready-badge').forEach((badge) => {
