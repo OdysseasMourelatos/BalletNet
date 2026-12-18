@@ -113,6 +113,43 @@ public class ManageExamSessionsServlet extends SecretaryBaseServlet {
                 response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=exam_added" : "error=exam_conflict"));
                 return;
 
+            } else if ("editExam".equals(action)) {
+                String examDateParam = request.getParameter("examDate");
+                String startTimeParam = request.getParameter("startTime");
+                String endTimeParam = request.getParameter("endTime");
+                String roomName = request.getParameter("roomName");
+                String newStatus = request.getParameter("status");
+
+                if (examDateParam == null || examDateParam.trim().isEmpty()
+                        || startTimeParam == null || startTimeParam.trim().isEmpty()
+                        || endTimeParam == null || endTimeParam.trim().isEmpty()
+                        || roomName == null || roomName.trim().isEmpty()) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+
+                int examID = Integer.parseInt(request.getParameter("examID"));
+                LocalDate examDate = LocalDate.parse(examDateParam.trim());
+                LocalTime startTime = LocalTime.parse(startTimeParam.trim());
+                LocalTime endTime = LocalTime.parse(endTimeParam.trim());
+
+                if (examDate.isBefore(LocalDate.now()) || !endTime.isAfter(startTime)) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+                if (!"Αναμονή Εξεταστή".equals(newStatus)
+                        && !"Προγραμματισμένη".equals(newStatus)
+                        && !"Ολοκληρωμένη".equals(newStatus)) {
+                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
+                    return;
+                }
+
+                boolean ok = examSessionDAO.updateExamSession(
+                        examID, examDate, startTime, endTime, roomName.trim(), newStatus
+                );
+                response.sendRedirect(ctx + "/exam-sessions?" + (ok ? "success=exam_updated" : "error=exam_conflict"));
+                return;
+
             } else if ("setStatus".equals(action)) {
                 int examID = Integer.parseInt(request.getParameter("examID"));
                 String newStatus = request.getParameter("status");
