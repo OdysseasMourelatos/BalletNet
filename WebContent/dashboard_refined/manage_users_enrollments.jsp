@@ -96,7 +96,7 @@
                     if (errorParam != null) {
                         String errMsg = "Προέκυψε σφάλμα κατά την επικύρωση των στοιχείων.";
                         if ("duplicate_user".equals(errorParam)) {
-                            errMsg = "<strong>Διπλότυπος Χρήστης:</strong> Το όνομα χρήστη (username) ή το email χρησιμοποιείται ήδη.";
+                            errMsg = "Το όνομα χρήστη (username) ή το email χρησιμοποιείται ήδη.";
                         } else if ("capacity_full".equals(errorParam)) {
                             errMsg = "<strong>Πλήρες Τμήμα:</strong> Το επιλεγμένο τμήμα έχει συμπληρώσει τη μέγιστη χωρητικότητά του (capacity).";
                         } else if ("already_enrolled".equals(errorParam)) {

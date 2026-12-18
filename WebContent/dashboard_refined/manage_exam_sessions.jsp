@@ -377,7 +377,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold text-ballet" id="addExamModalLabel">Προγραμματισμός Εξέτασης (ExamSession)</h5>
+                    <h5 class="modal-title fw-bold text-ballet" id="addExamModalLabel">Προγραμματισμός Εξέτασης</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">

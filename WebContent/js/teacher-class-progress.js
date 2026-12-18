@@ -31,8 +31,8 @@ function drawSparkle(ctx, size) {
 
 /* One-shot sparkle/confetti burst (1.5s) from originEl, drawn on a fixed, click-through
    canvas so it never affects layout and is not clipped by cards. */
-function launchBurst(originEl) {
-    if (!originEl) return;
+function launchBurst(originEl, isSmall = false) {
+    if (!originEl || prefersReducedMotion()) return;
     const o = originEl.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -50,7 +50,8 @@ function launchBurst(originEl) {
     document.body.appendChild(canvas);
 
     const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
-    const count = isMobile ? 55 : 100;
+    const baseCount = isMobile ? 55 : 100;
+    const count = isSmall ? Math.round(baseCount * 0.45) : baseCount;
     const shapes = ['rect', 'circle', 'spark', 'spark'];
     const oy = o.top + o.height / 2;
 
@@ -128,7 +129,7 @@ function playOverallCelebration(overallEl) {
     const badge = badgeOf(overallEl);
     setTimeout(() => {
         flashClass(badge, 'overall-celebrate', 4600);
-        launchBurst(badge);
+        launchBurst(badge, false);
     }, 250);
 }
 
@@ -140,7 +141,11 @@ function glowOverallBadge(overallEl) {
 document.addEventListener('DOMContentLoaded', () => {
     const sliders = ['barre:valBarre', 'centre:valCentre', 'allegro:valAllegro', 'pointe:valPointe'].map(pair => {
         const [name, valId] = pair.split(':');
-        return { el: document.getElementById(name + 'Range'), val: document.getElementById(valId) };
+        return {
+            el: document.getElementById(name + 'Range'),
+            val: document.getElementById(valId),
+            lastVal: null
+        };
     });
 
     const classNotesEl = document.getElementById('classNotes');
@@ -166,17 +171,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = sliders.reduce((sum, s) => sum + (s.el ? parseInt(s.el.value, 10) : 0), 0);
         const pct = Math.round(total / sliders.length);
         overallEl.innerText = pct + '%';
+
+        // Κομφετί + λάμψη όταν το σύνολο φτάνει στο 100%
         if (lastOverall !== null && lastOverall < 100 && pct === 100) {
             glowOverallBadge(overallEl);
+            launchBurst(badgeOf(overallEl), false);
         }
         lastOverall = pct;
     }
 
     function updateSlider(s) {
         if (!s.el) return;
-        const v = s.el.value;
+        const v = parseInt(s.el.value, 10);
         s.val.innerText = v + '%';
         s.el.style.background = 'linear-gradient(to right, #8B5A83 ' + v + '%, #dee2e6 ' + v + '%)';
+
+        // Μικρό κομφετί όταν το συγκεκριμένο slider φτάνει στο 100%
+        if (s.lastVal !== null && s.lastVal < 100 && v === 100) {
+            launchBurst(s.val || s.el, true);
+        }
+        s.lastVal = v;
+
         calculateOverall();
     }
 
