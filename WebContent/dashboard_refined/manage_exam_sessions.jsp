@@ -229,6 +229,8 @@
                         String okMsg = "Οι εξεταστικές συνεδρίες ενημερώθηκαν επιτυχώς!";
                         if ("exam_added".equals(successParam)) {
                             okMsg = "Η εξεταστική συνεδρία αποθηκεύτηκε και είναι πλέον ορατή στις μαθήτριες με ένδειξη Exam Ready!";
+                        } else if ("exam_updated".equals(successParam)) {
+                            okMsg = "Η εξεταστική συνεδρία ενημερώθηκε επιτυχώς!";
                         } else if ("status_updated".equals(successParam)) {
                             okMsg = "Η κατάσταση της εξεταστικής συνεδρίας (status) ενημερώθηκε!";
                         } else if ("exam_deleted".equals(successParam)) {
@@ -331,21 +333,24 @@
                                         <% } %>
                                     </td>
                                     <td>
-                                        <form action="<%= ctx %>/exam-sessions" method="POST" class="d-inline">
-                                            <input type="hidden" name="action" value="setStatus">
-                                            <input type="hidden" name="examID" value="<%= ex.getExamID() %>">
-                                            <select name="status"
-                                                class="form-select form-select-sm rounded-pill fw-semibold border <%= selectTheme %>"
-                                                style="min-width: 175px; cursor: pointer;"
-                                                aria-label="Κατάσταση εξέτασης"
-                                                onchange="this.form.submit()">
-                                                <option value="Αναμονή Εξεταστή" <%= (status.contains("Αναμονή") || "Εκκρεμεί".equals(status)) ? "selected" : "" %>>⏳ Αναμονή Εξεταστή</option>
-                                                <option value="Προγραμματισμένη" <%= "Προγραμματισμένη".equals(status) ? "selected" : "" %>>📅 Προγραμματισμένη</option>
-                                                <option value="Ολοκληρωμένη" <%= "Ολοκληρωμένη".equals(status) ? "selected" : "" %>>✅ Ολοκληρωμένη</option>
-                                            </select>
-                                        </form>
+                                        <span class="badge rounded-pill border px-3 py-2 fw-semibold <%= selectTheme %>">
+                                            <%= escHtml(status) %>
+                                        </span>
                                     </td>
                                     <td class="text-center text-nowrap">
+                                        <button type="button"
+                                            class="btn btn-outline-primary btn-sm rounded-circle me-1 edit-exam-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editExamModal"
+                                            data-exam-id="<%= ex.getExamID() %>"
+                                            data-date="<%= (ex.getExamDate() != null) ? ex.getExamDate().toString() : todayIso %>"
+                                            data-start="<%= startTimeStr %>"
+                                            data-end="<%= endTimeStr %>"
+                                            data-room="<%= escHtml(roomName) %>"
+                                            data-status="<%= escHtml(status) %>"
+                                            title="Επεξεργασία Εξέτασης">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
                                         <form action="<%= ctx %>/exam-sessions" method="POST" class="d-inline"
                                             data-exam-code="<%= escHtml(examCode) %>"
                                             onsubmit="return confirm('Θέλετε σίγουρα να ακυρώσετε την εξέταση ' + this.dataset.examCode + ';');">
@@ -459,6 +464,67 @@
         </div>
     </div>
 
+    <!-- MODAL 2: Επεξεργασία Εξέτασης (ExamSession) -->
+    <div class="modal fade" id="editExamModal" tabindex="-1" aria-labelledby="editExamModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-ballet" id="editExamModalLabel">Επεξεργασία Εξέτασης</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="<%= ctx %>/exam-sessions" method="POST">
+                        <input type="hidden" name="action" value="editExam">
+                        <input type="hidden" name="examID" id="editExamIdInput">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="editExamDateInput" class="form-label small fw-semibold text-muted">Ημερομηνία</label>
+                                <input type="date" class="form-control rounded-3" id="editExamDateInput" name="examDate"
+                                    min="<%= todayIso %>" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="editExamStartTimeInput" class="form-label small fw-semibold text-muted">Έναρξη</label>
+                                        <input type="time" class="form-control rounded-3" id="editExamStartTimeInput" name="startTime" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="editExamEndTimeInput" class="form-label small fw-semibold text-muted">Λήξη</label>
+                                        <input type="time" class="form-control rounded-3" id="editExamEndTimeInput" name="endTime" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editExamRoomInput" class="form-label small fw-semibold text-muted">Αίθουσα Διεξαγωγής</label>
+                            <select class="form-select rounded-3" id="editExamRoomInput" name="roomName" required>
+                                <option value="Room 1 (Studio A)">Room 1 (Studio A)</option>
+                                <option value="Room 2 (Studio B)">Room 2 (Studio B)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="editExamStatusInput" class="form-label small fw-semibold text-muted">Κατάσταση</label>
+                            <select class="form-select rounded-3" id="editExamStatusInput" name="status" required>
+                                <option value="Αναμονή Εξεταστή">⏳ Αναμονή Εξεταστή</option>
+                                <option value="Προγραμματισμένη">📅 Προγραμματισμένη</option>
+                                <option value="Ολοκληρωμένη">✅ Ολοκληρωμένη</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2">
+                                <i class="bi bi-check-lg me-1"></i> Αποθήκευση Αλλαγών
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script id="examPageData" type="application/json">
@@ -466,7 +532,8 @@
             "totalWindowSeconds": <%= totalWindowSeconds %>,
             "initialRemainingSeconds": <%= initialRemainingSeconds %>,
             "initialPercent": <%= initialPercent %>,
-            "hasActiveExams": <%= hasScheduledExams %>
+            "hasActiveExams": <%= hasScheduledExams %>,
+            "hasPendingExams": <%= hasPendingExams %>
         }
     </script>
     <script src="<%= ctx %>/BalletNet/WebContent/js/secretary-exam-sessions.js"></script>

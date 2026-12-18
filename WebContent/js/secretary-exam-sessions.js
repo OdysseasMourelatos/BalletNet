@@ -6,6 +6,7 @@ let remainingSeconds = 0;
 let currentPercentage = 0;
 let initialPercentDefault = 0;
 let hasActiveExams = false;
+let hasPendingExams = false;
 let customCountdownMode = false;
 
 const CELEBRATION_COLORS = ['#8b5a83', '#e5c1df', '#d4af37'];
@@ -153,6 +154,7 @@ function loadExamPageData() {
         currentPercentage = Math.min(100, Math.max(0, Number(parsed.initialPercent) || 0));
         initialPercentDefault = currentPercentage;
         hasActiveExams = Boolean(parsed.hasActiveExams);
+        hasPendingExams = Boolean(parsed.hasPendingExams);
     } catch (err) {
         console.error('Failed to parse examPageData JSON:', err);
     }
@@ -189,12 +191,14 @@ function toggleBanner(el, visible) {
 function updateTimerDisplay() {
     const digitsRow = document.getElementById('countdownDigitsRow');
     const zeroBanner = document.getElementById('countdownZeroBanner');
+    const pendingBanner = document.getElementById('countdownPendingBanner');
     const emptyBanner = document.getElementById('countdownEmptyBanner');
 
     if (!hasActiveExams && !customCountdownMode) {
         if (digitsRow) digitsRow.classList.add('d-none');
         toggleBanner(zeroBanner, false);
-        toggleBanner(emptyBanner, true);
+        toggleBanner(pendingBanner, hasPendingExams);
+        toggleBanner(emptyBanner, !hasPendingExams);
         if (currentPercentage !== 0) {
             currentPercentage = 0;
             renderCountdownTicks(0);
@@ -202,6 +206,7 @@ function updateTimerDisplay() {
         return;
     }
 
+    toggleBanner(pendingBanner, false);
     toggleBanner(emptyBanner, false);
 
     if (remainingSeconds <= 0) {
@@ -248,11 +253,32 @@ function filterByRoom() {
     });
 }
 
+function initEditExamModal() {
+    document.querySelectorAll('.edit-exam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idEl = document.getElementById('editExamIdInput');
+            const dateEl = document.getElementById('editExamDateInput');
+            const startEl = document.getElementById('editExamStartTimeInput');
+            const endEl = document.getElementById('editExamEndTimeInput');
+            const roomEl = document.getElementById('editExamRoomInput');
+            const statusEl = document.getElementById('editExamStatusInput');
+
+            if (idEl) idEl.value = btn.dataset.examId || '';
+            if (dateEl) dateEl.value = btn.dataset.date || '';
+            if (startEl) startEl.value = btn.dataset.start || '';
+            if (endEl) endEl.value = btn.dataset.end || '';
+            if (roomEl) roomEl.value = btn.dataset.room || '';
+            if (statusEl) statusEl.value = btn.dataset.status || '';
+        });
+    });
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     loadExamPageData();
     renderCountdownTicks(currentPercentage);
     updateTimerDisplay();
     setInterval(updateTimerDisplay, 1000);
+    initEditExamModal();
 
     const okBox = document.getElementById('serverSuccessAlert');
     if (okBox) {
