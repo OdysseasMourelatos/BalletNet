@@ -82,28 +82,27 @@ public class ManageExamSessionsServlet extends SecretaryBaseServlet {
         try {
             if ("addExam".equals(action)) {
                 String examBody = request.getParameter("examBody");
-                String timeSlot = request.getParameter("timeSlot");
                 String roomName = request.getParameter("roomName");
+                String examDateParam = request.getParameter("examDate");
+                String startTimeParam = request.getParameter("startTime");
+                String endTimeParam = request.getParameter("endTime");
+
                 if (examBody == null || examBody.trim().isEmpty()
                         || roomName == null || roomName.trim().isEmpty()
-                        || timeSlot == null || !timeSlot.contains("-")) {
-                    response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
-                    return;
-                }
-
-                String[] times = timeSlot.split("-");
-                if (times.length != 2) {
+                        || examDateParam == null || examDateParam.trim().isEmpty()
+                        || startTimeParam == null || startTimeParam.trim().isEmpty()
+                        || endTimeParam == null || endTimeParam.trim().isEmpty()) {
                     response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
                     return;
                 }
 
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
-                LocalDate examDate = LocalDate.parse(request.getParameter("examDate"));
-                LocalTime startTime = LocalTime.parse(times[0].trim());
-                LocalTime endTime = LocalTime.parse(times[1].trim());
+                LocalDate examDate = LocalDate.parse(examDateParam.trim());
+                LocalTime startTime = LocalTime.parse(startTimeParam.trim());
+                LocalTime endTime = LocalTime.parse(endTimeParam.trim());
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
 
-                if (group == null || !endTime.isAfter(startTime)) {
+                if (group == null || examDate.isBefore(LocalDate.now()) || !endTime.isAfter(startTime)) {
                     response.sendRedirect(ctx + "/exam-sessions?error=invalid_input");
                     return;
                 }

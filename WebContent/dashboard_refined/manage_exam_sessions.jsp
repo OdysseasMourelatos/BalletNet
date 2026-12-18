@@ -46,8 +46,11 @@
     Map<Integer, Integer> readyCountsByGroup = (Map<Integer, Integer>) request.getAttribute("readyCountsByGroup");
     Map<Integer, Integer> totalCountsByGroup = (Map<Integer, Integer>) request.getAttribute("totalCountsByGroup");
 
+    boolean hasGroups = (allGroups != null && !allGroups.isEmpty());
+
     DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm");
+    String todayIso = LocalDate.now().toString();
 
     /* Υπολογισμός αντίστροφης μέτρησης μόνο για επιβεβαιωμένες ("Προγραμματισμένη") εξετάσεις */
     LocalDateTime now = LocalDateTime.now();
@@ -205,6 +208,8 @@
                         String errMsg = "Μη έγκυρα στοιχεία εξεταστικής συνεδρίας.";
                         if ("exam_conflict".equals(errorParam)) {
                             errMsg = "<strong>Σύγκρουση Αίθουσας:</strong> Υπάρχει ήδη τακτικό μάθημα ή άλλη προγραμματισμένη εξεταστική στην ίδια αίθουσα την ίδια ημέρα και ώρα! Μεταφέρετε το μάθημα ή επιλέξτε άλλο στούντιο.";
+                        } else if ("invalid_input".equals(errorParam)) {
+                            errMsg = "<strong>Μη έγκυρα στοιχεία:</strong> Παρακαλούμε ελέγξτε τα πεδία της φόρμας (ημερομηνία, ώρα, τμήμα και αίθουσα) και δοκιμάστε ξανά.";
                         }
                 %>
                     <div class="alert alert-danger d-flex align-items-center justify-content-between rounded-3 py-2 px-3 mb-3 border-0 shadow-sm"
@@ -296,7 +301,7 @@
                                         String examDateStr = (ex.getExamDate() != null) ? ex.getExamDate().format(dateFmt) : "—";
                                         String startTimeStr = (ex.getStartTime() != null) ? ex.getStartTime().format(timeFmt) : "--:--";
                                         String endTimeStr = (ex.getEndTime() != null) ? ex.getEndTime().format(timeFmt) : "--:--";
-                                        String examCode = "#EX" + "-" + ex.getExamID();
+                                        String examCode = "#EX-" + ex.getExamID();
                             %>
                                 <tr data-room="<%= escHtml(roomKey) %>">
                                     <td class="ps-3 text-muted small fw-semibold"><%= escHtml(examCode) %></td>
@@ -394,9 +399,13 @@
                             </div>
                             <div class="col-sm-7">
                                 <label for="examGroupInput" class="form-label small fw-semibold text-muted">Τμήμα</label>
-                                <select class="form-select rounded-3" id="examGroupInput" name="groupID" required>
+                                <select class="form-select rounded-3" id="examGroupInput" name="groupID" <%= hasGroups ? "required" : "disabled" %>>
                                     <%
-                                        if (allGroups != null) {
+                                        if (!hasGroups) {
+                                    %>
+                                        <option value="">Δεν υπάρχουν διαθέσιμα τμήματα</option>
+                                    <%
+                                        } else {
                                             for (CourseGroup g : allGroups) {
                                                 if (g == null) continue;
                                     %>
@@ -412,17 +421,22 @@
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label for="examDateInput" class="form-label small fw-semibold text-muted">Ημερομηνία</label>
-                                <input type="date" class="form-control rounded-3" id="examDateInput" name="examDate" value="2026-12-21" required>
+                                <input type="date" class="form-control rounded-3" id="examDateInput" name="examDate"
+                                    value="<%= todayIso %>" min="<%= todayIso %>" required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="examTimeInput" class="form-label small fw-semibold text-muted">Ώρα</label>
-                                <select class="form-select rounded-3" id="examTimeInput" name="timeSlot" required>
-                                    <option value="09:00-11:00">09:00 - 11:00</option>
-                                    <option value="10:00-12:00">10:00 - 12:00</option>
-                                    <option value="11:00-13:00">11:00 - 13:00</option>
-                                    <option value="13:00-15:00" selected>13:00 - 15:00</option>
-                                    <option value="14:00-16:00">14:00 - 16:00</option>
-                                </select>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="examStartTimeInput" class="form-label small fw-semibold text-muted">Έναρξη</label>
+                                        <input type="time" class="form-control rounded-3" id="examStartTimeInput" name="startTime"
+                                            value="13:00" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="examEndTimeInput" class="form-label small fw-semibold text-muted">Λήξη</label>
+                                        <input type="time" class="form-control rounded-3" id="examEndTimeInput" name="endTime"
+                                            value="15:00" required>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -435,8 +449,8 @@
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2">
-                                <i class="bi bi-calendar-check me-1"></i> Καταχώρηση Εξεταστικής Συνεδρίας
+                            <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2" <%= hasGroups ? "" : "disabled" %>>
+                                <i class="bi bi-calendar-check me-1"></i> Αποθήκευση Εξεταστικής
                             </button>
                         </div>
                     </form>

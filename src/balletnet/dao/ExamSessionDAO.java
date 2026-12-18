@@ -132,6 +132,23 @@ public class ExamSessionDAO {
      * @return {@code true} if no exam or weekly class conflict exists; {@code false} otherwise or on invalid input
      */
     public boolean checkExamRoomAvailability(String roomName, LocalDate examDate, LocalTime startTime, LocalTime endTime) {
+        return checkExamRoomAvailability(roomName, examDate, startTime, endTime, null);
+    }
+
+    /**
+     * Checks whether a given room is free of overlapping exam sessions on the specified date
+     * as well as overlapping regular weekly classes on that day of the week, optionally
+     * excluding an existing exam session (useful when editing a session).
+     *
+     * @param roomName      the room name to check
+     * @param examDate      the proposed examination date
+     * @param startTime     the proposed start time
+     * @param endTime       the proposed end time
+     * @param excludeExamID the ID of an existing exam session to exclude from conflict checks, or {@code null}
+     * @return {@code true} if no exam or weekly class conflict exists; {@code false} otherwise or on invalid input
+     */
+    public boolean checkExamRoomAvailability(String roomName, LocalDate examDate, LocalTime startTime, LocalTime endTime,
+            Integer excludeExamID) {
         if (roomName == null || roomName.trim().isEmpty() || examDate == null || startTime == null || endTime == null) {
             return false;
         }
@@ -142,7 +159,9 @@ public class ExamSessionDAO {
         Connection con = null;
         String sqlExamConflict = "SELECT 1 FROM exam_sessions " +
                 "WHERE LOWER(TRIM(room_name)) = LOWER(?) AND exam_date = ? " +
-                "AND start_time < ? AND end_time > ? LIMIT 1;";
+                "AND start_time < ? AND end_time > ?" +
+                (excludeExamID != null ? " AND exam_id <> ?" : "") +
+                " LIMIT 1;";
         String sqlClassConflict = "SELECT 1 FROM scheduled_sessions " +
                 "WHERE LOWER(TRIM(room_name)) = LOWER(?) AND day_of_week = ? " +
                 "AND start_time < ? AND end_time > ? LIMIT 1;";
@@ -156,6 +175,9 @@ public class ExamSessionDAO {
             stmtEx.setDate(2, Date.valueOf(examDate));
             stmtEx.setTime(3, Time.valueOf(endTime));
             stmtEx.setTime(4, Time.valueOf(startTime));
+            if (excludeExamID != null) {
+                stmtEx.setInt(5, excludeExamID);
+            }
             ResultSet rsEx = stmtEx.executeQuery();
             boolean hasExamConflict = rsEx.next();
             rsEx.close();
@@ -230,6 +252,69 @@ public class ExamSessionDAO {
             stmt.setTime(4, Time.valueOf(startTime));
             stmt.setTime(5, Time.valueOf(endTime));
             stmt.setString(6, cleanRoom);
+            int affected = stmt.executeUpdate();
+            stmt.close();
+            return affected > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Updates the date, time range, room, and status of an existing examination session
+     * after validating inputs and checking room availability (excluding the session itself).
+     *
+     * @param examID    the ID of the examination session to update
+     * @param examDate  the updated examination date
+     * @param startTime the updated start time
+     * @param endTime   the updated end time (must be after {@code startTime})
+     * @param roomName  the updated room name
+     * @param newStatus the target status ({@code "Αναμονή Εξεταστή"}, {@code "Προγραμματισμένη"}, or {@code "Ολοκληρωμένη"})
+     * @return {@code true} if the exam session was updated; {@code false} if validation fails, room is occupied, or an error occurs
+     */
+    public boolean updateExamSession(int examID, LocalDate examDate, LocalTime startTime, LocalTime endTime,
+            String roomName, String newStatus) {
+        if (roomName == null || roomName.trim().isEmpty()
+                || examDate == null || startTime == null || endTime == null
+                || !endTime.isAfter(startTime)) {
+            return false;
+        }
+        if (!"Αναμονή Εξεταστή".equals(newStatus)
+                && !"Προγραμματισμένη".equals(newStatus)
+                && !"Ολοκληρωμένη".equals(newStatus)) {
+            return false;
+        }
+        String cleanRoom = roomName.trim();
+        if (!checkExamRoomAvailability(cleanRoom, examDate, startTime, endTime, examID)) {
+            return false;
+        }
+
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "UPDATE exam_sessions " +
+                "SET exam_date = ?, start_time = ?, end_time = ?, room_name = ?, status = ? " +
+                "WHERE exam_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setDate(1, Date.valueOf(examDate));
+            stmt.setTime(2, Time.valueOf(startTime));
+            stmt.setTime(3, Time.valueOf(endTime));
+            stmt.setString(4, cleanRoom);
+            stmt.setString(5, newStatus);
+            stmt.setInt(6, examID);
             int affected = stmt.executeUpdate();
             stmt.close();
             return affected > 0;
