@@ -77,8 +77,9 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
     }
 
     /**
-     * Handles schedule and attendance mutations ({@code addSession}, {@code toggleSubstitution},
-     * {@code deleteSession}, and {@code recordAttendance}) and redirects back to {@code /schedule}.
+     * Handles schedule and attendance mutations ({@code addSession}, {@code editSession},
+     * {@code toggleSubstitution}, {@code deleteSession}, and {@code recordAttendance})
+     * and redirects back to {@code /schedule}.
      *
      * @param request  the HTTP servlet request containing the action parameters
      * @param response the HTTP servlet response
@@ -147,6 +148,59 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
                         cleanDay, startTime, endTime, cleanRoom, isSub, group, teacher
                 );
                 response.sendRedirect(ctx + "/schedule?" + (ok ? "success=session_added" : "error=room_conflict"));
+                return;
+
+            } else if ("editSession".equals(action)) {
+                int sessionID = Integer.parseInt(request.getParameter("sessionID"));
+                if (sessionID <= 0 || scheduledSessionDAO.getSessionById(sessionID) == null) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
+                String dayOfWeek = request.getParameter("dayOfWeek");
+                String timeSlot = request.getParameter("timeSlot");
+                String roomName = request.getParameter("roomName");
+                if (dayOfWeek == null || dayOfWeek.trim().isEmpty()
+                        || roomName == null || roomName.trim().isEmpty()
+                        || timeSlot == null || !timeSlot.contains("-")) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
+                String[] times = timeSlot.split("-");
+                if (times.length != 2) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
+                LocalTime startTime = LocalTime.parse(times[0].trim());
+                LocalTime endTime = LocalTime.parse(times[1].trim());
+                int groupID = Integer.parseInt(request.getParameter("groupID"));
+                int teacherID = Integer.parseInt(request.getParameter("teacherID"));
+                boolean isSub = (request.getParameter("isSubstitution") != null);
+
+                CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
+                Teacher teacher = userDAO.getTeacherById(teacherID);
+                if (group == null || teacher == null || !endTime.isAfter(startTime)) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                    return;
+                }
+
+                String cleanDay = dayOfWeek.trim();
+                String cleanRoom = roomName.trim();
+                if (!scheduledSessionDAO.checkRoomAvailability(cleanRoom, cleanDay, startTime, endTime, sessionID)) {
+                    response.sendRedirect(ctx + "/schedule?error=room_conflict");
+                    return;
+                }
+                if (!scheduledSessionDAO.checkTeacherAvailability(teacher.getTeacherID(), cleanDay, startTime, endTime, sessionID)) {
+                    response.sendRedirect(ctx + "/schedule?error=teacher_conflict");
+                    return;
+                }
+
+                boolean ok = scheduledSessionDAO.updateSession(
+                        sessionID, cleanDay, startTime, endTime, cleanRoom, isSub, group, teacher
+                );
+                response.sendRedirect(ctx + "/schedule?" + (ok ? "success=session_updated" : "error=invalid_input"));
                 return;
 
             } else if ("toggleSubstitution".equals(action)) {

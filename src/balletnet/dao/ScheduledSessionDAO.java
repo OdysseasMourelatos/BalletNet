@@ -169,13 +169,29 @@ public class ScheduledSessionDAO {
      * @return {@code true} if no overlapping session exists; {@code false} otherwise or on invalid input
      */
     public boolean checkRoomAvailability(String roomName, String dayOfWeek, LocalTime startTime, LocalTime endTime) {
+        return checkRoomAvailability(roomName, dayOfWeek, startTime, endTime, -1);
+    }
+
+    /**
+     * Checks whether a given room is free of overlapping sessions on the specified day and time window,
+     * optionally excluding an existing session ID (used during updates).
+     *
+     * @param roomName         the room name to check
+     * @param dayOfWeek        the day of the week
+     * @param startTime        the proposed start time
+     * @param endTime          the proposed end time
+     * @param excludeSessionID the session ID to exclude from conflict checking, or {@code -1} to check all
+     * @return {@code true} if no overlapping session exists; {@code false} otherwise or on invalid input
+     */
+    public boolean checkRoomAvailability(String roomName, String dayOfWeek, LocalTime startTime, LocalTime endTime, int excludeSessionID) {
         if (roomName == null || dayOfWeek == null || startTime == null || endTime == null) {
             return false;
         }
         DatabaseConnection db = null;
         Connection con = null;
         String sql = "SELECT COUNT(*) FROM scheduled_sessions " +
-                "WHERE room_name = ? AND day_of_week = ? AND start_time < ? AND end_time > ?;";
+                "WHERE room_name = ? AND day_of_week = ? AND start_time < ? AND end_time > ? " +
+                (excludeSessionID > 0 ? "AND session_id <> ?;" : ";");
 
         try {
             db = new DatabaseConnection();
@@ -185,6 +201,9 @@ public class ScheduledSessionDAO {
             stmt.setString(2, dayOfWeek.trim());
             stmt.setTime(3, Time.valueOf(endTime));
             stmt.setTime(4, Time.valueOf(startTime));
+            if (excludeSessionID > 0) {
+                stmt.setInt(5, excludeSessionID);
+            }
             ResultSet rs = stmt.executeQuery();
             boolean available = true;
             if (rs.next()) {
@@ -217,13 +236,29 @@ public class ScheduledSessionDAO {
      * @return {@code true} if the teacher has no overlapping session; {@code false} otherwise or on invalid input
      */
     public boolean checkTeacherAvailability(int teacherID, String dayOfWeek, LocalTime startTime, LocalTime endTime) {
+        return checkTeacherAvailability(teacherID, dayOfWeek, startTime, endTime, -1);
+    }
+
+    /**
+     * Checks whether a given teacher is free of overlapping sessions on the specified day and time window,
+     * optionally excluding an existing session ID (used during updates).
+     *
+     * @param teacherID        the teacher's ID
+     * @param dayOfWeek        the day of the week
+     * @param startTime        the proposed start time
+     * @param endTime          the proposed end time
+     * @param excludeSessionID the session ID to exclude from conflict checking, or {@code -1} to check all
+     * @return {@code true} if the teacher has no overlapping session; {@code false} otherwise or on invalid input
+     */
+    public boolean checkTeacherAvailability(int teacherID, String dayOfWeek, LocalTime startTime, LocalTime endTime, int excludeSessionID) {
         if (teacherID <= 0 || dayOfWeek == null || startTime == null || endTime == null) {
             return false;
         }
         DatabaseConnection db = null;
         Connection con = null;
         String sql = "SELECT COUNT(*) FROM scheduled_sessions " +
-                "WHERE teacher_id = ? AND day_of_week = ? AND start_time < ? AND end_time > ?;";
+                "WHERE teacher_id = ? AND day_of_week = ? AND start_time < ? AND end_time > ? " +
+                (excludeSessionID > 0 ? "AND session_id <> ?;" : ";");
 
         try {
             db = new DatabaseConnection();
@@ -233,6 +268,9 @@ public class ScheduledSessionDAO {
             stmt.setString(2, dayOfWeek.trim());
             stmt.setTime(3, Time.valueOf(endTime));
             stmt.setTime(4, Time.valueOf(startTime));
+            if (excludeSessionID > 0) {
+                stmt.setInt(5, excludeSessionID);
+            }
             ResultSet rs = stmt.executeQuery();
             boolean available = true;
             if (rs.next()) {
@@ -296,6 +334,68 @@ public class ScheduledSessionDAO {
             stmt.setBoolean(5, isSubstitution);
             stmt.setInt(6, courseGroup.getGroupID());
             stmt.setInt(7, teacher.getTeacherID());
+            int rows = stmt.executeUpdate();
+            stmt.close();
+            return rows > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    /**
+     * Updates an existing weekly scheduled session after validating parameters and checking
+     * room and teacher availability while excluding the session itself.
+     *
+     * @param sessionID      the ID of the session to update
+     * @param dayOfWeek      the updated day of the week
+     * @param startTime      the updated start time
+     * @param endTime        the updated end time (must be after {@code startTime})
+     * @param roomName       the updated room name
+     * @param isSubstitution whether the session is marked as a teacher substitution
+     * @param courseGroup    the updated course group
+     * @param teacher        the updated teacher
+     * @return {@code true} if the session was updated; {@code false} if validation fails, a conflict exists, or an error occurs
+     */
+    public boolean updateSession(int sessionID, String dayOfWeek, LocalTime startTime, LocalTime endTime,
+            String roomName, boolean isSubstitution, CourseGroup courseGroup, Teacher teacher) {
+        if (sessionID <= 0 || courseGroup == null || teacher == null || startTime == null || endTime == null
+                || dayOfWeek == null || roomName == null || !endTime.isAfter(startTime)) {
+            return false;
+        }
+        if (!checkRoomAvailability(roomName, dayOfWeek, startTime, endTime, sessionID)) {
+            return false;
+        }
+        if (!checkTeacherAvailability(teacher.getTeacherID(), dayOfWeek, startTime, endTime, sessionID)) {
+            return false;
+        }
+        DatabaseConnection db = null;
+        Connection con = null;
+        String sql = "UPDATE scheduled_sessions " +
+                "SET day_of_week = ?, start_time = ?, end_time = ?, room_name = ?, " +
+                "is_substitution = ?, group_id = ?, teacher_id = ? " +
+                "WHERE session_id = ?;";
+
+        try {
+            db = new DatabaseConnection();
+            con = db.getConnection();
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setString(1, dayOfWeek.trim());
+            stmt.setTime(2, Time.valueOf(startTime));
+            stmt.setTime(3, Time.valueOf(endTime));
+            stmt.setString(4, roomName.trim());
+            stmt.setBoolean(5, isSubstitution);
+            stmt.setInt(6, courseGroup.getGroupID());
+            stmt.setInt(7, teacher.getTeacherID());
+            stmt.setInt(8, sessionID);
             int rows = stmt.executeUpdate();
             stmt.close();
             return rows > 0;
