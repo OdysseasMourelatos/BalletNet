@@ -103,32 +103,33 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
         UserDAO userDAO = new UserDAO();
 
         try {
-            if ("addSession".equals(action)) {
+                        if ("addSession".equals(action)) {
                 String dayOfWeek = request.getParameter("dayOfWeek");
-                String timeSlot = request.getParameter("timeSlot");
+                String startTimeParam = request.getParameter("startTime");
+                String endTimeParam = request.getParameter("endTime");
                 String roomName = request.getParameter("roomName");
                 if (dayOfWeek == null || dayOfWeek.trim().isEmpty()
                         || roomName == null || roomName.trim().isEmpty()
-                        || timeSlot == null || !timeSlot.contains("-")) {
+                        || startTimeParam == null || startTimeParam.trim().isEmpty()
+                        || endTimeParam == null || endTimeParam.trim().isEmpty()) {
                     response.sendRedirect(ctx + "/schedule?error=invalid_input");
                     return;
                 }
 
-                String[] times = timeSlot.split("-");
-                if (times.length != 2) {
-                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                LocalTime startTime = LocalTime.parse(startTimeParam.trim());
+                LocalTime endTime = LocalTime.parse(endTimeParam.trim());
+                if (!endTime.isAfter(startTime)) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_time");
                     return;
                 }
 
-                LocalTime startTime = LocalTime.parse(times[0].trim());
-                LocalTime endTime = LocalTime.parse(times[1].trim());
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
                 int teacherID = Integer.parseInt(request.getParameter("teacherID"));
                 boolean isSub = (request.getParameter("isSubstitution") != null);
 
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
                 Teacher teacher = userDAO.getTeacherById(teacherID);
-                if (group == null || teacher == null || !endTime.isAfter(startTime)) {
+                if (group == null || teacher == null) {
                     response.sendRedirect(ctx + "/schedule?error=invalid_input");
                     return;
                 }
@@ -158,30 +159,31 @@ public class ManageScheduleServlet extends SecretaryBaseServlet {
                 }
 
                 String dayOfWeek = request.getParameter("dayOfWeek");
-                String timeSlot = request.getParameter("timeSlot");
+                String startTimeParam = request.getParameter("startTime");
+                String endTimeParam = request.getParameter("endTime");
                 String roomName = request.getParameter("roomName");
                 if (dayOfWeek == null || dayOfWeek.trim().isEmpty()
                         || roomName == null || roomName.trim().isEmpty()
-                        || timeSlot == null || !timeSlot.contains("-")) {
+                        || startTimeParam == null || startTimeParam.trim().isEmpty()
+                        || endTimeParam == null || endTimeParam.trim().isEmpty()) {
                     response.sendRedirect(ctx + "/schedule?error=invalid_input");
                     return;
                 }
 
-                String[] times = timeSlot.split("-");
-                if (times.length != 2) {
-                    response.sendRedirect(ctx + "/schedule?error=invalid_input");
+                LocalTime startTime = LocalTime.parse(startTimeParam.trim());
+                LocalTime endTime = LocalTime.parse(endTimeParam.trim());
+                if (!endTime.isAfter(startTime)) {
+                    response.sendRedirect(ctx + "/schedule?error=invalid_time");
                     return;
                 }
 
-                LocalTime startTime = LocalTime.parse(times[0].trim());
-                LocalTime endTime = LocalTime.parse(times[1].trim());
                 int groupID = Integer.parseInt(request.getParameter("groupID"));
                 int teacherID = Integer.parseInt(request.getParameter("teacherID"));
                 boolean isSub = (request.getParameter("isSubstitution") != null);
 
                 CourseGroup group = courseGroupDAO.getCourseGroupByGroupID(groupID);
                 Teacher teacher = userDAO.getTeacherById(teacherID);
-                if (group == null || teacher == null || !endTime.isAfter(startTime)) {
+                if (group == null || teacher == null) {
                     response.sendRedirect(ctx + "/schedule?error=invalid_input");
                     return;
                 }

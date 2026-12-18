@@ -42,7 +42,8 @@ function initEditSessionModal() {
         btn.addEventListener('click', () => {
             const idEl = document.getElementById('editSessionIdInput');
             const dayEl = document.getElementById('editSessionDay');
-            const timeEl = document.getElementById('editSessionTime');
+            const startTimeEl = document.getElementById('editSessionStartTime');
+            const endTimeEl = document.getElementById('editSessionEndTime');
             const roomEl = document.getElementById('editSessionRoom');
             const groupEl = document.getElementById('editSessionGroup');
             const teacherEl = document.getElementById('editSessionTeacher');
@@ -50,21 +51,12 @@ function initEditSessionModal() {
 
             if (idEl) idEl.value = btn.dataset.sessionId || '';
             if (dayEl) dayEl.value = btn.dataset.day || '';
+            if (startTimeEl) startTimeEl.value = btn.dataset.startTime || '';
+            if (endTimeEl) endTimeEl.value = btn.dataset.endTime || '';
             if (roomEl) roomEl.value = btn.dataset.room || '';
             if (groupEl) groupEl.value = btn.dataset.groupId || '';
             if (teacherEl) teacherEl.value = btn.dataset.teacherId || '';
             if (isSubEl) isSubEl.checked = btn.dataset.isSub === 'true';
-
-            if (timeEl) {
-                const slot = btn.dataset.time || '';
-                if (slot && !Array.from(timeEl.options).some(opt => opt.value === slot)) {
-                    const extraOpt = document.createElement('option');
-                    extraOpt.value = slot;
-                    extraOpt.textContent = slot.replace('-', ' - ');
-                    timeEl.appendChild(extraOpt);
-                }
-                timeEl.value = slot;
-            }
         });
     });
 }

@@ -101,6 +101,8 @@
                             errMsg = "<strong>Conflict Αίθουσας:</strong> Η επιλεγμένη αίθουσα είναι ήδη δεσμευμένη από άλλο τμήμα τη συγκεκριμένη ημέρα και ώρα! Η αποθήκευση ακυρώθηκε.";
                         } else if ("teacher_conflict".equals(errorParam)) {
                             errMsg = "<strong>Conflict Διδάσκουσας:</strong> Η επιλεγμένη διδάσκουσα έχει ήδη μάθημα σε άλλη αίθουσα την ίδια ημέρα και ώρα! Επιλέξτε άλλη ώρα ή αντικαταστάτρια.";
+                        } else if ("invalid_time".equals(errorParam)) {
+                            errMsg = "<strong>Μη Έγκυρο Ωράριο:</strong> Η ώρα λήξης πρέπει να είναι μεταγενέστερη από την ώρα έναρξης.";
                         } else if ("future_date".equals(errorParam)) {
                             errMsg = "<strong>Μη Έγκυρη Ημερομηνία:</strong> Δεν επιτρέπεται η καταχώριση παρουσιών για μελλοντική ημερομηνία.";
                         } else if ("day_mismatch".equals(errorParam)) {
@@ -187,9 +189,9 @@
                                     for (ScheduledSession s : sessions) {
                                         if (s == null) continue;
 
-                                        String startStr = (s.getStartTime() != null) ? s.getStartTime().format(timeFmt) : "--:--";
-                                        String endStr = (s.getEndTime() != null) ? s.getEndTime().format(timeFmt) : "--:--";
-                                        String timeRange = startStr + " - " + endStr;
+                                        String startStr = (s.getStartTime() != null) ? s.getStartTime().format(timeFmt) : "";
+                                        String endStr = (s.getEndTime() != null) ? s.getEndTime().format(timeFmt) : "";
+                                        String timeRange = (!startStr.isEmpty() ? startStr : "--:--") + " - " + (!endStr.isEmpty() ? endStr : "--:--");
                                         String timeSlotVal = startStr + "-" + endStr;
                                         String dayOfWeek = (s.getDayOfWeek() != null) ? s.getDayOfWeek() : "—";
 
@@ -259,6 +261,8 @@
                                             data-bs-target="#editSessionModal"
                                             data-session-id="<%= s.getSessionID() %>"
                                             data-day="<%= escHtml(dayOfWeek) %>"
+                                            data-start-time="<%= escHtml(startStr) %>"
+                                            data-end-time="<%= escHtml(endStr) %>"
                                             data-time="<%= escHtml(timeSlotVal) %>"
                                             data-room="<%= escHtml(roomName) %>"
                                             data-group-id="<%= groupID %>"
@@ -318,28 +322,28 @@
                     <form action="<%= ctx %>/schedule" method="POST">
                         <input type="hidden" name="action" value="addSession">
 
+                        <div class="mb-3">
+                            <label for="sessionDay" class="form-label small fw-semibold text-muted">Ημέρα</label>
+                            <select class="form-select rounded-3" id="sessionDay" name="dayOfWeek" required>
+                                <option value="Δευτέρα">Δευτέρα</option>
+                                <option value="Τρίτη">Τρίτη</option>
+                                <option value="Τετάρτη">Τετάρτη</option>
+                                <option value="Πέμπτη">Πέμπτη</option>
+                                <option value="Παρασκευή">Παρασκευή</option>
+                                <option value="Σάββατο">Σάββατο</option>
+                            </select>
+                        </div>
+
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="sessionDay" class="form-label small fw-semibold text-muted">Ημέρα</label>
-                                <select class="form-select rounded-3" id="sessionDay" name="dayOfWeek" required>
-                                    <option value="Δευτέρα">Δευτέρα</option>
-                                    <option value="Τρίτη">Τρίτη</option>
-                                    <option value="Τετάρτη">Τετάρτη</option>
-                                    <option value="Πέμπτη">Πέμπτη</option>
-                                    <option value="Παρασκευή">Παρασκευή</option>
-                                    <option value="Σάββατο">Σάββατο</option>
-                                </select>
+                                <label for="sessionStartTime" class="form-label small fw-semibold text-muted">Ώρα Έναρξης</label>
+                                <input type="time" class="form-control rounded-3" id="sessionStartTime" name="startTime"
+                                    value="17:00" required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="sessionTime" class="form-label small fw-semibold text-muted">Ώρα</label>
-                                <select class="form-select rounded-3" id="sessionTime" name="timeSlot" required>
-                                    <option value="10:30-11:30">10:30 - 11:30</option>
-                                    <option value="11:00-12:30">11:00 - 12:30</option>
-                                    <option value="16:00-17:00">16:00 - 17:00</option>
-                                    <option value="17:00-18:30" selected>17:00 - 18:30</option>
-                                    <option value="18:30-20:00">18:30 - 20:00</option>
-                                    <option value="20:00-21:30">20:00 - 21:30</option>
-                                </select>
+                                <label for="sessionEndTime" class="form-label small fw-semibold text-muted">Ώρα Λήξης</label>
+                                <input type="time" class="form-control rounded-3" id="sessionEndTime" name="endTime"
+                                    value="18:30" required>
                             </div>
                         </div>
 
@@ -416,28 +420,26 @@
                         <input type="hidden" name="action" value="editSession">
                         <input type="hidden" name="sessionID" id="editSessionIdInput">
 
+                        <div class="mb-3">
+                            <label for="editSessionDay" class="form-label small fw-semibold text-muted">Ημέρα</label>
+                            <select class="form-select rounded-3" id="editSessionDay" name="dayOfWeek" required>
+                                <option value="Δευτέρα">Δευτέρα</option>
+                                <option value="Τρίτη">Τρίτη</option>
+                                <option value="Τετάρτη">Τετάρτη</option>
+                                <option value="Πέμπτη">Πέμπτη</option>
+                                <option value="Παρασκευή">Παρασκευή</option>
+                                <option value="Σάββατο">Σάββατο</option>
+                            </select>
+                        </div>
+
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="editSessionDay" class="form-label small fw-semibold text-muted">Ημέρα</label>
-                                <select class="form-select rounded-3" id="editSessionDay" name="dayOfWeek" required>
-                                    <option value="Δευτέρα">Δευτέρα</option>
-                                    <option value="Τρίτη">Τρίτη</option>
-                                    <option value="Τετάρτη">Τετάρτη</option>
-                                    <option value="Πέμπτη">Πέμπτη</option>
-                                    <option value="Παρασκευή">Παρασκευή</option>
-                                    <option value="Σάββατο">Σάββατο</option>
-                                </select>
+                                <label for="editSessionStartTime" class="form-label small fw-semibold text-muted">Ώρα Έναρξης</label>
+                                <input type="time" class="form-control rounded-3" id="editSessionStartTime" name="startTime" required>
                             </div>
                             <div class="col-sm-6">
-                                <label for="editSessionTime" class="form-label small fw-semibold text-muted">Ώρα</label>
-                                <select class="form-select rounded-3" id="editSessionTime" name="timeSlot" required>
-                                    <option value="10:30-11:30">10:30 - 11:30</option>
-                                    <option value="11:00-12:30">11:00 - 12:30</option>
-                                    <option value="16:00-17:00">16:00 - 17:00</option>
-                                    <option value="17:00-18:30">17:00 - 18:30</option>
-                                    <option value="18:30-20:00">18:30 - 20:00</option>
-                                    <option value="20:00-21:30">20:00 - 21:30</option>
-                                </select>
+                                <label for="editSessionEndTime" class="form-label small fw-semibold text-muted">Ώρα Λήξης</label>
+                                <input type="time" class="form-control rounded-3" id="editSessionEndTime" name="endTime" required>
                             </div>
                         </div>
 
