@@ -37,6 +37,38 @@ function filterByRoom() {
     });
 }
 
+function initEditSessionModal() {
+    document.querySelectorAll('.edit-session-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idEl = document.getElementById('editSessionIdInput');
+            const dayEl = document.getElementById('editSessionDay');
+            const timeEl = document.getElementById('editSessionTime');
+            const roomEl = document.getElementById('editSessionRoom');
+            const groupEl = document.getElementById('editSessionGroup');
+            const teacherEl = document.getElementById('editSessionTeacher');
+            const isSubEl = document.getElementById('editSessionIsSub');
+
+            if (idEl) idEl.value = btn.dataset.sessionId || '';
+            if (dayEl) dayEl.value = btn.dataset.day || '';
+            if (roomEl) roomEl.value = btn.dataset.room || '';
+            if (groupEl) groupEl.value = btn.dataset.groupId || '';
+            if (teacherEl) teacherEl.value = btn.dataset.teacherId || '';
+            if (isSubEl) isSubEl.checked = btn.dataset.isSub === 'true';
+
+            if (timeEl) {
+                const slot = btn.dataset.time || '';
+                if (slot && !Array.from(timeEl.options).some(opt => opt.value === slot)) {
+                    const extraOpt = document.createElement('option');
+                    extraOpt.value = slot;
+                    extraOpt.textContent = slot.replace('-', ' - ');
+                    timeEl.appendChild(extraOpt);
+                }
+                timeEl.value = slot;
+            }
+        });
+    });
+}
+
 function openAttendanceModalFromBtn(btn) {
     const sessionId = btn.dataset.sessionId;
     const groupId = btn.dataset.groupId;
@@ -187,6 +219,7 @@ function triggerBroadcastNotification() {
 
 window.addEventListener('DOMContentLoaded', () => {
     loadSchedulePageData();
+    initEditSessionModal();
 
     const okBox = document.getElementById('serverSuccessAlert');
     if (okBox) {

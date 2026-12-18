@@ -131,6 +131,8 @@
                         String okMsg = "Το ωρολόγιο πρόγραμμα ενημερώθηκε επιτυχώς!";
                         if ("session_added".equals(successParam)) {
                             okMsg = "Η νέα ώρα διδασκαλίας αποθηκεύτηκε επιτυχώς στο ωρολόγιο πρόγραμμα!";
+                        } else if ("session_updated".equals(successParam)) {
+                            okMsg = "Η ώρα διδασκαλίας ενημερώθηκε επιτυχώς!";
                         } else if ("sub_updated".equals(successParam)) {
                             okMsg = "Η κατάσταση αναπλήρωσης ενημερώθηκε επιτυχώς!";
                         } else if ("session_deleted".equals(successParam)) {
@@ -188,6 +190,7 @@
                                         String startStr = (s.getStartTime() != null) ? s.getStartTime().format(timeFmt) : "--:--";
                                         String endStr = (s.getEndTime() != null) ? s.getEndTime().format(timeFmt) : "--:--";
                                         String timeRange = startStr + " - " + endStr;
+                                        String timeSlotVal = startStr + "-" + endStr;
                                         String dayOfWeek = (s.getDayOfWeek() != null) ? s.getDayOfWeek() : "—";
 
                                         String roomName = (s.getRoomName() != null) ? s.getRoomName() : "";
@@ -204,9 +207,9 @@
                                         String cleanLevel = rawLevel.replaceAll("\\s*\\(.*\\)", "").trim();
 
                                         Teacher t = s.getTeacher();
+                                        int teacherID = (t != null) ? t.getTeacherID() : 0;
                                         String teacherName = (t != null) ? t.getFullName() : "—";
                                         String sessionCode = String.format("#SES-%03d", s.getSessionID());
-                                        String subBtnTitle = s.isSubstitution() ? "Επαναφορά σε Τακτικό" : "Ορισμός Αναπλήρωσης";
                             %>
                                 <tr data-room="<%= escHtml(roomKey) %>">
                                     <td class="ps-3 text-muted small fw-semibold"><%= escHtml(sessionCode) %></td>
@@ -250,15 +253,20 @@
                                             <i class="bi bi-clipboard-check"></i>
                                         </button>
 
-                                        <form action="<%= ctx %>/schedule" method="POST" class="d-inline">
-                                            <input type="hidden" name="action" value="toggleSubstitution">
-                                            <input type="hidden" name="sessionID" value="<%= s.getSessionID() %>">
-                                            <button type="submit"
-                                                class="btn btn-outline-ballet btn-sm rounded-circle me-1"
-                                                title="<%= escHtml(subBtnTitle) %>">
-                                                <i class="bi bi-arrow-repeat"></i>
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                            class="btn btn-outline-primary btn-sm rounded-circle me-1 edit-session-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editSessionModal"
+                                            data-session-id="<%= s.getSessionID() %>"
+                                            data-day="<%= escHtml(dayOfWeek) %>"
+                                            data-time="<%= escHtml(timeSlotVal) %>"
+                                            data-room="<%= escHtml(roomName) %>"
+                                            data-group-id="<%= groupID %>"
+                                            data-teacher-id="<%= teacherID %>"
+                                            data-is-sub="<%= s.isSubstitution() %>"
+                                            title="Επεξεργασία Ώρας">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
 
                                         <form action="<%= ctx %>/schedule" method="POST" class="d-inline"
                                             data-session-code="<%= escHtml(sessionCode) %>"
@@ -386,7 +394,7 @@
 
                         <div class="d-grid">
                             <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2">
-                                <i class="bi bi-shield-check me-1"></i> Έλεγχος Διαθεσιμότητας &amp; Αποθήκευση
+                                <i class="bi bi-shield-check me-1"></i> Αποθήκευση
                             </button>
                         </div>
                     </form>
@@ -395,7 +403,105 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Καταχώριση Συνεδρίας & Παρουσιών -->
+    <!-- MODAL 2: Επεξεργασία Προγραμματισμένης Ώρας -->
+    <div class="modal fade" id="editSessionModal" tabindex="-1" aria-labelledby="editSessionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-ballet" id="editSessionModalLabel">Επεξεργασία Ώρας Διδασκαλίας</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="<%= ctx %>/schedule" method="POST">
+                        <input type="hidden" name="action" value="editSession">
+                        <input type="hidden" name="sessionID" id="editSessionIdInput">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="editSessionDay" class="form-label small fw-semibold text-muted">Ημέρα</label>
+                                <select class="form-select rounded-3" id="editSessionDay" name="dayOfWeek" required>
+                                    <option value="Δευτέρα">Δευτέρα</option>
+                                    <option value="Τρίτη">Τρίτη</option>
+                                    <option value="Τετάρτη">Τετάρτη</option>
+                                    <option value="Πέμπτη">Πέμπτη</option>
+                                    <option value="Παρασκευή">Παρασκευή</option>
+                                    <option value="Σάββατο">Σάββατο</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="editSessionTime" class="form-label small fw-semibold text-muted">Ώρα</label>
+                                <select class="form-select rounded-3" id="editSessionTime" name="timeSlot" required>
+                                    <option value="10:30-11:30">10:30 - 11:30</option>
+                                    <option value="11:00-12:30">11:00 - 12:30</option>
+                                    <option value="16:00-17:00">16:00 - 17:00</option>
+                                    <option value="17:00-18:30">17:00 - 18:30</option>
+                                    <option value="18:30-20:00">18:30 - 20:00</option>
+                                    <option value="20:00-21:30">20:00 - 21:30</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editSessionRoom" class="form-label small fw-semibold text-muted">Αίθουσα</label>
+                            <select class="form-select rounded-3" id="editSessionRoom" name="roomName" required>
+                                <option value="Room 1 (Studio A)">Room 1 (Studio A)</option>
+                                <option value="Room 2 (Studio B)">Room 2 (Studio B)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editSessionGroup" class="form-label small fw-semibold text-muted">Τμήμα</label>
+                            <select class="form-select rounded-3" id="editSessionGroup" name="groupID" required>
+                                <%
+                                    if (allGroups != null) {
+                                        for (CourseGroup g : allGroups) {
+                                            if (g == null) continue;
+                                %>
+                                    <option value="<%= g.getGroupID() %>"><%= escHtml(g.getLevel()) %></option>
+                                <%
+                                        }
+                                    }
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editSessionTeacher" class="form-label small fw-semibold text-muted">Διδάσκουσα</label>
+                            <select class="form-select rounded-3" id="editSessionTeacher" name="teacherID" required>
+                                <%
+                                    if (allTeachers != null) {
+                                        for (Teacher t : allTeachers) {
+                                            if (t == null) continue;
+                                %>
+                                    <option value="<%= t.getTeacherID() %>">
+                                        <%= escHtml(t.getFullName()) %> (<%= escHtml(t.getSpecialization()) %>)
+                                    </option>
+                                <%
+                                        }
+                                    }
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" role="switch" id="editSessionIsSub" name="isSubstitution">
+                            <label class="form-check-label fw-semibold" for="editSessionIsSub">
+                                Ορισμός ως Αναπλήρωση
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-ballet rounded-pill fw-semibold py-2">
+                                <i class="bi bi-check-lg me-1"></i> Αποθήκευση Αλλαγών
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Καταχώριση Συνεδρίας & Παρουσιών -->
     <div class="modal fade" id="sessionAttendanceModal" tabindex="-1" aria-labelledby="sessionAttendanceModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content rounded-4 border-0 shadow">
